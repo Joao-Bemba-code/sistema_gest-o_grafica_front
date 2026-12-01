@@ -47,8 +47,8 @@ const CAMPOS = [
 ];
 
 const pillBase = "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors";
-const pillAtiva = "bg-primary/10 font-semibold text-primary";
-const pillInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
+const pillAtiva = "bg-accent text-foreground";
+const pillInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 
 const initialChecklist = Object.fromEntries(checklistItems.map(c => [c.key, "pendente"]));
 const initialForm = { job: "", cliente: "", produto: "", responsavel: "", ...initialChecklist };
@@ -160,7 +160,7 @@ export default function PreImpressaoPage() {
   ];
 
   if (loading) return <CardSkeleton lines={6} />;
-  if (error) return <div className="bg-destructive/10 text-destructive rounded-xl p-6 text-center font-semibold">{error}</div>;
+  if (error) return <div className="rounded-[14px] border border-error/25 bg-error/10 p-6 text-center text-sm font-medium text-error">{error}</div>;
 
   return (
     <div className="space-y-4">
@@ -199,7 +199,7 @@ export default function PreImpressaoPage() {
               className={`${pillBase} ${filtroResultado === p.value ? pillAtiva : pillInativa}`}
             >
               {p.label}
-              <span className="text-[11px] text-muted-foreground">{p.count}</span>
+              <span className="text-xs text-muted-foreground">{p.count}</span>
             </button>
           ))}
         </div>
@@ -248,7 +248,7 @@ export default function PreImpressaoPage() {
                           {checklistItems.map((c) => {
                             const val = job[c.key] || "pendente";
                             return (
-                              <div key={c.key} className={`flex items-center gap-2 p-2 rounded-lg border text-xs ${
+                              <div key={c.key} className={`flex items-center gap-2 p-2 rounded-[14px] border border-border text-xs shadow-sm ${
                                 val === "ok" ? "border-success/30 bg-success/10 text-success" :
                                 val === "nok" ? "border-error/30 bg-error/10 text-error" :
                                 "border-border bg-muted/50 text-muted-foreground"
@@ -281,20 +281,20 @@ export default function PreImpressaoPage() {
         <form id="form-pre-impressao" onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">OP</label>
-              <input value={form.job} disabled className="w-full px-3 py-2.5 bg-muted border border-input rounded-xl text-xs text-foreground" />
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">OP</label>
+              <input value={form.job} disabled className="h-8 w-full rounded-lg border border-input bg-muted px-2.5 text-xs text-foreground" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Responsável</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Responsável</label>
               <input value={form.responsavel} onChange={(e) => setField("responsavel", e.target.value)} className={inputCls} placeholder="Nome do responsável" />
             </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {checklistItems.map((c) => (
               <button key={c.key} type="button" onClick={() => toggleStatus(c.key)}
-                className={`flex items-center gap-2 p-3 rounded-xl border-2 text-xs font-bold text-left transition-all ${
-                  form[c.key] === "ok" ? "border-success bg-success/10 text-success" :
-                  form[c.key] === "nok" ? "border-error bg-error/10 text-error" :
+                className={`flex items-center gap-2 p-3 rounded-[14px] border text-xs font-medium text-left transition-all ${
+                  form[c.key] === "ok" ? "border-success/30 bg-success/10 text-success" :
+                  form[c.key] === "nok" ? "border-error/30 bg-error/10 text-error" :
                   "border-border bg-background text-muted-foreground hover:border-muted-foreground/30"
                 }`}>
                 <Icon name={c.icon} className="text-lg shrink-0" />

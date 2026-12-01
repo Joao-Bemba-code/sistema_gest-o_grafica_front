@@ -106,7 +106,7 @@ export default function AprovarRequisicaoModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-muted-foreground">Quem preparou *</span>
+            <span className="text-xs font-medium text-muted-foreground">Quem preparou *</span>
             <SugestaoSelect
               id="aprovacao-preparou"
               value={form.preparado_por}
@@ -117,7 +117,7 @@ export default function AprovarRequisicaoModal({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-muted-foreground">Quem entregou *</span>
+            <span className="text-xs font-medium text-muted-foreground">Quem entregou *</span>
             <SugestaoSelect
               id="aprovacao-entregou"
               value={form.entregue_por}
@@ -128,7 +128,7 @@ export default function AprovarRequisicaoModal({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-muted-foreground">Quem recebeu *</span>
+            <span className="text-xs font-medium text-muted-foreground">Quem recebeu *</span>
             <SugestaoSelect
               id="aprovacao-recebeu"
               value={form.recebido_por}
@@ -142,11 +142,11 @@ export default function AprovarRequisicaoModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-muted-foreground">Data *</span>
+            <span className="text-xs font-medium text-muted-foreground">Data *</span>
             <input type="date" value={form.data} onChange={(e) => mudar("data", e.target.value)} className={inputCls} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-muted-foreground">Hora *</span>
+            <span className="text-xs font-medium text-muted-foreground">Hora *</span>
             <input type="time" value={form.hora} onChange={(e) => mudar("hora", e.target.value)} className={inputCls} />
           </div>
         </div>

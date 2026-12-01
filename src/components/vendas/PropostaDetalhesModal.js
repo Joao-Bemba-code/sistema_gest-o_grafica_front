@@ -77,11 +77,11 @@ function formatBytes(n) {
 // Linha de informação só de leitura: rótulo à esquerda, valor à direita.
 function Info({ label, value, full, badge }) {
   return (
-    <div className={`flex items-center justify-between gap-4 rounded-lg bg-muted/40 px-3 py-2.5 ${full ? "sm:col-span-2" : ""}`}>
-      <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+    <div className={`flex items-center justify-between gap-4 rounded-[14px] bg-muted/40 px-3 py-2.5 shadow-sm ${full ? "sm:col-span-2" : ""}`}>
+      <span className="shrink-0 text-xs font-medium uppercase tracking-wider text-muted-foreground">
         {label}
       </span>
-      <span className="min-w-0 text-right text-sm font-medium text-foreground">
+      <span className="min-w-0 text-right text-xs font-semibold text-muted-foreground">
         {badge || (value ? <span className="block truncate">{value}</span> : <span className="text-muted-foreground">—</span>)}
       </span>
     </div>
@@ -323,14 +323,14 @@ export default function PropostaDetalhesModal({
         </div>
 
         {modoAvaliacao && (
-          <div className="rounded-xl border border-border bg-card p-3 space-y-2">
+          <div className="rounded-[14px] border border-border bg-card p-3 space-y-2 shadow-sm">
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-muted-foreground">Avaliação do cliente (opcional)</span>
               <textarea
                 value={avaliacao}
                 onChange={(e) => setAvaliacao(e.target.value)}
                 rows={3}
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 placeholder="Ex.: Pediu ajuste no prazo; proposta considerada competitiva…"
               />
             </label>
@@ -351,7 +351,7 @@ export default function PropostaDetalhesModal({
         )}
 
         {modoRejeicao && (
-          <div className="rounded-xl border border-error/30 bg-error/5 p-3 space-y-2">
+          <div className="rounded-[14px] border border-error/30 bg-error/5 p-3 space-y-2 shadow-sm">
             <label className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-error">Motivo da rejeição (opcional)</span>
               <textarea
@@ -428,7 +428,7 @@ export default function PropostaDetalhesModal({
               {mostrarTecnico && (
                 <>
                   {grupoTipo === "ambas" && (
-                    <p className="text-[11px] font-semibold text-muted-foreground">Parte técnica</p>
+                    <p className="text-xs font-medium text-muted-foreground">Parte técnica</p>
                   )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <Info label="Família de Produto" value={p.familia} />
@@ -437,7 +437,7 @@ export default function PropostaDetalhesModal({
                     <Info label="Acabamento" value={p.acabamento} full />
                   </div>
                   <div className="rounded-lg bg-muted/40 px-3 py-2.5">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Produtos</span>
+                    <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Produtos</span>
                     {produtosDaProposta(p).length ? (
                       <ul className="mt-1.5 space-y-1">
                         {produtosDaProposta(p).map((pr, i) => (
@@ -457,7 +457,7 @@ export default function PropostaDetalhesModal({
               {mostrarFinanceiro && (
                 <>
                   {grupoTipo === "ambas" && (
-                    <p className="text-[11px] font-semibold text-muted-foreground">Valores</p>
+                    <p className="text-xs font-medium text-muted-foreground">Valores</p>
                   )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <Info label="Valor Proposto (KZ)" value={Number(p.valor) ? formatKz(p.valor) : ""} />
@@ -470,7 +470,7 @@ export default function PropostaDetalhesModal({
               )}
 
               <div className="rounded-lg bg-muted/40 px-3 py-2.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Descrição</span>
+                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Descrição</span>
                 <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">{p.descricao || "Sem descrição."}</p>
               </div>
             </div>
@@ -488,27 +488,27 @@ export default function PropostaDetalhesModal({
                 <Info label="Condições de Pagamento" value={p.condicoes_pagamento} full />
               </div>
               <div className="rounded-lg bg-muted/40 px-3 py-2.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Observações</span>
+                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Observações</span>
                 <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">{p.observacoes || "Sem observações."}</p>
               </div>
 
               {p.avaliacao && (
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
-                  <p className="text-[11px] font-semibold text-muted-foreground">Avaliação do cliente</p>
+                <div className="rounded-[14px] border border-border bg-muted/30 p-3 shadow-sm">
+                  <p className="text-xs font-medium text-muted-foreground">Avaliação do cliente</p>
                   <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{p.avaliacao}</p>
                 </div>
               )}
 
               {p.estado === "rejeitada" && (
-                <div className="rounded-xl border border-error/30 bg-error/10 p-3">
-                  <p className="text-[11px] font-semibold text-error">Motivo da rejeição</p>
+                <div className="rounded-[14px] border border-error/30 bg-error/10 p-3 shadow-sm">
+                  <p className="text-xs font-semibold text-error">Motivo da rejeição</p>
                   <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{p.motivo_rejeicao || "Não indicado."}</p>
                 </div>
               )}
 
               {p.estado === "anulada" && (
-                <div className="rounded-xl border border-error/30 bg-error/10 p-3">
-                  <p className="text-[11px] font-semibold text-error">Motivo da anulação</p>
+                <div className="rounded-[14px] border border-error/30 bg-error/10 p-3 shadow-sm">
+                  <p className="text-xs font-semibold text-error">Motivo da anulação</p>
                   <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{p.motivo_anulacao || "Não indicado."}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {[p.anulado_por ? `Anulada por ${p.anulado_por}` : "", formatarData(p.data_anulacao)].filter(Boolean).join(" · ")}
@@ -525,31 +525,31 @@ export default function PropostaDetalhesModal({
                 <Info label="Modelo Documental" value={p.modelo_documental} />
               </div>
 
-              <div className="rounded-xl border border-border bg-card p-3 space-y-2">
+              <div className="rounded-[14px] border border-border bg-card p-3 space-y-2 shadow-sm">
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[11px] font-medium text-muted-foreground">Anexar documentos</span>
+                  <span className="text-xs font-medium text-muted-foreground">Anexar documentos</span>
                   <input
                     type="file"
                     multiple
                     accept=".pdf,.jpg,.jpeg,.png,.webp"
                     disabled={aEnviarDocs}
                     onChange={escolherAnexos}
-                    className="h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none transition-colors file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+                    className="h-8 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none transition-colors file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
                   />
                 </label>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   PDF ou imagem, até 10 MB cada. {aEnviarDocs && "A enviar…"}
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Documentos anexados ({documentos.length})
                 </p>
                 {carregandoDocs ? (
                   <div className="space-y-2" aria-label="A carregar documentos">
                     {Array.from({ length: 2 }).map((_, i) => (
-                      <div key={i} className="h-12 rounded-lg bg-muted" />
+                      <div key={i} className="h-12 rounded-[14px] bg-muted shadow-sm" />
                     ))}
                   </div>
                 ) : documentos.length === 0 ? (
@@ -571,7 +571,7 @@ export default function PropostaDetalhesModal({
                       </span>
                       <span className="flex shrink-0 items-center gap-2">
                         {doc.anulado ? (
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-error">
+                          <span className="text-xs font-medium uppercase tracking-wider text-error">
                             Anulado{doc.anulado_por ? ` por ${doc.anulado_por}` : ""}
                           </span>
                         ) : (

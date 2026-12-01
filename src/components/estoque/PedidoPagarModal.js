@@ -88,7 +88,7 @@ export default function PedidoPagarModal({ open, pedido, onClose, onConfirm }) {
     >
       <div className="space-y-4">
         <div className="rounded-xl border border-border/60 bg-muted/40 p-4 space-y-1">
-          <p className="text-[11px] font-semibold text-muted-foreground tracking-wider">Fornecedor</p>
+          <p className="text-xs font-medium text-muted-foreground tracking-wider">Fornecedor</p>
           <p className="text-base font-bold text-foreground">{pedido?.fornecedor_nome || "—"}</p>
           <p className="text-xs text-muted-foreground">
             Total {toNum(pedido?.total).toLocaleString("pt-AO")} Kz · Já pago {toNum(pedido?.valor_pago).toLocaleString("pt-AO")} Kz ·

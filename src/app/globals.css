@@ -33,7 +33,17 @@
   --color-info-foreground: var(--info-foreground);
   --color-on-info: var(--info-foreground);
 
-  /* Estados de marca e tinta de status (AA sobre tint) */
+  /* Sidebar: sem estes mapeamentos, bg-sidebar / text-sidebar-* / border-sidebar-*
+     não geram CSS e o painel mobile fica transparente. */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
   --color-primary-hover: var(--primary-hover);
   --color-primary-active: var(--primary-active);
   --color-success-ink: var(--success-ink);
@@ -41,15 +51,18 @@
   --color-error-ink: var(--error-ink);
   --color-info-ink: var(--info-ink);
 
-  /* Data visualization palette (charts, category identity) */
   --color-data-1: var(--data-1);
   --color-data-2: var(--data-2);
   --color-data-3: var(--data-3);
   --color-data-4: var(--data-4);
   --color-data-5: var(--data-5);
   --color-data-6: var(--data-6);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
 
-  /* Raios — regra: botão/input 10px · card 14px · modal 16px · pill 999px */
   --radius-xs: 0.25rem;
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
@@ -58,7 +71,6 @@
   --radius-2xl: 1rem;
   --radius-3xl: 1.25rem;
 
-  /* Semantic utility tokens (MD3-style mapping) */
   --color-surface: var(--background);
   --color-surface-dim: var(--background);
   --color-surface-bright: var(--card);
@@ -72,96 +84,112 @@
   --color-on-surface-variant: var(--muted-foreground);
   --color-outline: var(--border);
   --color-outline-variant: var(--border);
-  --color-primary-container: color-mix(in srgb, var(--primary) 90%, white);
+  --color-primary-container: color-mix(in oklab, var(--primary) 12%, var(--background));
   --color-primary-fixed: var(--primary);
   --color-on-primary: var(--primary-foreground);
-  --color-on-primary-container: var(--primary-foreground);
+  --color-on-primary-container: var(--foreground);
   --color-tertiary: var(--tertiary);
   --color-on-tertiary: var(--tertiary-foreground);
-  --color-tertiary-container: color-mix(in srgb, var(--tertiary) 15%, var(--background));
+  --color-tertiary-container: color-mix(in oklab, var(--tertiary) 12%, var(--background));
   --color-on-tertiary-container: var(--tertiary-foreground);
-  --color-error-container: color-mix(in srgb, var(--destructive) 15%, var(--background));
+  --color-error-container: color-mix(in oklab, var(--destructive) 12%, var(--background));
   --color-on-error: var(--destructive-foreground);
   --color-on-error-container: var(--destructive);
 
-  /* Status color tokens */
-  --color-on-success: var(--primary-foreground);
-  --color-on-warning: var(--primary-foreground);
-  --color-on-error-state: var(--destructive-foreground);
+  --color-on-success: var(--success-foreground);
+  --color-on-warning: var(--warning-foreground);
+  --color-on-error-state: var(--error-foreground);
 
-  /* Shadow system — elevação mínima; a hierarquia faz-se por bordas */
-  --shadow-sm: 0 1px 1px 0 rgb(15 23 42 / 0.03);
-  --shadow-md: 0 1px 2px 0 rgb(15 23 42 / 0.04);
-  --shadow-lg: 0 1px 2px 0 rgb(15 23 42 / 0.05);
-  --shadow-card: 0 1px 1px 0 rgb(15 23 42 / 0.03);
-  --shadow-card-hover: 0 1px 2px 0 rgb(15 23 42 / 0.05);
-  --shadow-dropdown: 0 1px 3px 0 rgb(15 23 42 / 0.06);
-  --shadow-modal: 0 2px 8px -2px rgb(15 23 42 / 0.12);
-  --shadow-lift: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+  --shadow-md: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+  --shadow-lg: 0 4px 12px -2px rgb(0 0 0 / 0.08);
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+  --shadow-card-hover: 0 2px 8px -2px rgb(0 0 0 / 0.08);
+  --shadow-dropdown: 0 8px 24px -4px rgb(0 0 0 / 0.12), 0 2px 6px -2px rgb(0 0 0 / 0.06);
+  --shadow-modal: 0 16px 48px -8px rgb(0 0 0 / 0.18), 0 4px 12px -2px rgb(0 0 0 / 0.08);
+  --shadow-lift: 0 2px 8px -2px rgb(0 0 0 / 0.08);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-jbmono), ui-monospace, "Cascadia Code", "Consolas", monospace;
 }
 
 :root {
-  --radius: 0.75rem;
-  /* Paleta KAMGEST — azul #0066FF como marca principal */
-  --background: #f0f4f8;
-  --foreground: #1e293b;
-  --card: #ffffff;
-  --card-foreground: #1e293b;
-  --popover: #ffffff;
-  --popover-foreground: #1e293b;
-  --primary: #0066ff;
-  --primary-foreground: #ffffff;
-  --primary-hover: #0052cc;
-  --primary-active: #004099;
-  --secondary: #64748b;
-  --secondary-foreground: #ffffff;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #eff4fb;
-  --accent-foreground: #1e293b;
-  /* destructive = alias de error (compatibilidade shadcn) */
-  --destructive: var(--error);
-  --destructive-foreground: var(--error-foreground);
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #0066ff;
-  /* Estados escurecidos para AA como texto sobre superfície clara;
-     texto sobre tint usa os tokens *-ink */
-  --success: #059669;
-  --warning: #d97706;
-  --error: #dc2626;
-  --success-foreground: #ffffff;
-  --warning-foreground: #ffffff;
-  --error-foreground: #ffffff;
-  --success-ink: #047857;
-  --warning-ink: #b45309;
-  --error-ink: #b91c1c;
-  --info: #0066ff;
-  --info-foreground: #ffffff;
-  --info-ink: #1d4ed8;
-  /* Paleta de dados — mesma identidade de categoria nos dois temas */
-  --data-1: #0066ff;
-  --data-2: #dc2626;
-  --data-3: #d97706;
-  --data-4: #ca8a04;
-  --data-5: #059669;
-  --data-6: #64748b;
-  --tertiary: #0047ab;
-  --tertiary-foreground: #0047ab;
-  --surface-variant: #f1f5f9;
+  color-scheme: light;
+  --radius: 0.625rem;
 
-  /* Durações de transição */
+  /* Lucent-aligned neutral palette (OKLCH) */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-hover: oklch(0.28 0 0);
+  --primary-active: oklch(0.145 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+
+  --success: oklch(0.696 0.17 162.48);
+  --success-foreground: oklch(0.985 0 0);
+  --success-ink: oklch(0.508 0.118 165.612);
+  --warning: oklch(0.795 0.184 86.047);
+  --warning-foreground: oklch(0.985 0 0);
+  --warning-ink: oklch(0.554 0.135 66.442);
+  --error: oklch(0.577 0.245 27.325);
+  --error-foreground: oklch(0.985 0 0);
+  --error-ink: oklch(0.505 0.213 27.518);
+  --info: oklch(0.606 0.25 292.717);
+  --info-foreground: oklch(0.985 0 0);
+  --info-ink: oklch(0.541 0.281 293.009);
+
+  /* Escala monocromática do Lucent (Delivery Console) */
+  --data-1: oklch(0.87 0 0);
+  --data-2: oklch(0.708 0 0);
+  --data-3: oklch(0.556 0 0);
+  --data-4: oklch(0.439 0 0);
+  --data-5: oklch(0.269 0 0);
+  --data-6: oklch(0.371 0 0);
+
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+
+  --tertiary: oklch(0.371 0 0);
+  --tertiary-foreground: oklch(0.205 0 0);
+  --surface-variant: oklch(0.97 0 0);
+
+  /* Sidebar (Lucent) */
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+
   --duration-fast: 120ms;
-  --duration-base: 200ms;
-  --duration-slow: 300ms;
+  --duration-base: 180ms;
+  --duration-slow: 260ms;
 }
 
 .dark {
-  --radius: 0.75rem;
-  /* Console escuro — neutro, monocromático (estilo delivery console) */
+  color-scheme: dark;
+  --radius: 0.625rem;
+
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -170,45 +198,69 @@
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
-  --primary-hover: oklch(0.85 0 0);
-  --primary-active: oklch(0.78 0 0);
+  --primary-hover: oklch(0.985 0 0);
+  --primary-active: oklch(0.87 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(1 0 0 / 0.06);
+  --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(1 0 0 / 0.08);
+  --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
-  /* destructive = alias de error (compatibilidade shadcn) */
-  --destructive: var(--error);
-  --destructive-foreground: var(--error-foreground);
-  --border: oklch(1 0 0 / 0.1);
-  --input: oklch(1 0 0 / 0.15);
-  --ring: oklch(0.922 0 0);
-  --success: #34d399;
-  --warning: #fbbf24;
-  --error: #f87171;
-  --success-foreground: #052e16;
-  --warning-foreground: #451a03;
-  --error-foreground: #450a0a;
-  --success-ink: #6ee7b7;
-  --warning-ink: #fcd34d;
-  --error-ink: #fca5a5;
-  --info: #7aa2f7;
-  --info-foreground: #0b1220;
-  --info-ink: #93c5fd;
-  --data-1: #60a5fa;
-  --data-2: #f87171;
-  --data-3: #fbbf24;
-  --data-4: #fde047;
-  --data-5: #34d399;
-  --data-6: #94a3b8;
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+
+  --success: oklch(0.696 0.17 162.48);
+  --success-foreground: oklch(0.145 0 0);
+  --success-ink: oklch(0.765 0.177 163.223);
+  --warning: oklch(0.795 0.184 86.047);
+  --warning-foreground: oklch(0.145 0 0);
+  --warning-ink: oklch(0.852 0.199 91.936);
+  --error: oklch(0.704 0.191 22.216);
+  --error-foreground: oklch(0.985 0 0);
+  --error-ink: oklch(0.704 0.191 22.216);
+  --info: oklch(0.606 0.25 292.717);
+  --info-foreground: oklch(0.985 0 0);
+  --info-ink: oklch(0.702 0.183 293.541);
+
+  /* Mesma escala monocromática do tema claro */
+  --data-1: oklch(0.87 0 0);
+  --data-2: oklch(0.708 0 0);
+  --data-3: oklch(0.556 0 0);
+  --data-4: oklch(0.439 0 0);
+  --data-5: oklch(0.269 0 0);
+  --data-6: oklch(0.371 0 0);
+
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+
   --tertiary: oklch(0.708 0 0);
   --tertiary-foreground: oklch(0.985 0 0);
   --surface-variant: oklch(0.269 0 0);
+
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.922 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }
 
 * {
   border-color: var(--border);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -216,10 +268,10 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  letter-spacing: -0.011em;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
+
+html, body { max-width: 100%; }
+img, video { max-width: 100%; }
 
 /* ===== Typography ===== */
 .text-body {
@@ -231,132 +283,189 @@ body {
 /* ===== Form Styles ===== */
 .form-label {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: 0;
-  color: var(--muted-foreground);
-  margin-bottom: 0.5rem;
+  color: var(--foreground);
+  margin-bottom: 0.375rem;
 }
 
+/* Controles de formulário com densidade Vercel/Render em TODOS os
+   modais/painéis — inclusive os que ainda usam classes locais (h-10, py-2,
+   shadow-xs...). Regras sem camada para prevalecer sobre utilities legadas. */
+[role="dialog"] :is(input, select, textarea):not(
+    [type="hidden"], [type="checkbox"], [type="radio"], [type="file"],
+    [type="range"], [type="color"], [class*="border-0"], [class*="rounded-none"]
+  ) {
+  min-width: 0;
+  border: 1px solid var(--input);
+  border-radius: 0.5rem;
+  background-color: transparent;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  box-shadow: none;
+  outline: none;
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+
+  &:focus-visible {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--destructive);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+[role="dialog"] :is(input, select):not(
+    [type="hidden"], [type="checkbox"], [type="radio"], [type="file"],
+    [type="range"], [type="color"], [class*="border-0"], [class*="rounded-none"]
+  ) {
+  height: 2.25rem;
+  padding: 0.375rem 0.75rem;
+}
+
+/* Campos com ícone mantêm o recuo esquerdo próprio (pl-8, pl-9, pl-10). */
+[role="dialog"] :is(input, select)[class*="pl-"]:not(
+    [type="hidden"], [type="checkbox"], [type="radio"], [type="file"],
+    [type="range"], [type="color"], [class*="border-0"], [class*="rounded-none"]
+  ) {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+  padding-right: 0.75rem;
+}
+
+[role="dialog"] textarea:not([class*="border-0"], [class*="rounded-none"]) {
+  height: auto;
+  min-height: 4rem;
+  padding: 0.5rem 0.625rem;
+  resize: vertical;
+}
+
+[role="dialog"] label:not(.sr-only) {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: var(--foreground);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+@media (min-width: 48rem) {
+  [role="dialog"] :is(input, select, textarea):not(
+      [type="hidden"], [type="checkbox"], [type="radio"], [type="file"],
+      [type="range"], [type="color"], [class*="border-0"], [class*="rounded-none"]
+    ) {
+    font-size: 0.875rem;
+  }
+}
+
+/* Labels de formulário fora do painel também seguem o padrão do campo. */
+form label:not(.sr-only) {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: var(--foreground);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Dicas, erros e botões dentro dos formulários mantêm a mesma densidade. */
+[role="dialog"] p[class*="text-xs"][class*="text-muted-foreground"] {
+  font-size: 0.75rem;
+}
+
+[role="dialog"] span[class*="text-xs"][class*="font-semibold"][class*="text-muted-foreground"] {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+[role="dialog"] :is(p, span[role="alert"])[class*="text-destructive"] {
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+[role="dialog"] button.h-9,
+[role="dialog"] button.h-10 {
+  height: 2.25rem;
+}
+
+/* shadow-xs legado passa a usar a sombra suave dos cards do console. */
+.shadow-xs { box-shadow: var(--shadow-card); }
+
 /* ===== Scrollbar ===== */
-.custom-scrollbar::-webkit-scrollbar { width: 4px; }
-.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
+.custom-scrollbar::-webkit-scrollbar,
+.custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track,
+.custom-scroll::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb,
+.custom-scroll::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--foreground) 12%, transparent); border-radius: 999px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover,
+.custom-scroll::-webkit-scrollbar-thumb:hover { background: color-mix(in oklab, var(--foreground) 20%, transparent); }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
-* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--foreground) 12%, transparent); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in oklab, var(--foreground) 20%, transparent); }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--foreground) 12%, transparent) transparent; }
 
-/* ===== Recharts (gráficos) — texto e grelhas seguem o tema ===== */
-.recharts-text {
-  fill: var(--muted-foreground);
-  font-size: 11px;
-}
-.recharts-cartesian-grid line {
-  stroke: var(--border);
-}
-.recharts-default-tooltip,
-.recharts-tooltip-wrapper {
-  outline: none;
-}
-
-/* ===== Selection ===== */
 ::selection {
-  background-color: color-mix(in srgb, var(--primary) 14%, transparent);
-  color: var(--primary);
-}
-.dark ::selection {
-  background-color: oklch(1 0 0 / 0.25);
-  color: #ffffff;
+  background-color: color-mix(in oklab, var(--primary) 14%, transparent);
+  color: var(--foreground);
 }
 
-/* Rótulos de campos e cabeçalhos de tabela em caixa normal (preferência global) */
-label,
-th {
-  text-transform: none;
-  letter-spacing: 0;
-}
+label, th { text-transform: none; letter-spacing: 0; }
 
-input[type="checkbox"],
-input[type="radio"] {
-  accent-color: var(--primary);
-}
+input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 
-/* ===== Motion =====
-   Interface sóbria: sem animações decorativas de entrada, brilho ou pulso.
-   Mantém-se apenas feedback funcional (spinner de carregamento e transições
-   curtas de cor/borda). */
+/* ===== Recharts ===== */
+.recharts-text { fill: var(--muted-foreground); font-size: 11px; }
+.recharts-cartesian-grid line { stroke: var(--border); }
+.recharts-default-tooltip, .recharts-tooltip-wrapper { outline: none; }
 
-/* ===== Hover Utilities (sem deslocamento nem escala) ===== */
-.hover-lift {
-  transition: border-color var(--duration-base) ease, background-color var(--duration-base) ease;
-}
-
-/* ===== Material Symbols ===== */
-.material-symbols-outlined {
-  font-family: 'Material Symbols Outlined';
-  font-weight: 400;
-  font-style: normal;
-  font-size: 22px;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-feature-settings: 'liga';
-  -webkit-font-smoothing: antialiased;
-}
-
-/* ==========================================================================
-   DESIGN SYSTEM — KAMGEST
-   Tokens na secção de cima do ficheiro (@theme inline + :root + .dark).
-   Espaçamento usa a escala padrão do Tailwind (base 4px: p-1…p-16).
-   ========================================================================== */
-
-/* ===== Microinterações: transição padrão ===== */
-.ds-motion {
-  transition: all var(--duration-base) ease-in-out;
-}
-
-/* ===== Lei de Fitts: alvos de toque >= 44px ===== */
+/* ===== Motion ===== */
+.ds-motion { transition: all var(--duration-base) ease; }
 .min-h-touch { min-height: 44px; }
 
-/* ===== Spinner (estado de loading) ===== */
-@keyframes ds-spin {
-  to { transform: rotate(360deg); }
-}
+@keyframes ds-spin { to { transform: rotate(360deg); } }
 .spinner {
-  width: 1.1em;
-  height: 1.1em;
+  width: 1em; height: 1em;
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 9999px;
-  animation: ds-spin 0.7s linear infinite;
+  animation: ds-spin 0.65s linear infinite;
 }
 
-/* ===== Mensagens e cartões (sem animação de entrada) ===== */
-.animate-msg-in,
-.animate-card-in {
-  opacity: 1;
-  animation: none;
+/* Toast estilo Sonner do Delivery Console */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
+.toast-in { animation: toast-in var(--duration-base) ease-out both; }
 
-/* ===== Estado focus visível (navegação por teclado) ===== */
+/* Painel lateral de formulários (Delivery Console) */
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.sheet-in { animation: sheet-in var(--duration-base) ease-out both; }
+
+.animate-msg-in, .animate-card-in { opacity: 1; animation: none; }
+
 .focus-ring-soft:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
-/* ===== Acessibilidade: respeita prefers-reduced-motion ===== */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
+  *, ::before, ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -364,386 +473,126 @@ input[type="radio"] {
   }
 }
 
-/* ===== Glassmorphism (Estoque) ===== */
-.glass {
+/* ===== Compatibility surfaces (legacy class names) ===== */
+.glass, .obsidian-glass, .rounded-xl border border-border bg-card shadow-sm {
   background: var(--card);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
 }
+.glass-hover { transition: border-color var(--duration-base) ease, box-shadow var(--duration-base) ease; }
+.glass-hover:hover { border-color: color-mix(in oklab, var(--foreground) 12%, var(--border)); box-shadow: var(--shadow-card-hover); }
 
-.dark .glass {
-  background: var(--card);
-  border-color: var(--border);
-  box-shadow: var(--shadow-card);
-}
+.gradient-brand { background-image: none; background-color: var(--primary); color: var(--primary-foreground); }
+.gradient-soft { background-image: none; background-color: var(--muted); }
+.gradient-hero { background-image: none; background-color: var(--card); border: 1px solid var(--border); }
 
-.glass-hover {
-  transition: all 0.2s ease-in-out;
-}
-.glass-hover:hover {
-  border-color: color-mix(in srgb, var(--border) 60%, var(--foreground));
-  box-shadow: var(--shadow-card-hover);
-}
+.scanlines, .wave-overlay { display: none; }
+.cyber-border { position: relative; }
+.diagram-bg { background-color: var(--muted); background-image: none; }
 
-/* Fundos de marca — sempre sólidos (sem gradientes) */
-.gradient-brand {
-  background-image: none;
-  background-color: var(--primary);
+.input-glow:focus-within,
+.glass-input:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 25%, transparent);
+  border-color: var(--ring);
 }
-.gradient-soft {
-  background-image: none;
-  background-color: var(--muted);
-}
-
-/* ==========================================================================
-   KAMGEST 2025 ELITE — Obsidian / Cyber layer
-   ========================================================================== */
-
-/* Fundo com grid subtil (cyber blueprint) */
-html {
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-:root {
-  color-scheme: light;
-}
-.dark {
-  color-scheme: dark;
-}
-body {
-  background-color: var(--background);
-}
-
-/* Scanlines overlay */
-.scanlines {
-  display: none;
-}
-
-/* Painel (surface clean) */
-.obsidian-glass {
-  background: var(--card);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
-}
-.dark .obsidian-glass {
-  background: var(--card);
-  border-color: var(--border);
-}
-
-/* Glass panel (clean surface, kept name for compatibility) */
-.glass-panel {
-  background: var(--card);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
-}
-
-/* Input glow (clean focus, kept name for compatibility) */
-.input-glow:focus-within {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent);
-  border-color: var(--primary);
-}
-
-.scrollbar-hide {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
-/* Borda interna fina (removida — usa-se apenas a borda única do container) */
-.cyber-border {
-  position: relative;
-}
-
-/* Fundo de diagrama (superfície lisa, sem grelha decorativa) */
-.diagram-bg {
-  background-color: var(--muted);
-  background-image: none;
-}
-
-/* Telemetry sparklines (neutralizadas — sem decoração) */
-.telemetry-sparkline,
-.telemetry-sparkline-error,
-.telemetry-sparkline-secondary,
-.telemetry-sparkline-tertiary {
-  width: 60px;
-  height: 20px;
-  background: none;
-}
-.telemetry-sparkline {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 20'%3E%3Cpath d='M2 15 L 58 15' fill='none' stroke='%2394a3b8' stroke-opacity='0.12' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-}
-.telemetry-sparkline-error {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 20'%3E%3Cpath d='M2 15 L 58 15' fill='none' stroke='%2394a3b8' stroke-opacity='0.12' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-}
-.telemetry-sparkline-secondary {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 20'%3E%3Cpath d='M2 15 L 58 15' fill='none' stroke='%2394a3b8' stroke-opacity='0.12' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-}
-.telemetry-sparkline-tertiary {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 20'%3E%3Cpath d='M2 15 L 58 15' fill='none' stroke='%2394a3b8' stroke-opacity='0.12' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
-}
-
-/* Rótulos label (clean, padrão único para todos os formulários) */
-.cyber-label {
-  font-size: 0.75rem;
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 600;
-  color: var(--foreground);
-}
-
-/* Scrollbar (neutro) */
-.dark ::-webkit-scrollbar-thumb { background: var(--border); }
-.dark ::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
-
-/* Input (clean, kept name for compatibility) */
 .glass-input {
   background: var(--background);
   border: 1px solid var(--input);
   transition: border-color var(--duration-base) ease, box-shadow var(--duration-base) ease;
 }
-.glass-input:focus-visible {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent);
-  outline: none;
+
+.scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.text-xs font-medium text-muted-foreground {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--foreground);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-/* Tab (underline animada) */
-.tab-btn {
-  position: relative;
-}
+.tab-btn { position: relative; }
 .tab-btn::after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background-color: var(--primary);
-  transform: scaleX(0);
-  transition: transform 0.2s ease-in-out;
+  content: ""; position: absolute; bottom: -1px; left: 0; width: 100%; height: 2px;
+  background-color: var(--primary); transform: scaleX(0); transition: transform 0.2s ease;
 }
-.tab-btn.active { color: var(--primary); }
+.tab-btn.active { color: var(--foreground); }
 .tab-btn.active::after { transform: scaleX(1); }
 
-/* Texto de marca — cor sólida (sem gradiente) */
-.text-gradient-brand,
-.text-gradient {
+.text-gradient-brand, .text-gradient {
   background-image: none;
   -webkit-background-clip: initial;
   background-clip: initial;
   color: var(--foreground);
 }
 
-/* ==========================================================================
-   PREMIUM / SHADCN-STYLE LAYER
-   Efeitos de marca, chips, glow e responsividade segura
-   ========================================================================== */
-
-/* ---- Material Symbols: variações de peso e preenchimento ---- */
+/* ===== Utility compatibility ===== */
 .ms-fill { font-variation-settings: 'FILL' 1; }
 .ms-strong { font-variation-settings: 'FILL' 1, 'wght' 600; }
+.bg-brand { background-color: var(--primary); background-image: none; color: var(--primary-foreground); }
+.bg-brand-soft { background-color: color-mix(in oklab, var(--primary) 8%, transparent); background-image: none; }
+.border-gradient { border: 1px solid var(--border); background: var(--card); }
+.glow-primary, .glow-purple, .glow-brand { box-shadow: none; }
 
-/* ---- Fundos de marca — sólidos ---- */
-.bg-brand {
-  background-color: var(--primary);
-  background-image: none;
-}
-.bg-brand-soft {
-  background-color: color-mix(in srgb, var(--primary) 8%, transparent);
-  background-image: none;
-}
-
-/* ---- Borda fina primária ---- */
-.border-gradient {
-  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
-  background: var(--card);
-}
-
-/* ---- Sem glow: elevação apenas por borda ---- */
-.glow-primary,
-.glow-purple,
-.glow-brand { box-shadow: none; }
-
-/* ---- Chip de ícone (headers) ---- */
 .icon-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-flex; align-items: center; justify-content: center;
   border-radius: var(--radius-md);
-  background: var(--muted);
-  border: 1px solid var(--border);
-  color: var(--primary);
+  background: var(--muted); border: 1px solid var(--border); color: var(--foreground);
 }
 
-/* ---- Nav item ativo (pill com cor do tema) ---- */
 .nav-pill {
-  border-radius: 999px;
-  background-color: var(--primary);
-  color: var(--primary-foreground);
+  border-radius: 8px;
+  background-color: color-mix(in oklab, var(--primary) 8%, transparent);
+  color: var(--foreground);
   box-shadow: none;
 }
 .dark .nav-pill {
-  background-color: var(--primary);
-  color: var(--primary-foreground);
-  box-shadow: none;
+  background-color: color-mix(in oklab, var(--primary) 12%, transparent);
+  color: var(--foreground);
 }
 
-/* Controlo segmentado (abas) */
 .seg-track {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: 0.75rem;
-  border: 1px solid var(--border);
-  background: var(--muted);
+  display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem;
+  border-radius: 0.625rem; border: 1px solid var(--border); background: var(--muted);
 }
 .seg-tab {
-  flex: 1 1 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.5rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--muted-foreground);
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2rem; padding: 0.375rem 0.75rem; border-radius: 0.5rem;
+  font-size: 0.8125rem; font-weight: 500; color: var(--muted-foreground);
   transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
-.seg-tab:hover {
-  color: var(--foreground);
-}
-.seg-tab.is-active {
-  background: var(--card);
-  color: var(--foreground);
-  box-shadow: var(--shadow-sm);
-}
+.seg-tab:hover { color: var(--foreground); }
+.seg-tab.is-active { background: var(--background); color: var(--foreground); box-shadow: var(--shadow-sm); }
 
-/* ---- Fundo (login / hero) — plano clean ---- */
-.bg-aurora {
-  background-color: var(--background);
-}
-
-/* ---- Responsividade segura ---- */
+.bg-aurora { background-color: var(--background); }
 .min-w-0-safe { min-width: 0; }
 .overflow-x-clip-safe { overflow-x: clip; }
+.ring-focus-soft:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
-/* Esconde scrollbar mas mantém scroll (menus horizontais) */
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-/* ---- Sem animações adicionais ---- */
-.animate-pop,
-.animate-fade-up { animation: none; }
-
-/* ---- Ajuste fino de foco (teclado) ---- */
-.ring-focus-soft:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-/* ==========================================================================
-   LAYER PROFISSIONAL — superfícies, pills e tipografia (KAMGEST)
-   ========================================================================== */
-
-/* ---- Faixa (hero) — superfície sólida ---- */
-.gradient-hero {
-  background-image: none;
-  background-color: var(--card);
-  border: 1px solid var(--border);
-}
-
-/* ---- Chip de ícone (cabeçalhos) ---- */
 .chip-icon-grad {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.625rem;
-  background-color: var(--muted);
-  background-image: none;
-  border: 1px solid var(--border);
-  color: var(--primary);
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 0.625rem; background: var(--muted); border: 1px solid var(--border); color: var(--foreground);
 }
 
-/* ---- Pill (etiqueta arredondada) ---- */
 .pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.3rem 0.8rem;
-  border-radius: 999px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1.1;
-  white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 0.375rem;
+  padding: 0.25rem 0.625rem; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 500; line-height: 1.2; white-space: nowrap;
 }
-.pill-primary {
-  background-color: color-mix(in srgb, var(--primary) 10%, transparent);
-  background-image: none;
-  color: var(--primary);
-  border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
-}
-.pill-muted {
-  background-color: var(--muted);
-  color: var(--muted-foreground);
-  border: 1px solid var(--border);
-}
-.pill-outline {
-  background: transparent;
-  color: var(--muted-foreground);
-  border: 1px solid var(--border);
-}
+.pill-primary { background: color-mix(in oklab, var(--primary) 10%, transparent); color: var(--foreground); border: 1px solid var(--border); }
+.pill-muted { background: var(--muted); color: var(--muted-foreground); border: 1px solid var(--border); }
+.pill-outline { background: transparent; color: var(--muted-foreground); border: 1px solid var(--border); }
 
-/* ==========================================================================
-   BASE RESPONSIVA
-   ========================================================================== */
-
-html,
-body {
-  max-width: 100%;
-}
-
-img,
-video {
-  max-width: 100%;
-}
-
-/* Alvos de toque confortáveis em ecrãs pequenos */
+/* ===== Responsive ===== */
 @media (max-width: 639px) {
-  .card-content {
-    padding: 1rem;
-  }
-  .list-item {
-    padding: 0.875rem 1rem;
-  }
-  .form-input,
-  .form-select,
-  .form-textarea {
-    height: 2.75rem;
-  }
+  .card-content { padding: 1rem; }
+  .list-item { padding: 0.875rem 1rem; }
+  .form-input, .form-select, .form-textarea { height: 2.75rem; }
 }
 
-/* ---- Onda decorativa (desativada) ---- */
-.wave-overlay {
-  display: none;
-}
-.wave-overlay::before {
-  content: "";
-  position: absolute;
-  left: -6%;
-  right: -6%;
-  bottom: -9px;
-  height: 22px;
-  background-repeat: repeat-x;
-  background-position: center;
-  background-size: 260px 22px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 22' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C 32 2, 64 20, 98 14 S 162 2, 196 14 S 228 16, 260 10' fill='none' stroke='%234338ca' stroke-opacity='0.14' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
-}
-.dark .wave-overlay::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 22' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C 32 2, 64 20, 98 14 S 162 2, 196 14 S 228 16, 260 10' fill='none' stroke='%239ca3af' stroke-opacity='0.12' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+.telemetry-sparkline, .telemetry-sparkline-error, .telemetry-sparkline-secondary, .telemetry-sparkline-tertiary {
+  width: 60px; height: 20px; background: none;
 }

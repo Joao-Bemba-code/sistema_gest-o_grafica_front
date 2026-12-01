@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { inputCls } from "@/lib/formClasses";
 import Icon from "@/components/Icon";
 import {
   Ledger,
@@ -112,8 +113,7 @@ export default function PropostasTab({
 
   const limpar = () => setFiltro(FILTRO_VAZIO);
 
-  const campoCls =
-    "h-9 w-full rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/25";
+  const campoCls = inputCls;
 
   return (
     <div className="space-y-4">
@@ -121,7 +121,7 @@ export default function PropostasTab({
         {CARTOES.map((k) => (
           <div
             key={k.chave}
-            className="flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 shadow-sm"
+            className="flex items-center gap-3 rounded-[14px] border border-border bg-card p-3.5 shadow-sm"
           >
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${k.tom}`}>
               <Icon name={k.icone} className="text-lg" />
@@ -141,7 +141,7 @@ export default function PropostasTab({
           <p className="mb-2 text-xs font-semibold text-muted-foreground">Filtros</p>
           <div className="flex flex-wrap items-end gap-2.5">
             <label className="flex min-w-52 flex-1 flex-col gap-1 sm:flex-none">
-              <span className="text-[11px] font-medium text-muted-foreground">
+              <span className="text-xs font-medium text-muted-foreground">
                 Pesquisa geral (referência, cliente, objecto)
               </span>
               <input
@@ -154,7 +154,7 @@ export default function PropostasTab({
             </label>
 
             <label className="flex min-w-36 flex-1 flex-col gap-1 sm:flex-none">
-              <span className="text-[11px] font-medium text-muted-foreground">Estado da Proposta</span>
+              <span className="text-xs font-medium text-muted-foreground">Estado da Proposta</span>
               <select
                 value={filtro.estado}
                 onChange={(e) => setFiltro((f) => ({ ...f, estado: e.target.value }))}
@@ -168,7 +168,7 @@ export default function PropostasTab({
             </label>
 
             <label className="flex min-w-40 flex-1 flex-col gap-1 sm:flex-none">
-              <span className="text-[11px] font-medium text-muted-foreground">Tipo de Proposta</span>
+              <span className="text-xs font-medium text-muted-foreground">Tipo de Proposta</span>
               <select
                 value={filtro.tipo}
                 onChange={(e) => setFiltro((f) => ({ ...f, tipo: e.target.value }))}
@@ -182,7 +182,7 @@ export default function PropostasTab({
             </label>
 
             <label className="flex min-w-40 flex-1 flex-col gap-1 sm:flex-none">
-              <span className="text-[11px] font-medium text-muted-foreground">Responsável Comercial</span>
+              <span className="text-xs font-medium text-muted-foreground">Responsável Comercial</span>
               <select
                 value={filtro.responsavel}
                 onChange={(e) => setFiltro((f) => ({ ...f, responsavel: e.target.value }))}
@@ -196,7 +196,7 @@ export default function PropostasTab({
             </label>
 
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-muted-foreground">Período Inicial / Final</span>
+              <span className="text-xs font-medium text-muted-foreground">Período Inicial / Final</span>
               <div className="flex items-center gap-1.5">
                 <input
                   type="date"
@@ -220,7 +220,7 @@ export default function PropostasTab({
               <button
                 type="button"
                 onClick={limpar}
-                className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60"
+                className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60"
               >
                 Limpar
               </button>

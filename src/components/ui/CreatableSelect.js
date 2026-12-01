@@ -72,7 +72,7 @@ export default function CreatableSelect({
       />
 
       {mostrarLista && (
-        <ul className="absolute z-50 mt-1 w-full bg-card border border-border rounded-xl shadow-md overflow-hidden py-1 custom-scrollbar max-h-52 overflow-y-auto" role="listbox">
+        <ul className="absolute z-50 mt-1 w-full rounded-lg border border-border bg-popover shadow-[var(--shadow-dropdown)] overflow-hidden p-1 max-h-52 overflow-y-auto custom-scrollbar" role="listbox">
           {filtrados.map((opt, i) => (
             <li key={opt.id}>
               <button
@@ -81,10 +81,10 @@ export default function CreatableSelect({
                 aria-selected={String(opt.id) === String(value)}
                 onMouseEnter={() => setIndice(i)}
                 onClick={() => { onChange(opt.label); setAberto(false); }}
-                className={`w-full flex items-center px-4 py-2.5 text-xs text-left transition-colors ${
+                className={`w-full flex items-center rounded-md px-3 py-2 text-sm text-left transition-colors ${
                   String(opt.id) === String(value)
-                    ? "bg-primary/10 text-primary font-semibold"
-                    : i === indice ? "bg-accent text-foreground" : "text-foreground hover:bg-accent"
+                    ? "bg-primary/5 text-foreground font-medium"
+                    : i === indice ? "bg-primary/5 text-foreground" : "text-foreground hover:bg-primary/5"
                 }`}
               >
                 <span className="flex-1 truncate">{opt.label}</span>
@@ -98,7 +98,7 @@ export default function CreatableSelect({
                 role="option"
                 onMouseEnter={() => setIndice(-1)}
                 onClick={() => { onChange(termo); setAberto(false); }}
-                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-left text-primary hover:bg-accent border-t border-border/60"
+                className="w-full flex items-center gap-2 px-4 py-2 text-xs text-left text-primary hover:bg-primary/5 border-t border-border/60"
               >
                 <Icon name="add_circle" className="text-base shrink-0" />
                 <span className="truncate">{createLabel}: <span className="font-semibold">{termo}</span></span>

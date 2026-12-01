@@ -129,7 +129,7 @@ export default function ImpressaoPage() {
   };
 
   if (loading) return <CardSkeleton lines={6} />;
-  if (error) return <div className="bg-destructive/10 text-destructive rounded-xl p-6 text-center font-semibold">{error}</div>;
+  if (error) return <div className="rounded-[14px] border border-error/25 bg-error/10 p-6 text-center text-sm font-medium text-error">{error}</div>;
 
   return (
     <div className="space-y-4">
@@ -210,41 +210,41 @@ export default function ImpressaoPage() {
         <form id="form-impressao" onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Ordem de Produção *</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Ordem de Produção *</label>
               <select required value={form.op} onChange={(e) => setForm({ ...form, op: e.target.value })} className={inputCls}>
                 <option value="">Seleccionar OP...</option>
                 {ordens.map((o) => <option key={o.id} value={o.id}>{o.id} — {o.cliente?.nome || o.cliente || ""} ({o.produto || "—"})</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Operacional *</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Operacional *</label>
               <select required value={form.maquina} onChange={(e) => setForm({ ...form, maquina: e.target.value })} className={inputCls}>
                 <option value="">Seleccionar...</option>
                 {maquinas.map(m => <option key={m.id} value={m.nome_comum}>{m.nome_comum}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Operador *</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Operador *</label>
               <input required value={form.operador} onChange={(e) => setForm({ ...form, operador: e.target.value })} className={inputCls} placeholder="Nome do operador" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Hora Início *</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Hora Início *</label>
               <input required type="time" value={form.inicio} onChange={(e) => setForm({ ...form, inicio: e.target.value })} className={inputCls} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Hora Fim *</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Hora Fim *</label>
               <input required type="time" value={form.fim} onChange={(e) => setForm({ ...form, fim: e.target.value })} className={inputCls} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Qtd Produzida *</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Qtd Produzida *</label>
               <NumeroInput required value={form.produzido} onChange={(e) => setForm({ ...form, produzido: e.target.value })} className={inputCls} placeholder="0" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Qtd Rejeitada</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Qtd Rejeitada</label>
               <NumeroInput value={form.rejeitado} onChange={(e) => setForm({ ...form, rejeitado: e.target.value })} className={inputCls} placeholder="0" />
             </div>
             <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Observações</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Observações</label>
               <textarea value={form.observacoes} onChange={(e) => setForm({ ...form, observacoes: e.target.value })} rows={2} className={`${inputCls} resize-none`} placeholder="Notas..." />
             </div>
           </div>

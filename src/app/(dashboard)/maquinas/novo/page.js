@@ -38,29 +38,29 @@ export default function NovaMaquinaPage() {
           <button
             onClick={() => router.push("/maquinas")}
             aria-label="Voltar à maquinária"
-            className="w-10 h-10 rounded bg-surface-variant border border-outline-variant flex items-center justify-center text-on-surface hover:border-primary hover:text-primary transition-colors shrink-0"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground transition-colors shrink-0"
           >
-            <Icon name="arrow_back" className="text-xl" />
+            <Icon name="arrow_back" className="text-base" />
           </button>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Nova Máquina</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Registar nova máquina no parque industrial</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Nova máquina</h1>
+            <p className="text-sm text-muted-foreground">Registar nova máquina no parque industrial.</p>
           </div>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => router.push("/maquinas")}>Cancelar</Button>
           <Button type="submit" form="form-maquina" loading={salvando}>
-            <Icon name="save" className="text-lg" /> Guardar Máquina
+            <Icon name="save" className="text-base" /> Guardar máquina
           </Button>
         </div>
       </div>
 
-      <div className="glass-panel rounded-xl overflow-hidden">
-        <div className="px-5 sm:px-6 py-5">
+      <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] overflow-hidden">
+        <div className="p-5 sm:p-6">
           {carregando && categorias.length === 0 ? (
             <div className="space-y-3" aria-label="A carregar formulário">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="h-10 bg-muted rounded-xl" />
+                <div key={i} className="h-10 bg-muted rounded-lg" />
               ))}
             </div>
           ) : (

@@ -48,6 +48,17 @@ export async function alertasDividas() {
   return data;
 }
 
+// Administração desbloqueia/bloqueia o crédito de um cliente (sem exigir pagamento).
+export async function desbloquearCredito(clienteId) {
+  const { data } = await api.put(`/tesouraria/credito/${clienteId}/desbloquear`);
+  return data;
+}
+
+export async function bloquearCredito(clienteId) {
+  const { data } = await api.put(`/tesouraria/credito/${clienteId}/bloquear`);
+  return data;
+}
+
 export async function exportarTesouraria(params = {}) {
   const { data } = await api.get("/tesouraria/exportar", { params, responseType: "blob" });
   return data;

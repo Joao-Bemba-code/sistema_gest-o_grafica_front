@@ -7,7 +7,7 @@ export default function FiltroChips({ titulo, icon, opcoes = [], valor = [], onC
 
   return (
     <div>
-      <p className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground mb-2">
+      <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground mb-2">
         <Icon name={icon} className="text-sm" />
         {titulo}
       </p>
@@ -15,10 +15,10 @@ export default function FiltroChips({ titulo, icon, opcoes = [], valor = [], onC
         <button
           type="button"
           onClick={() => onChange([])}
-          className={`flex items-center gap-1 px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors ${
+          className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border text-sm transition-colors ${
             valor.length === 0
-              ? "border-foreground/40 bg-foreground/5 text-foreground"
-              : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+              ? "border-border bg-muted text-foreground font-medium"
+              : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
           }`}
         >
           <Icon name="close" className="text-xs" />
@@ -31,10 +31,10 @@ export default function FiltroChips({ titulo, icon, opcoes = [], valor = [], onC
               key={o.value}
               type="button"
               onClick={() => alternar(o.value)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm transition-colors ${
                 ativo
-                  ? "border-primary/40 bg-primary/10 text-primary"
-                  : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                  ? "border-border bg-muted text-foreground font-medium"
+                  : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
               <Icon name={o.icon || "circle"} className="text-[13px] shrink-0" />

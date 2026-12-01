@@ -2,36 +2,12 @@ import Icon from "@/components/Icon";
 import { cn } from "@/lib/utils";
 
 const VARIANTS = {
-  primary: {
-    chip: "border-primary/20 bg-primary/10 text-primary",
-    bar: "bg-primary",
-    badge: "text-primary",
-  },
-  success: {
-    chip: "border-success/25 bg-success/10 text-success",
-    bar: "bg-success",
-    badge: "text-success",
-  },
-  info: {
-    chip: "border-info/25 bg-info/10 text-info",
-    bar: "bg-info",
-    badge: "text-info",
-  },
-  secondary: {
-    chip: "border-border bg-muted text-muted-foreground",
-    bar: "bg-muted-foreground",
-    badge: "text-muted-foreground",
-  },
-  error: {
-    chip: "border-error/25 bg-error/10 text-error",
-    bar: "bg-error",
-    badge: "text-error",
-  },
-  warning: {
-    chip: "border-warning/25 bg-warning/10 text-warning",
-    bar: "bg-warning",
-    badge: "text-warning",
-  },
+  primary: { icon: "bg-primary/10 text-primary", bar: "bg-primary" },
+  success: { icon: "bg-success/10 text-success", bar: "bg-success" },
+  info: { icon: "bg-info/10 text-info", bar: "bg-info" },
+  secondary: { icon: "bg-muted text-muted-foreground", bar: "bg-muted-foreground" },
+  error: { icon: "bg-error/10 text-error", bar: "bg-error" },
+  warning: { icon: "bg-warning/10 text-warning", bar: "bg-warning" },
 };
 
 export default function KpiCard({ icon, label, value, unit, badge, barPct, iconVariant = "primary", className, onClick, active, children }) {
@@ -43,29 +19,29 @@ export default function KpiCard({ icon, label, value, unit, badge, barPct, iconV
       onClick={onClick}
       aria-pressed={onClick ? !!active : undefined}
       className={cn(
-        "relative w-full rounded-xl border border-border bg-card p-4 text-left shadow-sm",
-        onClick && "cursor-pointer transition-colors hover:border-outline-variant hover:bg-muted/30 focus-ring-soft",
-        active && "border-primary ring-2 ring-primary/25",
+        "relative w-full rounded-[14px] border border-border bg-card bg-clip-padding p-4 text-left shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(14px-1px)] before:shadow-[0_1px_2px_rgba(0,0,0,0.05)]",
+        onClick && "cursor-pointer transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        active && "border-primary/40 ring-[3px] ring-ring/30",
         className
       )}
     >
-      <div className="flex items-start gap-3.5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm text-muted-foreground">{label}</p>
+          <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">{value}</span>
+            {unit && <span className="text-sm text-muted-foreground">{unit}</span>}
+          </div>
+          {badge && <p className="mt-1 text-xs text-muted-foreground">{badge}</p>}
+        </div>
         {icon && (
-          <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border", v.chip)}>
-            <Icon name={icon} className="text-lg" />
+          <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border/60", v.icon)}>
+            <Icon name={icon} className="text-[18px]" />
           </span>
         )}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
-          <div className="mt-0.5 flex items-baseline gap-1.5 flex-wrap">
-            <span className="text-2xl font-semibold leading-none tracking-tight text-foreground tabular-nums">{value}</span>
-            {unit && <span className="text-xs text-muted-foreground">{unit}</span>}
-          </div>
-          {badge && <span className={cn("mt-1 text-[11px] font-medium", v.badge)}>{badge}</span>}
-        </div>
       </div>
       {barPct !== undefined && (
-        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-muted">
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
           <div className={cn("h-full rounded-full", v.bar)} style={{ width: `${Math.max(0, Math.min(100, barPct))}%` }} />
         </div>
       )}

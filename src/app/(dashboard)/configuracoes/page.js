@@ -48,35 +48,35 @@ const SECCOES = [
 ];
 
 const tabClsBase =
-  "inline-flex items-center whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors";
-const tabClsAtiva = "bg-primary font-semibold text-primary-foreground shadow-sm";
-const tabClsInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
+  "inline-flex items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors";
+const tabClsAtiva = "bg-accent text-foreground";
+const tabClsInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 
 const btnAcaoBase =
-  "inline-flex min-w-[9rem] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all md:text-sm";
+  "inline-flex min-w-[9rem] flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors";
 
 const estiloBotao = {
-  primary: `${btnAcaoBase} bg-primary text-primary-foreground shadow-sm hover:bg-primary/90`,
-  neutro: `${btnAcaoBase} border border-border bg-muted/50 text-foreground shadow-sm hover:bg-muted`,
-  error: `${btnAcaoBase} border border-error/25 bg-error/5 text-error shadow-sm hover:bg-error/10`,
+  primary: `${btnAcaoBase} bg-primary text-primary-foreground hover:bg-primary/90`,
+  neutro: `${btnAcaoBase} border border-input bg-background text-foreground hover:bg-accent`,
+  error: `${btnAcaoBase} border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/15`,
 };
 
 function Toggle({ ativo, onClick }) {
   return (
     <button
       onClick={onClick}
-      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 ${
+      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-[3px] focus:ring-ring/50 focus:ring-offset-2 ${
         ativo ? "bg-primary" : "bg-muted"
       }`}
     >
-      <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${ativo ? "translate-x-5" : "translate-x-0"}`} />
+      <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-card shadow-sm ring-0 transition duration-200 ease-in-out ${ativo ? "translate-x-5" : "translate-x-0"}`} />
     </button>
   );
 }
 
 function SecurityItem({ icon, label, desc, ativo, onClick }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/40 p-4 transition-colors hover:bg-muted">
+    <div className="flex items-center justify-between gap-4 rounded-[14px] border border-border bg-muted/40 p-4 transition-colors hover:bg-muted/30">
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <Icon name={icon} />
@@ -97,7 +97,7 @@ function AccordionItem({ icon, label, aberto, onClick, children }) {
       <button
         type="button"
         onClick={onClick}
-        className="flex w-full items-center justify-between gap-3 rounded-xl p-3 transition-colors hover:bg-muted"
+        className="flex w-full items-center justify-between gap-3 rounded-[14px] p-3 transition-colors hover:bg-muted/30"
       >
         <div className="flex min-w-0 items-center gap-3">
           <Icon name={icon} className="shrink-0 text-muted-foreground" />
@@ -298,7 +298,7 @@ export default function ConfiguracoesPage() {
         <button
           type="button"
           onClick={guardarAtual}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
         >
           <Icon name="check" className="text-base" /> Guardar Alterações
         </button>
@@ -321,8 +321,8 @@ export default function ConfiguracoesPage() {
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <section className="rounded-xl border border-border bg-card p-4 shadow-sm lg:sticky lg:top-24 lg:col-span-4">
-          <h3 className="mb-2 px-3 text-xs font-semibold text-muted-foreground">Definições disponíveis</h3>
+        <section className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-4 lg:sticky lg:top-24 lg:col-span-4">
+          <h3 className="mb-2 px-3 text-sm font-semibold text-muted-foreground">Definições disponíveis</h3>
           <ul className="space-y-1">
             {SECCOES.map((s) => {
               const ativa = aba === s.id;
@@ -354,7 +354,7 @@ export default function ConfiguracoesPage() {
           </ul>
         </section>
 
-        <section className="flex flex-col rounded-xl border border-border bg-card shadow-sm lg:col-span-8">
+        <section className="flex flex-col rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] lg:col-span-8">
           <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <h3 className="truncate text-sm font-semibold text-foreground">{seccao.titulo}</h3>
@@ -402,7 +402,7 @@ export default function ConfiguracoesPage() {
                   />
                 </FormField>
 
-                <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/40 p-4">
+                <div className="flex items-center justify-between gap-4 rounded-[14px] border border-border bg-muted/40 p-4">
                   <div className="flex min-w-0 items-center gap-4">
                     <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-primary/30 bg-primary/5">
                       {org.logo_url ? (
@@ -453,7 +453,7 @@ export default function ConfiguracoesPage() {
                   <FormField label="Limite de Ficheiros (MB)">
                     <Input type="number" value={sis.limite_ficheiros} onChange={(e) => setSis((p) => ({ ...p, limite_ficheiros: Number(e.target.value) }))} />
                   </FormField>
-                  <div className="sm:col-span-2 rounded-xl border border-border bg-muted/40 p-4">
+                  <div className="sm:col-span-2 rounded-[14px] border border-border bg-muted/40 p-4">
                     <FormField label="Limite de Dívida por Cliente (Kz)">
                       <Input
                         type="number"
@@ -483,7 +483,7 @@ export default function ConfiguracoesPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/40 p-4">
+                <div className="flex items-center justify-between gap-4 rounded-[14px] border border-border bg-muted/40 p-4">
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                       <Icon name={dark ? "dark_mode" : "light_mode"} />
@@ -509,7 +509,7 @@ export default function ConfiguracoesPage() {
 
             {aba === "agt" && (
               <>
-                <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/40 p-4">
+                <div className="flex items-center justify-between gap-4 rounded-[14px] border border-border bg-muted/40 p-4">
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                       <Icon name="verified" />
@@ -581,7 +581,7 @@ export default function ConfiguracoesPage() {
                   />
                 </FormField>
 
-                <div className="space-y-1 rounded-xl border border-border bg-muted/40 p-4 text-xs text-muted-foreground">
+                <div className="space-y-1 rounded-[14px] border border-border bg-muted/40 p-4 text-xs text-muted-foreground">
                   <p>A senha e a chave privada ficam encriptadas na base de dados e nunca são devolvidas ao navegador.</p>
                   <p>A certificação do software (Kamgest) é única para todas as empresas; cada empresa indica aqui as suas próprias credenciais de contribuinte da AGT.</p>
                 </div>
@@ -590,7 +590,7 @@ export default function ConfiguracoesPage() {
 
             {aba === "conta" && (
               <>
-                <div className="flex items-center gap-4 rounded-xl border border-border bg-muted/40 p-4">
+                <div className="flex items-center gap-4 rounded-[14px] border border-border bg-muted/40 p-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground ring-2 ring-border">
                     {(userAtual.nome || "?").split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase()}
                   </div>
@@ -604,7 +604,7 @@ export default function ConfiguracoesPage() {
                       <span className="truncate text-xs font-semibold text-foreground">{userAtual.email || "—"}</span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs text-slate-500">Tipo</span>
+                      <span className="text-xs text-muted-foreground">Tipo</span>
                       <StatusBadge tom="info">{userAtual.funcao || "—"}</StatusBadge>
                     </div>
                   </div>

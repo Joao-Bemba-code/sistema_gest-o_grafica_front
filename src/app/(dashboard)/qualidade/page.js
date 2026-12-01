@@ -40,8 +40,8 @@ const CAMPOS = [
 ];
 
 const pillBase = "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors";
-const pillAtiva = "bg-primary/10 font-semibold text-primary";
-const pillInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
+const pillAtiva = "bg-accent text-foreground";
+const pillInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 
 const statusTom = { aprovado: "success", reprovado: "error", pendente: "neutral" };
 const initialForm = { op: "", cliente: "", produto: "", responsavel: "", cor: "pendente", corte: "pendente", quantidade: "pendente", acabamento: "pendente", embalagem: "pendente" };
@@ -135,7 +135,7 @@ export default function QualidadePage() {
   };
 
   if (loading) return <CardSkeleton lines={6} />;
-  if (error) return <div className="bg-destructive/10 text-destructive rounded-xl p-6 text-center font-semibold">{error}</div>;
+  if (error) return <div className="rounded-[14px] border border-error/25 bg-error/10 p-6 text-center text-sm font-medium text-error">{error}</div>;
 
   return (
     <div className="space-y-4">
@@ -171,7 +171,7 @@ export default function QualidadePage() {
               className={`${pillBase} ${filtro === f ? pillAtiva : pillInativa}`}
             >
               {f === "todos" ? "Todos" : f.charAt(0).toUpperCase() + f.slice(1)}
-              <span className="text-[11px] text-muted-foreground">{contagem(f)}</span>
+              <span className="text-xs text-muted-foreground">{contagem(f)}</span>
             </button>
           ))}
         </div>
@@ -226,25 +226,25 @@ export default function QualidadePage() {
         <form id="form-qualidade" onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">OP</label>
-              <input value={form.op} disabled className="w-full px-3 py-2.5 bg-muted border border-input rounded-xl text-xs text-foreground" />
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">OP</label>
+              <input value={form.op} disabled className="h-8 w-full rounded-lg border border-input bg-muted px-2.5 text-xs text-foreground" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Responsável</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Responsável</label>
               <input value={form.responsavel} onChange={(e) => setForm({ ...form, responsavel: e.target.value })} className={inputCls} placeholder="Nome do inspector" />
             </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
             {campos.map((c) => (
               <button key={c.key} type="button" onClick={() => toggleCampo(c.key)}
-                className={`p-4 rounded-xl border-2 text-center transition-all text-xs font-bold ${
+                className={`p-4 rounded-[14px] border text-center transition-all text-xs font-medium ${
                   form[c.key] === "aprovado" ? "border-success/30 bg-success/10 text-success" :
                   form[c.key] === "reprovado" ? "border-error/30 bg-error/10 text-error" :
                   "border-border bg-background text-muted-foreground"
                 }`}>
                 <Icon name={c.icon} className="text-xl block mb-1 mx-auto" />
                 <span className="block">{c.label}</span>
-                <span className="block text-[9px] mt-1 opacity-70">{form[c.key]}</span>
+                <span className="block text-xs mt-1 opacity-70">{form[c.key]}</span>
               </button>
             ))}
           </div>

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
+import Modal from "@/components/Modal";
+import { inputCls } from "@/lib/formClasses";
 import CredenciaisModal from "@/components/suporte/CredenciaisModal";
 import { Badge, Frame, FramePanel, BotaoPrimario, BotaoVariante, IconeBotao, Avatar } from "@/components/suporte/ui";
 import {
@@ -12,7 +14,7 @@ import {
   criarUsuario,
   atualizarUsuario,
 } from "@/services/suporte";
-import { LuArrowLeft, LuPlus, LuKeyRound, LuPower, LuX, LuScrollText, LuBuilding2 } from "react-icons/lu";
+import { LuArrowLeft, LuPlus, LuKeyRound, LuPower, LuScrollText, LuBuilding2 } from "react-icons/lu";
 
 const PERFIS = [
   { valor: "admin", rotulo: "Administrador" },
@@ -232,7 +234,7 @@ export default function SuporteOrgDetalhePage() {
                           <div className="flex min-w-0 items-center gap-1.5">
                             <Avatar nome={u.nome} />
                             <div className="flex min-w-0 flex-col gap-0.5">
-                              <span className="truncate text-sm font-medium text-foreground">{u.nome}</span>
+                              <span className="truncate text-xs font-semibold text-muted-foreground">{u.nome}</span>
                               {u.funcao && <span className="truncate text-xs text-muted-foreground">{u.funcao}</span>}
                             </div>
                           </div>
@@ -281,89 +283,81 @@ export default function SuporteOrgDetalhePage() {
       </Frame>
 
       {/* Modal: novo utilizador */}
-      {modalUsuario && (
-        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true">
-          <div className="fixed inset-0 bg-black/40" onClick={() => setModalUsuario(false)} />
-          <div className="fixed inset-0 z-10 flex items-center justify-center p-4 pointer-events-none">
-            <div className="pointer-events-auto w-full max-w-md rounded-xl border border-border bg-card shadow-modal" onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-center justify-between border-b border-border px-4 py-3">
-                <div className="flex flex-col gap-0.5">
-                  <h3 className="text-sm font-semibold text-foreground">Novo utilizador</h3>
-                  <p className="text-xs text-muted-foreground">A senha é gerada e mostrada uma única vez.</p>
-                </div>
-                <IconeBotao onClick={() => setModalUsuario(false)} aria-label="Fechar">
-                  <LuX className="size-4" />
-                </IconeBotao>
-              </div>
-              <form onSubmit={submeterUsuario} className="space-y-3 p-4">
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                    Nome <span className="text-destructive">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Nome completo"
-                    value={formUsuario.nome || ""}
-                    onChange={(e) => setFormUsuario((v) => ({ ...v, nome: e.target.value }))}
-                    className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-3 focus:ring-ring/50"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                    Email <span className="text-destructive">*</span>
-                  </label>
-                  <input
-                    type="email"
-                    placeholder="utilizador@empresa.co.ao"
-                    value={formUsuario.email || ""}
-                    onChange={(e) => setFormUsuario((v) => ({ ...v, email: e.target.value }))}
-                    className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-3 focus:ring-ring/50"
-                  />
-                </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Perfil</label>
-                    <select
-                      value={formUsuario.perfil || "producao"}
-                      onChange={(e) => setFormUsuario((v) => ({ ...v, perfil: e.target.value }))}
-                      className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm text-foreground focus:outline-none focus:ring-3 focus:ring-ring/50"
-                    >
-                      {PERFIS.map((p) => <option key={p.valor} value={p.valor}>{p.rotulo}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Função</label>
-                    <input
-                      type="text"
-                      placeholder="Ex.: Operadora de máquina"
-                      value={formUsuario.funcao || ""}
-                      onChange={(e) => setFormUsuario((v) => ({ ...v, funcao: e.target.value }))}
-                      className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-3 focus:ring-ring/50"
-                    />
-                  </div>
-                </div>
-
-                <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-                  A senha será gerada automaticamente e mostrada uma única vez após a criação.
-                </p>
-
-                {erroModal && (
-                  <div className="flex items-center gap-2 rounded-lg border border-destructive/15 bg-destructive/10 px-3 py-2.5 text-xs font-medium text-destructive">
-                    <Icon name="error" className="shrink-0 text-base" />
-                    {erroModal}
-                  </div>
-                )}
-                <div className="flex justify-end gap-2 pt-1">
-                  <BotaoVariante onClick={() => setModalUsuario(false)} disabled={enviando}>Cancelar</BotaoVariante>
-                  <BotaoPrimario type="submit" disabled={enviando}>
-                    {enviando ? <span className="spinner" /> : <><LuPlus className="size-4" /> Criar utilizador</>}
-                  </BotaoPrimario>
-                </div>
-              </form>
+      <Modal
+        open={Boolean(modalUsuario)}
+        onClose={() => setModalUsuario(false)}
+        title="Novo utilizador"
+        description="A senha é gerada e mostrada uma única vez."
+        size="md"
+        footer={
+          <>
+            <BotaoVariante onClick={() => setModalUsuario(false)} disabled={enviando}>Cancelar</BotaoVariante>
+            <BotaoPrimario type="submit" form="form-usuario" disabled={enviando}>
+              {enviando ? <span className="spinner" /> : <><LuPlus className="size-4" /> Criar utilizador</>}
+            </BotaoPrimario>
+          </>
+        }
+      >
+        <form id="form-usuario" onSubmit={submeterUsuario} className="space-y-3">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-foreground">
+              Nome <span className="text-destructive">*</span>
+            </label>
+            <input
+              type="text"
+              placeholder="Nome completo"
+              value={formUsuario.nome || ""}
+              onChange={(e) => setFormUsuario((v) => ({ ...v, nome: e.target.value }))}
+              className={inputCls}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-foreground">
+              Email <span className="text-destructive">*</span>
+            </label>
+            <input
+              type="email"
+              placeholder="utilizador@empresa.co.ao"
+              value={formUsuario.email || ""}
+              onChange={(e) => setFormUsuario((v) => ({ ...v, email: e.target.value }))}
+              className={inputCls}
+            />
+          </div>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-foreground">Perfil</label>
+              <select
+                value={formUsuario.perfil || "producao"}
+                onChange={(e) => setFormUsuario((v) => ({ ...v, perfil: e.target.value }))}
+                className={inputCls}
+              >
+                {PERFIS.map((p) => <option key={p.valor} value={p.valor}>{p.rotulo}</option>)}
+              </select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-foreground">Função</label>
+              <input
+                type="text"
+                placeholder="Ex.: Operadora de máquina"
+                value={formUsuario.funcao || ""}
+                onChange={(e) => setFormUsuario((v) => ({ ...v, funcao: e.target.value }))}
+                className={inputCls}
+              />
             </div>
           </div>
-        </div>
-      )}
+
+          <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+            A senha será gerada automaticamente e mostrada uma única vez após a criação.
+          </p>
+
+          {erroModal && (
+            <div className="flex items-center gap-2 rounded-lg border border-destructive/15 bg-destructive/10 px-3 py-2.5 text-xs font-medium text-destructive">
+              <Icon name="error" className="shrink-0 text-base" />
+              {erroModal}
+            </div>
+          )}
+        </form>
+      </Modal>
 
       <CredenciaisModal
         open={!!credenciais}

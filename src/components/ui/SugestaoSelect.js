@@ -115,7 +115,7 @@ export default function SugestaoSelect({
           id={listaId}
           role="listbox"
           aria-label="Sugestões registadas"
-          className="absolute z-30 mt-1 w-full max-h-52 overflow-y-auto custom-scrollbar bg-card border border-border rounded-xl shadow-md py-1"
+          className="absolute z-30 mt-1 w-full max-h-52 overflow-y-auto custom-scrollbar bg-card border border-border rounded-lg shadow-[var(--shadow-dropdown)] py-1"
         >
           {filtrados.length === 0 && (
             <li className="px-3 py-3 text-xs text-muted-foreground text-center">
@@ -131,7 +131,7 @@ export default function SugestaoSelect({
                   type="button"
                   onClick={() => escolher(item)}
                   onMouseEnter={() => setAtivo(i)}
-                  className={`w-full text-left px-3 py-2 text-xs flex items-center gap-2 transition-colors ${marcado ? "bg-primary/10 text-primary font-semibold" : ativo === i ? "bg-accent" : ""}`}
+                  className={`w-full text-left px-3 py-2 text-xs flex items-center gap-2 transition-colors ${marcado ? "bg-primary/10 text-primary font-semibold" : ativo === i ? "bg-primary/5" : ""}`}
                 >
                   <Icon name={item.icon || icon} className="text-sm text-primary shrink-0" />
                   <span className="flex-1 min-w-0 truncate">{item.label}</span>

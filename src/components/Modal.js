@@ -1,15 +1,20 @@
 // ─────────────────────────────────────────────────────────────
-// components/Modal.jsx
+// components/Modal.js
+// Formulários abrem como painel lateral direito (padrão Delivery Console).
+// Use `centralizado` para diálogos curtos (confirmações, por exemplo).
+// z-[60] mantém o rodapé acima do FloatButton (z-50).
 // ─────────────────────────────────────────────────────────────
 "use client";
 
 import { useEffect, useId, useRef } from "react";
 import Icon from "@/components/Icon";
+import { cn } from "@/lib/utils";
 
 export default function Modal({
   open,
   onClose,
   title,
+  description,
   icon,
   size = "md",
   footer,
@@ -17,8 +22,10 @@ export default function Modal({
   dragPos,
   dragging = false,
   onHeaderMouseDown,
+  centralizado = false,
 }) {
   const titleId = useId();
+  const descriptionId = useId();
   const closeRef = useRef(null);
   const panelRef = useRef(null);
 
@@ -55,6 +62,12 @@ export default function Modal({
 
   if (!open) return null;
 
+  // Painel lateral estilo Vercel: largura consistente entre formulários.
+  const largura =
+    size === "sm" ? "w-[calc(100vw-1rem)] max-w-[32rem] sm:w-[min(32rem,calc(100vw-2rem))]" :
+    size === "full" ? "w-[calc(100vw-1rem)] max-w-[60rem] sm:w-[min(60rem,calc(100vw-2rem))]" :
+    "w-[calc(100vw-1rem)] max-w-[40rem] sm:w-[min(40rem,calc(100vw-2rem))]";
+
   const maxW =
     size === "sm" ? "max-w-md" :
     size === "lg" ? "max-w-2xl" :
@@ -64,36 +77,44 @@ export default function Modal({
     "max-w-lg";
 
   const arrastavel = Boolean(onHeaderMouseDown);
-
+  const emPainel = !arrastavel && !centralizado;
   const x = dragPos?.x || 0;
   const y = dragPos?.y || 0;
 
   return (
     <div
-      className="fixed inset-0 z-50"
+      className="fixed inset-0 z-[60]"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
     >
       <div
-        className="fixed inset-0 bg-black/40"
+        className="fixed inset-0 bg-black/30 backdrop-blur-[2px] sm:bg-black/25"
         onClick={onClose}
         aria-hidden="true"
       />
       <div
-        className={
-          arrastavel
-            ? "fixed inset-0 z-10 pointer-events-none"
-            : "fixed inset-0 z-10 flex items-center justify-center p-4 pointer-events-none"
-        }
+        className={cn(
+          "fixed inset-0 z-10 pointer-events-none",
+          !emPainel && "flex items-center justify-center p-4"
+        )}
       >
         <div
           ref={panelRef}
-          className={`pointer-events-auto bg-card border border-border rounded-2xl shadow-modal overflow-hidden flex flex-col max-h-[calc(100vh-2rem)] ${
-            arrastavel
-              ? `absolute left-1/2 top-1/2 w-[calc(100%-2rem)] ${maxW}`
-              : `w-full ${maxW}`
-          } ${dragging ? "select-none" : ""}`}
+          className={cn(
+            "pointer-events-auto flex flex-col gap-0 overflow-hidden outline-none",
+            emPainel
+              ? cn(
+                  "sheet-in absolute inset-y-2 right-2 z-50 h-[calc(100svh-1rem)] rounded-xl border border-border bg-popover shadow-[var(--shadow-modal)] ring-1 ring-foreground/5 sm:inset-y-4 sm:right-4 sm:h-[calc(100svh-2rem)] sm:rounded-2xl",
+                  largura
+                )
+              : cn(
+                  "max-h-[calc(100dvh-2rem)] rounded-[14px] border border-border bg-background shadow-[var(--shadow-modal)]",
+                  arrastavel ? `absolute left-1/2 top-1/2 w-[calc(100%-2rem)] ${maxW}` : `w-full ${maxW}`,
+                  dragging && "select-none"
+                )
+          )}
           style={
             arrastavel
               ? {
@@ -107,34 +128,42 @@ export default function Modal({
           <div className="flex flex-col flex-1 min-h-0">
             <div
               onMouseDown={onHeaderMouseDown}
-              className={`flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-border bg-card shrink-0 ${
-                arrastavel ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""
-              }`}
+              className={cn(
+                "relative flex shrink-0 items-start justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-6 sm:py-4",
+                arrastavel && (dragging ? "cursor-grabbing" : "cursor-grab")
+              )}
             >
-              <div className="flex items-center gap-3 min-w-0">
+              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                 {icon && (
-                  <span className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0">
-                    <Icon name={icon} className="text-base text-muted-foreground" />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground sm:h-9 sm:w-9">
+                    <Icon name={icon} className="text-base" />
                   </span>
                 )}
-                <h3 id={titleId} className="text-base font-semibold text-foreground truncate">{title}</h3>
+                <div className="min-w-0">
+                  <h3 id={titleId} className="text-sm font-semibold leading-5 tracking-tight text-foreground sm:text-base sm:leading-6">
+                    {title}
+                  </h3>
+                  {description && (
+                    <p id={descriptionId} className="text-xs text-muted-foreground">{description}</p>
+                  )}
+                </div>
               </div>
               <button
                 ref={closeRef}
                 type="button"
                 onClick={onClose}
                 onMouseDown={(e) => e.stopPropagation()}
-                className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center transition-colors shrink-0"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:h-8 sm:w-8 -mr-1 -mt-0.5"
                 aria-label="Fechar"
               >
-                <Icon name="close" className="text-lg text-muted-foreground" />
+                <Icon name="close" className="text-base" />
               </button>
             </div>
 
-            <div className="p-4 sm:p-5 overflow-y-auto flex-1 min-h-0 custom-scrollbar">{children}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 custom-scrollbar sm:px-6 sm:py-6">{children}</div>
 
             {footer && (
-              <div className="px-4 sm:px-5 py-3.5 border-t border-border bg-muted/30 flex flex-wrap justify-end gap-2 shrink-0">
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border bg-muted/60 px-4 py-3 sm:px-6 sm:py-4">
                 {footer}
               </div>
             )}

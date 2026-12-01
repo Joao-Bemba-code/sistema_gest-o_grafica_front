@@ -40,7 +40,7 @@ function MediaCard({
   return (
     <article
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-xl border border-outline-variant/30 bg-card shadow-sm transition-all duration-200 ease-in-out",
+        "group flex h-full flex-col overflow-hidden rounded-xl border border-border/30 bg-card shadow-sm transition-all duration-200 ease-in-out",
         "hover:border-primary/40",
         className
       )}
@@ -63,7 +63,7 @@ function MediaCard({
         {badge && (
           <Badge
             variant={badgeVariant}
-            className="absolute left-3 top-3 border border-outline-variant/40 text-[10px]"
+            className="absolute left-3 top-3 border border-border/40 text-[10px]"
           >
             {badge}
           </Badge>
@@ -76,7 +76,7 @@ function MediaCard({
             aria-pressed={favorite}
             aria-label={favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
             className={cn(
-              "absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-outline-variant/40 shadow-sm",
+              "absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-border/40 shadow-sm",
               favorite
                 ? "bg-white text-error dark:bg-card"
                 : "bg-white text-muted-foreground hover:text-error dark:bg-card"

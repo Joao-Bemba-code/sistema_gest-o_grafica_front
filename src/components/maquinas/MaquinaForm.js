@@ -22,7 +22,7 @@ const tabs = [
 function Campo({ label, children, obrigatorio, full }) {
   return (
     <label className={`flex flex-col gap-1.5 ${full ? "sm:col-span-2" : ""}`}>
-      <span className="cyber-label">
+      <span className="text-xs font-medium text-muted-foreground">
         {label} {obrigatorio && <span className="text-destructive" aria-hidden="true">*</span>}
       </span>
       {children}
@@ -44,12 +44,12 @@ function SecaoMaterialConsumivel({ itens, onChange }) {
   return (
     <div className="space-y-3">
       {itens.length === 0 && (
-        <p className="text-xs text-muted-foreground rounded-xl border border-dashed border-outline-variant p-4 text-center">
+        <p className="text-xs text-muted-foreground rounded-xl border border-dashed border-border p-4 text-center">
           Adicione os materiais/substratos consumíveis pela máquina.
         </p>
       )}
       {itens.map((it, i) => (
-        <div key={i} className="rounded-xl border border-outline-variant/30 bg-muted/20 p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <div key={i} className="rounded-xl border border-border/30 bg-muted/20 p-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div className="sm:col-span-4">
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Tipo</label>
             <select
@@ -131,14 +131,14 @@ function SecaoManutencao({ form, onChange, onListItem, manutencoes, onChangeManu
       </div>
 
       <div>
-        <p className="cyber-label mb-2">Intervenções Registadas</p>
+        <p className="text-xs font-medium text-muted-foreground mb-2">Intervenções Registadas</p>
         {manutencoes.length === 0 && (
-          <p className="text-xs text-muted-foreground rounded-xl border border-dashed border-outline-variant p-4 text-center">
+          <p className="text-xs text-muted-foreground rounded-xl border border-dashed border-border p-4 text-center">
             Sem intervenções registadas. Adicione as manutenções realizadas à máquina.
           </p>
         )}
         {manutencoes.map((m, i) => (
-          <div key={i} className="rounded-xl border border-outline-variant/30 bg-muted/20 p-3 mb-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div key={i} className="rounded-xl border border-border/30 bg-muted/20 p-3 mb-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div className="sm:col-span-2">
               <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Data</label>
               <input type="date" value={m.data || ""} onChange={(e) => alterar(i, "data", e.target.value)} className={`${inputCls} mt-1`} />

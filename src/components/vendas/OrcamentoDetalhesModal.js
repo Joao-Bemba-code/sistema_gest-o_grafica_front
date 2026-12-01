@@ -66,12 +66,12 @@ export default function OrcamentoDetalhesModal({ orcamento, empresa, onClose, on
             <p className="text-xs text-muted-foreground">Data</p>
             <p className="font-semibold text-foreground text-sm">{o.data ? new Date(o.data).toLocaleDateString("pt-BR") : "—"}</p>
           </div>
-          <Badge variant={estadoColors[o.estado] || "secondary"} className="text-[10px]">{o.estado}</Badge>
+          <Badge variant={estadoColors[o.estado] || "secondary"} className="text-xs">{o.estado}</Badge>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Dados do Cliente</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Dados do Cliente</h3>
             <div className="space-y-1.5 text-sm">
               {["nome", "empresa", "nif", "telefone", "email"].map((campo) => (
                 <div key={campo} className="flex justify-between gap-3">
@@ -82,7 +82,7 @@ export default function OrcamentoDetalhesModal({ orcamento, empresa, onClose, on
             </div>
           </div>
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Especificação Técnica</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Especificação Técnica</h3>
             {entradasEspecificacao(o.especificacao).length > 0 ? (
               <div className="space-y-1.5 text-sm">
                 {entradasEspecificacao(o.especificacao).map((e) => (
@@ -99,15 +99,15 @@ export default function OrcamentoDetalhesModal({ orcamento, empresa, onClose, on
         </div>
 
         <div>
-          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Descrição dos Serviços</h3>
-          <div className="overflow-x-auto rounded-xl border">
+          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Descrição dos Serviços</h3>
+          <div className="overflow-x-auto rounded-[14px] border border-border">
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b bg-muted/50">
-                  <th className="text-left px-3 py-2 font-bold text-muted-foreground uppercase">Descrição</th>
-                  <th className="text-center px-3 py-2 font-bold text-muted-foreground uppercase">Qtd</th>
-                  <th className="text-right px-3 py-2 font-bold text-muted-foreground uppercase">Valor Unit.</th>
-                  <th className="text-right px-3 py-2 font-bold text-muted-foreground uppercase">Total</th>
+                  <th className="text-left px-3 py-2 font-medium text-muted-foreground uppercase">Descrição</th>
+                  <th className="text-center px-3 py-2 font-medium text-muted-foreground uppercase">Qtd</th>
+                  <th className="text-right px-3 py-2 font-medium text-muted-foreground uppercase">Valor Unit.</th>
+                  <th className="text-right px-3 py-2 font-medium text-muted-foreground uppercase">Total</th>
                 </tr>
               </thead>
               <tbody>
@@ -135,14 +135,14 @@ export default function OrcamentoDetalhesModal({ orcamento, empresa, onClose, on
 
           {(o.itens || []).filter((it) => (it.materiais || []).length).length > 0 && (
             <div className="mt-4 space-y-3">
-              <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Materiais por item</h4>
+              <h4 className="text-xs font-medium text-muted-foreground tracking-wider">Materiais por item</h4>
               {(o.itens || []).filter((it) => (it.materiais || []).length).map((it) => {
                 const custoUn = (it.materiais || []).reduce((s, m) => s + (Number(m.quantidade) || 0) * (Number(m.custo_unit) || 0), 0);
                 return (
-                  <div key={it.id || it.descricao} className="rounded-xl border p-3">
+                  <div key={it.id || it.descricao} className="rounded-[14px] border border-border p-3 shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                       <p className="text-xs font-bold text-foreground">{it.descricao}</p>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         Custo materiais/un.: <span className="font-bold text-foreground">{formatKz(custoUn)}</span>
                       </p>
                     </div>
@@ -150,11 +150,11 @@ export default function OrcamentoDetalhesModal({ orcamento, empresa, onClose, on
                       <table className="w-full text-xs">
                         <thead>
                           <tr className="border-b bg-muted/50">
-                            <th className="text-left px-2 py-1.5 font-bold text-muted-foreground uppercase">Material</th>
-                            <th className="text-center px-2 py-1.5 font-bold text-muted-foreground uppercase">Qtd/un.</th>
-                            <th className="text-right px-2 py-1.5 font-bold text-muted-foreground uppercase">Preço Venda</th>
-                            <th className="text-right px-2 py-1.5 font-bold text-muted-foreground uppercase">Total</th>
-                            <th className="text-center px-2 py-1.5 font-bold text-muted-foreground uppercase">Estoque</th>
+                            <th className="text-left px-2 py-1.5 font-medium text-muted-foreground uppercase">Material</th>
+                            <th className="text-center px-2 py-1.5 font-medium text-muted-foreground uppercase">Qtd/un.</th>
+                            <th className="text-right px-2 py-1.5 font-medium text-muted-foreground uppercase">Preço Venda</th>
+                            <th className="text-right px-2 py-1.5 font-medium text-muted-foreground uppercase">Total</th>
+                            <th className="text-center px-2 py-1.5 font-medium text-muted-foreground uppercase">Estoque</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -166,8 +166,8 @@ export default function OrcamentoDetalhesModal({ orcamento, empresa, onClose, on
                               <td className="px-2 py-1.5 text-right font-semibold text-foreground">{formatKz(m.custo_total || (Number(m.quantidade) * Number(m.custo_unit)))}</td>
                               <td className="px-2 py-1.5 text-center">
                                 {m.mover_estoque
-                                  ? <Badge variant="success" className="text-[9px]">Move estoque</Badge>
-                                  : <Badge variant="outline" className="text-[9px]">Não move</Badge>}
+                                  ? <Badge variant="success" className="text-xs">Move estoque</Badge>
+                                  : <Badge variant="outline" className="text-xs">Não move</Badge>}
                               </td>
                             </tr>
                           ))}
@@ -182,17 +182,17 @@ export default function OrcamentoDetalhesModal({ orcamento, empresa, onClose, on
 
           {(o.servicos || []).length > 0 && (
             <div className="mt-4 space-y-3">
-              <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Serviços (Mão de Obra)</h4>
-              <div className="overflow-x-auto rounded-xl border">
+              <h4 className="text-xs font-medium text-muted-foreground tracking-wider">Serviços (Mão de Obra)</h4>
+              <div className="overflow-x-auto rounded-[14px] border border-border">
                 <table className="w-full text-xs min-w-[500px]">
                   <thead>
                     <tr className="border-b bg-muted/50">
-                      <th className="text-left px-3 py-2 font-bold text-muted-foreground uppercase">Descrição</th>
-                      <th className="text-center px-3 py-2 font-bold text-muted-foreground uppercase">MOB</th>
-                      <th className="text-center px-3 py-2 font-bold text-muted-foreground uppercase">Prazo</th>
-                      <th className="text-center px-3 py-2 font-bold text-muted-foreground uppercase">Duração</th>
-                      <th className="text-right px-3 py-2 font-bold text-muted-foreground uppercase">Val./Hora</th>
-                      <th className="text-right px-3 py-2 font-bold text-muted-foreground uppercase">Total</th>
+                      <th className="text-left px-3 py-2 font-medium text-muted-foreground uppercase">Descrição</th>
+                      <th className="text-center px-3 py-2 font-medium text-muted-foreground uppercase">MOB</th>
+                      <th className="text-center px-3 py-2 font-medium text-muted-foreground uppercase">Prazo</th>
+                      <th className="text-center px-3 py-2 font-medium text-muted-foreground uppercase">Duração</th>
+                      <th className="text-right px-3 py-2 font-medium text-muted-foreground uppercase">Val./Hora</th>
+                      <th className="text-right px-3 py-2 font-medium text-muted-foreground uppercase">Total</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -223,17 +223,17 @@ export default function OrcamentoDetalhesModal({ orcamento, empresa, onClose, on
             { label: "Prazo de Execução", value: o.prazoExecucao },
             { label: "Condições de Pagamento", value: o.condicoesPagamento },
           ].map((item) => (
-            <div key={item.label} className="bg-muted/50 rounded-xl p-3">
-              <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">{item.label}</p>
+            <div key={item.label} className="bg-muted/50 rounded-[14px] p-3 shadow-sm">
+              <p className="text-xs font-medium text-muted-foreground mb-1">{item.label}</p>
               <p className="font-medium text-foreground">{item.value || "—"}</p>
             </div>
           ))}
-          <div className="bg-muted/50 rounded-xl p-3">
-            <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Estado</p>
+          <div className="bg-muted/50 rounded-[14px] p-3 shadow-sm">
+            <p className="text-xs font-medium text-muted-foreground mb-1">Estado</p>
             <select
               value={o.estado}
               onChange={(e) => onEstado(o, e.target.value)}
-              className="w-full px-2 py-1.5 bg-background border border-input rounded-lg text-xs font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer"
+              className="w-full px-2 py-1.5 bg-background border-input rounded-lg text-xs font-medium text-foreground outline-none focus:ring-[3px] focus:ring-ring/50 cursor-pointer"
             >
               {ESTADOS_SELECIONAVEIS.map((s) => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
             </select>
@@ -241,8 +241,8 @@ export default function OrcamentoDetalhesModal({ orcamento, empresa, onClose, on
         </div>
 
         {o.observacoes && (
-          <div className="bg-muted/50 rounded-xl p-3">
-            <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Observações</p>
+          <div className="bg-muted/50 rounded-[14px] p-3 shadow-sm">
+            <p className="text-xs font-medium text-muted-foreground mb-1">Observações</p>
             <p className="text-foreground text-sm">{o.observacoes}</p>
           </div>
         )}

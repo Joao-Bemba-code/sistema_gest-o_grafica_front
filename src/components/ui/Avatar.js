@@ -1,15 +1,15 @@
 import { cn, getInitials } from "@/lib/utils";
 
-// Tons sóbrios (paleta de dados do tema) para avatares tipo "foto"
+// Tons neutros do Delivery Console para avatares tipo "foto"
 const TONS = [
-  "#3b82f6",
-  "#10b981",
-  "#f59e0b",
-  "#ef4444",
-  "#8b5cf6",
-  "#0ea5e9",
-  "#f97316",
-  "#14b8a6",
+  "#252525",
+  "#404040",
+  "#575757",
+  "#6e6e6e",
+  "#878787",
+  "#a1a1a1",
+  "#bcbcbc",
+  "#d4d4d4",
 ];
 
 function tomDoNome(nome = "") {

@@ -67,15 +67,10 @@ export default function FilterBar({
   countLabel = "registos",
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-3 space-y-3">
+    <div className="rounded-[14px] border border-border bg-card p-3 shadow-[var(--shadow-card)]">
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        {/* Pills segmentados (todos + filtros) */}
         {filters.length > 0 && (
-          <div
-            className="flex flex-wrap items-center gap-0.5 rounded-lg border border-border bg-muted/50 p-0.5"
-            role="group"
-            aria-label="Filtros"
-          >
+          <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filtros">
             {filters.map((f) => (
               <button
                 key={f.value}
@@ -83,77 +78,55 @@ export default function FilterBar({
                 onClick={() => onFilterChange(f.value)}
                 aria-pressed={activeFilter === f.value}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
+                  "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition-colors",
                   activeFilter === f.value
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "border-border bg-primary/5 text-foreground font-medium"
+                    : "border-transparent text-muted-foreground hover:bg-primary/5 hover:text-foreground"
                 )}
               >
                 {f.icon && <Icon name={f.icon} className="text-sm" />}
                 {f.label}
-                {f.count !== undefined && (
-                  <span
-                    className={cn(
-                      "rounded px-1.5 py-0.5 text-[9px] tabular-nums",
-                      activeFilter === f.value ? "bg-muted" : "bg-muted/70"
-                    )}
-                  >
-                    {f.count}
-                  </span>
-                )}
+                {f.count !== undefined && <span className="text-xs text-muted-foreground">{f.count}</span>}
               </button>
             ))}
           </div>
         )}
 
         <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
-          {/* Busca */}
           <div className="w-full min-w-40 sm:w-64">
             <Input
               icon="search"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={placeholder}
-              className="h-10 rounded-lg text-xs"
+              className="h-8"
             />
           </div>
 
-          {/* Ordenação */}
           {sortOptions.length > 0 && (
             <div className="relative shrink-0">
               <select
                 value={sortBy}
                 onChange={(e) => onSortChange(e.target.value)}
                 aria-label="Ordenar por"
-                className="h-10 appearance-none rounded-lg border border-border bg-card pl-3 pr-8 text-xs font-medium text-foreground outline-none transition hover:bg-muted focus:border-primary cursor-pointer"
+                className="h-8 appearance-none rounded-lg border border-input bg-background pl-3 pr-8 text-sm text-foreground outline-none transition focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 {sortOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
               </select>
-              <Icon
-                name="unfold_more"
-                className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
-              />
+              <Icon name="unfold_more" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-sm text-muted-foreground" />
             </div>
           )}
 
-          {/* Limpar */}
           {search && (
-            <button
-              onClick={() => onSearchChange("")}
-              className="shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
+            <button onClick={() => onSearchChange("")} className="shrink-0 rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-primary/5 hover:text-foreground">
               Limpar
             </button>
           )}
 
           {count !== undefined && (
-            <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-              {count} {countLabel}
-            </span>
+            <span className="shrink-0 text-sm text-muted-foreground tabular-nums">{count} {countLabel}</span>
           )}
         </div>
       </div>

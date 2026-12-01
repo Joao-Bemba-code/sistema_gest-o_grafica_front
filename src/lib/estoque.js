@@ -455,5 +455,5 @@ export function statusDe(item) {
   return "ok";
 }
 
-export const inputCls =
-  "w-full px-3 py-2.5 bg-background border border-input rounded-lg text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all";
+// Padrão compartilhado de formulários (Delivery Console).
+export { inputCls, textareaCls } from "./formClasses";

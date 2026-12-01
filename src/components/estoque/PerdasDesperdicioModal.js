@@ -48,7 +48,7 @@ export default function PerdasDesperdicioModal({ open, item, tipo, onClose, onCo
     >
       <div className="space-y-4">
         <div className="bg-muted/50 rounded-xl p-4 border border-border/60">
-          <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Material</p>
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Material</p>
           <p className="text-base font-bold text-foreground">{item?.nome || "---"}</p>
           <p className="text-xs text-muted-foreground">Disponível: <strong>{toNum(item?.estoque_disponivel).toLocaleString("pt-AO")}</strong> {item?.unidade}</p>
         </div>

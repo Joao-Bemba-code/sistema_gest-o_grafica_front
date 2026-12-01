@@ -354,50 +354,41 @@ function ConteudoComercial() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-foreground">
-            {TITULO_ABA[tab]}
-          </h2>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{TITULO_ABA[tab]}</h1>
+          <p className="text-sm text-muted-foreground">Gestão comercial e acompanhamento.</p>
         </div>
-        <div className="flex items-center gap-2.5">
-          <div className="relative self-start sm:self-auto" ref={menuMesRef}>
-              <button
-                type="button"
-                onClick={() => setMenuMesAberto((v) => !v)}
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-sm transition-colors hover:bg-muted/60"
-              >
-                <Icon name="calendar_month" className="h-4 w-4 text-muted-foreground" />
-                <span>{rotuloMes}</span>
-                <Icon name="expand_more" className="h-3.5 w-3.5 text-muted-foreground" />
-              </button>
-              {menuMesAberto && (
-                <div className="absolute right-0 top-full z-50 mt-1.5 w-52 overflow-hidden rounded-xl border border-border bg-popover py-1 shadow-dropdown">
-                  {opcoesMes.map((o) => {
-                    const ativo = o.valor
-                      ? mesFiltro && mesFiltro.getFullYear() === o.valor.getFullYear() && mesFiltro.getMonth() === o.valor.getMonth()
-                      : !mesFiltro;
-                    return (
-                      <button
-                        key={o.rotulo}
-                        type="button"
-                        onClick={() => {
-                          setMesFiltro(o.valor);
-                          setMenuMesAberto(false);
-                        }}
-                        className={cn(
-                          "flex w-full items-center justify-between px-3.5 py-2 text-left text-xs transition-colors hover:bg-muted",
-                          ativo ? "font-semibold text-primary" : "text-foreground"
-                        )}
-                      >
-                        <span>{o.rotulo}</span>
-                        {ativo && <Icon name="check" className="text-sm" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-          </div>
+        <div className="relative self-start sm:self-auto" ref={menuMesRef}>
+          <button
+            type="button"
+            onClick={() => setMenuMesAberto((v) => !v)}
+            className="inline-flex h-8 items-center gap-2 rounded-lg border border-input bg-background px-3 text-sm text-foreground hover:bg-accent transition-colors"
+          >
+            <Icon name="calendar_month" className="text-base text-muted-foreground" />
+            <span>{rotuloMes}</span>
+            <Icon name="expand_more" className="text-base text-muted-foreground" />
+          </button>
+          {menuMesAberto && (
+            <div className="absolute right-0 top-full z-50 mt-1.5 w-56 overflow-hidden rounded-[14px] border border-border bg-popover p-1 shadow-md">
+              {opcoesMes.map((o) => {
+                const ativo = o.valor
+                  ? mesFiltro && mesFiltro.getFullYear() === o.valor.getFullYear() && mesFiltro.getMonth() === o.valor.getMonth()
+                  : !mesFiltro;
+                return (
+                  <button
+                    key={o.rotulo}
+                    type="button"
+                    onClick={() => { setMesFiltro(o.valor); setMenuMesAberto(false); }}
+                    className={cn("flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-accent", ativo ? "bg-accent font-medium" : "")}
+                  >
+                    <span>{o.rotulo}</span>
+                    {ativo && <Icon name="check" className="text-base" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
@@ -533,7 +524,7 @@ function ConteudoComercial() {
         }
       >
         <label className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
             Motivo da anulação *
           </span>
           <textarea
@@ -541,7 +532,7 @@ function ConteudoComercial() {
             onChange={(e) => setMotivoAnulacao(e.target.value)}
             rows={3}
             placeholder="Indique o motivo da anulação"
-            className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/25"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50"
           />
         </label>
       </ConfirmDialog>

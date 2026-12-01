@@ -26,6 +26,7 @@ import { descricaoErroApi } from "@/services/api";
 import LibertarMaquinaModal from "@/components/producao/LibertarMaquinaModal";
 import MaquinasTab from "@/components/producao/MaquinasTab";
 import { getUsuario } from "@/services/auth";
+import { inputCls } from "@/lib/formClasses";
 
 const statusConfig = {
   aguardando: { label: "Aguardando", tom: "warning" },
@@ -73,8 +74,6 @@ const CAMPOS = [
   { value: "operacional", label: "Operacional", obter: (o) => o.operacional || "" },
   { value: "operador", label: "Operador", obter: (o) => o.operador || "" },
 ];
-
-const inputCls = "h-9 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25 transition-colors";
 
 export default function OperacionalTab() {
   const { addToast } = useToast();
@@ -198,7 +197,7 @@ export default function OperacionalTab() {
 
   return (
     <div className="space-y-4">
-      <div className="inline-flex gap-0.5 rounded-lg border border-border bg-muted/50 p-0.5">
+      <div className="inline-flex gap-0.5 rounded-[14px] border border-border bg-muted/50 p-0.5 shadow-sm">
         {[
           { id: "maquinas", label: "Máquinas", icon: "precision_manufacturing" },
           { id: "por_op", label: "Registo por OP", icon: "assignment" },
@@ -208,7 +207,7 @@ export default function OperacionalTab() {
             type="button"
             onClick={() => setSubTab(t.id)}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-              subTab === t.id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              subTab === t.id ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Icon name={t.icon} className="text-base" /> {t.label}
@@ -362,7 +361,7 @@ export default function OperacionalTab() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                     {camposRegisto.map((f) => (
                       <div key={f.key} className="flex flex-col gap-1.5">
-                        <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{f.label}</label>
+                        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{f.label}</label>
                         <input
                           type={f.tipo}
                           value={r[f.key] ?? ""}
@@ -372,7 +371,7 @@ export default function OperacionalTab() {
                       </div>
                     ))}
                     <div className="flex flex-col gap-1.5 lg:col-span-5">
-                      <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Observações</label>
+                      <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Observações</label>
                       <textarea
                         rows={2}
                         value={r.observacoes || ""}

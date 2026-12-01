@@ -18,9 +18,9 @@ const ICONE_GRUPO = {
 
 function PreviewLinha({ label, valor, acento }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-1.5 border-b border-border/40 last:border-0">
-      <span className="cyber-label">{label}</span>
-      <span className={`text-sm font-bold font-mono truncate text-right ${acento || "text-foreground"}`}>{valor || "—"}</span>
+    <div className="flex items-center justify-between gap-3 py-2 border-b border-border last:border-0">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className={`text-sm font-medium truncate text-right ${acento || "text-foreground"}`}>{valor || "—"}</span>
     </div>
   );
 }
@@ -45,37 +45,37 @@ export default function NovoMaterialPage() {
   const custoTotal = toNum(form.custo_unit) * toNum(form.estoque_max);
 
   return (
-    <div className="space-y-5">
-      <div className="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div className="flex items-center gap-4">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
           <button
             onClick={() => router.push("/estoque")}
             aria-label="Voltar ao estoque"
-            className="w-10 h-10 rounded bg-surface-variant border border-outline-variant flex items-center justify-center text-on-surface hover:border-primary hover:text-primary transition-colors shrink-0"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
           >
-            <Icon name="arrow_back" className="text-xl" />
+            <Icon name="arrow_back" className="text-base" />
           </button>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Novo Material</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Registar novo material no inventário</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Novo material</h1>
+            <p className="text-sm text-muted-foreground">Registar novo material no inventário.</p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
           <Button variant="outline" onClick={() => router.push("/estoque")}>Cancelar</Button>
           <Button type="submit" form="form-material" loading={salvando}>
-            <Icon name="save" className="text-lg" /> Guardar Material
+            <Icon name="save" className="text-base" /> Guardar material
           </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 items-start">
         <div className="lg:col-span-2">
-          <div className="glass-panel rounded-xl overflow-hidden">
-            <div className="px-5 sm:px-6 py-5">
+          <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
+            <div className="p-5 sm:p-6">
               {carregando && categorias.length === 0 ? (
                 <div className="space-y-3" aria-label="A carregar formulário">
                   {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="h-10 bg-muted rounded-xl" />
+                    <div key={i} className="h-10 bg-muted rounded-lg" />
                   ))}
                 </div>
               ) : (
@@ -94,24 +94,16 @@ export default function NovoMaterialPage() {
           </div>
         </div>
 
-        <aside className="lg:col-span-1 bg-card border border-border rounded-xl p-5 lg:sticky lg:top-24 space-y-4" aria-label="Pré-visualização do material">
-          <div className="flex items-center justify-between">
-            <p className="cyber-label flex items-center gap-1.5">
-              <Icon name="visibility" className="text-sm text-primary" /> Pré-visualização
-            </p>
-            <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />
-          </div>
+        <aside className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-5 lg:sticky lg:top-24 space-y-4" aria-label="Pré-visualização do material">
+          <p className="text-sm font-semibold text-muted-foreground">Pré-visualização</p>
 
-          <div className="relative w-24 h-24 rounded-xl bg-card border border-border flex items-center justify-center mx-auto">
-            <Icon name={iconeCategoria} className="text-4xl text-primary" />
-            <span className="absolute -top-2 -right-2 w-6 h-6 rounded-lg bg-success flex items-center justify-center">
-              <Icon name="check" className="text-sm text-on-success" />
-            </span>
+          <div className="flex h-20 w-20 items-center justify-center rounded-xl border border-border bg-muted mx-auto">
+            <Icon name={iconeCategoria} className="text-3xl text-muted-foreground" />
           </div>
 
           <div className="text-center">
-            <p className="text-lg font-extrabold text-foreground truncate">{form.nome || "Novo Material"}</p>
-            <p className="text-xs font-mono text-primary">{form.codigo || "A GERAR"}</p>
+            <p className="text-base font-semibold text-foreground truncate">{form.nome || "Novo material"}</p>
+            <p className="text-xs text-muted-foreground">{form.codigo || "A gerar"}</p>
           </div>
 
           <div>
@@ -122,13 +114,13 @@ export default function NovoMaterialPage() {
             <PreviewLinha label="Unidade" valor={form.unidade} />
             <PreviewLinha label="Formato" valor={form.formato} />
             <PreviewLinha label="Gramagem" valor={form.gramagem ? `${form.gramagem} g/m²` : ""} />
-            <PreviewLinha label="Tipo de Estoque" valor={tiposEstoque.find((t) => t === form.tipo_estoque)} />
-            <PreviewLinha label="Custo Unitário" valor={formatKz(form.custo_unit)} />
-            <PreviewLinha label="Valor Máx. Stock" valor={formatKz(custoTotal)} acento="text-primary" />
+            <PreviewLinha label="Tipo de estoque" valor={tiposEstoque.find((t) => t === form.tipo_estoque)} />
+            <PreviewLinha label="Custo unitário" valor={formatKz(form.custo_unit)} />
+            <PreviewLinha label="Valor máx. stock" valor={formatKz(custoTotal)} acento="text-foreground font-semibold" />
           </div>
 
-          <div className="flex items-center gap-2 text-[10px] text-muted-foreground pt-2 border-t border-border/40">
-            <Icon name="bolt" className="text-sm text-warning" />
+          <div className="flex items-center gap-2 text-xs text-muted-foreground pt-2 border-t border-border">
+            <Icon name="info" className="text-sm" />
             {form.controla_lote ? "Rastreabilidade por lote ativa" : "Sem controlo de lotes"}
             {" • "}
             {toNum(form.percentual_quebra) > 0 ? `Quebra ${form.percentual_quebra}%` : "Sem quebra técnica"}

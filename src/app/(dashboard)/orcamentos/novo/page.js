@@ -33,9 +33,9 @@ function formatKz(v) {
 
 function PreviewLinha({ label, valor, acento }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-1.5 border-b border-border/40 last:border-0">
-      <span className="cyber-label">{label}</span>
-      <span className={`text-sm font-bold font-mono truncate text-right ${acento || "text-foreground"}`}>{valor || "—"}</span>
+    <div className="flex items-center justify-between gap-3 py-2 border-b border-border last:border-0">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className={`text-sm font-medium truncate text-right ${acento || "text-foreground"}`}>{valor || "—"}</span>
     </div>
   );
 }
@@ -288,13 +288,13 @@ function NovoOrcamentoInner() {
           <button
             onClick={() => router.push("/orcamentos")}
             aria-label="Voltar aos orçamentos"
-            className="w-10 h-10 rounded bg-surface-variant border border-outline-variant flex items-center justify-center text-on-surface hover:border-primary hover:text-primary transition-colors shrink-0"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground transition-colors shrink-0"
           >
-            <Icon name="arrow_back" className="text-xl" />
+            <Icon name="arrow_back" className="text-base" />
           </button>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{editandoId ? "Editar Orçamento" : "Novo Orçamento"}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{editandoId ? "Editar orçamento" : "Novo orçamento"}</h1>
+            <p className="text-sm text-muted-foreground">
               {editandoId ? `Atualizar orçamento #${editandoId}` : "Criar orçamento para cliente"}
             </p>
           </div>
@@ -302,19 +302,19 @@ function NovoOrcamentoInner() {
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => router.push("/orcamentos")}>Cancelar</Button>
           <Button type="submit" form="form-orcamento" loading={salvando}>
-            <Icon name="save" className="text-lg" /> Guardar Orçamento
+            <Icon name="save" className="text-base" /> Guardar orçamento
           </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
         <div className="lg:col-span-2">
-          <div className="glass-panel rounded-xl overflow-hidden">
-            <div className="px-5 sm:px-6 py-5">
+          <div className="rounded-[14px] border border-border bg-card shadow-sm overflow-hidden">
+            <div className="p-5 sm:p-6">
               {carregando ? (
                 <div className="space-y-3" aria-label="A carregar formulário">
                   {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="h-10 bg-muted rounded-xl" />
+                    <div key={i} className="h-8 bg-muted rounded-lg" />
                   ))}
                 </div>
               ) : (
@@ -336,24 +336,16 @@ materiais={materiais}
           </div>
         </div>
 
-        <aside className="lg:col-span-1 bg-card border border-border rounded-xl p-5 lg:sticky lg:top-24 space-y-4" aria-label="Pré-visualização do orçamento">
-          <div className="flex items-center justify-between">
-            <p className="cyber-label flex items-center gap-1.5">
-              <Icon name="visibility" className="text-sm text-primary" /> Pré-visualização
-            </p>
-            <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />
-          </div>
+        <aside className="lg:col-span-1 rounded-[14px] border border-border bg-card shadow-sm p-5 lg:sticky lg:top-24 space-y-4" aria-label="Pré-visualização do orçamento">
+          <p className="text-xs font-semibold text-muted-foreground">Pré-visualização</p>
 
-          <div className="relative w-24 h-24 rounded-xl bg-card border border-border flex items-center justify-center mx-auto">
-            <Icon name="request_quote" className="text-4xl text-primary" />
-            <span className="absolute -top-2 -right-2 w-6 h-6 rounded-lg bg-success flex items-center justify-center">
-              <Icon name="check" className="text-sm text-on-success" />
-            </span>
+          <div className="flex h-20 w-20 items-center justify-center rounded-[14px] border border-border bg-muted mx-auto">
+            <Icon name="request_quote" className="text-3xl text-muted-foreground" />
           </div>
 
           <div className="text-center">
-            <p className="text-lg font-extrabold text-foreground truncate">{primeiroItem?.descricao || "Novo Orçamento"}</p>
-            <p className="text-xs font-mono text-primary">{form.cliente || "SEM CLIENTE"}</p>
+            <p className="text-base font-semibold text-foreground truncate">{primeiroItem?.descricao || "Novo orçamento"}</p>
+            <p className="text-xs text-muted-foreground">{form.cliente || "Sem cliente"}</p>
           </div>
 
           <div>
@@ -372,7 +364,7 @@ materiais={materiais}
             <PreviewLinha label="Total" valor={formatKz(totalCalc)} acento="text-primary" />
           </div>
 
-          <div className="flex items-center gap-2 text-[10px] text-muted-foreground pt-2 border-t border-border/40 flex-wrap">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground pt-2 border-t border-border/40 flex-wrap">
             <Icon name="bolt" className="text-sm text-warning" />
             {form.prazoExecucao ? `Prazo: ${form.prazoExecucao}` : "Sem prazo definido"}
             {" • "}
@@ -386,7 +378,7 @@ materiais={materiais}
 
 export default function NovoOrcamentoPage() {
   return (
-    <Suspense fallback={<div className="space-y-3" aria-label="A carregar">{Array.from({ length: 6 }).map((_, i) => (<div key={i} className="h-10 bg-muted rounded-xl" />))}</div>}>
+    <Suspense fallback={<div className="space-y-3" aria-label="A carregar">{Array.from({ length: 6 }).map((_, i) => (<div key={i} className="h-8 bg-muted rounded-lg" />))}</div>}>
       <NovoOrcamentoInner />
     </Suspense>
   );

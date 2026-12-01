@@ -261,7 +261,7 @@ export default function ComprovativosTab() {
               value={periodo}
               onChange={(e) => setPeriodo(e.target.value)}
               aria-label="Período"
-              className="h-8 px-2 rounded-lg border border-border bg-card text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 cursor-pointer"
+              className="h-8 px-2 rounded-lg border border-border bg-card text-sm text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer"
             >
               {PERIODOS.map((p) => (
                 <option key={p.value} value={p.value}>{p.label}</option>

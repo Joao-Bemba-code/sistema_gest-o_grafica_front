@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Icon from "@/components/Icon";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/Ledger";
@@ -82,53 +82,6 @@ function categoriaLabel(c) {
   return trio;
 }
 
-function useArrastavel({ ativo }) {
-  const [pos, setPos] = useState({ x: 0, y: 0 });
-  const [dragging, setDragging] = useState(false);
-  const startRef = useRef({ x: 0, y: 0, posX: 0, posY: 0 });
-
-  useEffect(() => {
-    if (!ativo) {
-      setPos({ x: 0, y: 0 });
-      setDragging(false);
-    }
-  }, [ativo]);
-
-  const onHeaderMouseDown = useCallback((e) => {
-    if (e.target.closest("button")) return;
-    if (typeof window !== "undefined" && window.innerWidth < 640) return;
-    e.preventDefault();
-    setDragging(true);
-    startRef.current = {
-      x: e.clientX,
-      y: e.clientY,
-      posX: pos.x,
-      posY: pos.y,
-    };
-  }, [pos.x, pos.y]);
-
-  useEffect(() => {
-    if (!dragging) return;
-    const onMove = (e) => {
-      const dx = e.clientX - startRef.current.x;
-      const dy = e.clientY - startRef.current.y;
-      setPos({
-        x: startRef.current.posX + dx,
-        y: startRef.current.posY + dy,
-      });
-    };
-    const onUp = () => setDragging(false);
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
-    };
-  }, [dragging]);
-
-  return { pos, dragging, onHeaderMouseDown };
-}
-
 export default function CategoriasPage() {
   const { addToast } = useToast();
   const [categorias, setCategorias] = useState([]);
@@ -156,9 +109,6 @@ export default function CategoriasPage() {
   const [subFiltro, setSubFiltro] = useState("todas");
   const [subSubFiltro, setSubSubFiltro] = useState("todas");
 
-  const dragCategoria = useArrastavel({ ativo: modal.aberto });
-  const dragDuplicar = useArrastavel({ ativo: modalDuplicar.aberto });
-
   const opcoesCategoria = useOpcoesCategoria(categorias);
 
   const tiposRegistados = useMemo(() => {
@@ -171,7 +121,7 @@ export default function CategoriasPage() {
         value: k,
         label: meta.label || c.tipo,
         icon: meta.icon || "label",
-        classe: meta.classe || "bg-surface-variant",
+        classe: meta.classe || "bg-muted",
       });
     });
     return [...mapa.values()];
@@ -452,7 +402,7 @@ export default function CategoriasPage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-card border border-border rounded-xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">Categorias</h1>
           <p className="mt-1 text-sm text-muted-foreground">Organização de materiais e serviços por família e grupo</p>
@@ -525,7 +475,7 @@ export default function CategoriasPage() {
       )}
 
       {!carregando && categorias.length === 0 && (
-        <div className="bg-card border border-border rounded-xl p-10 text-center">
+        <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-10 text-center">
           <Icon name="category" className="text-4xl text-muted-foreground mx-auto mb-3" />
           <p className="text-sm text-muted-foreground">Ainda não existem categorias deste tipo.</p>
         </div>
@@ -534,7 +484,7 @@ export default function CategoriasPage() {
       {!carregando && categorias.length > 0 && (
         <>
           {visiveis.length === 0 && (
-            <div className="bg-card border border-border rounded-xl p-10 text-center">
+            <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-10 text-center">
               <Icon name="search_off" className="text-4xl text-muted-foreground mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">
                 {subSubFiltro !== "todas"
@@ -553,14 +503,14 @@ export default function CategoriasPage() {
               const nomeCat = String(c.nome || "").trim();
               const nomeProprio = nomeCat && nomeCat.toLowerCase() !== String(fam.label || "").toLowerCase();
               return (
-                <div key={c.id} className="bg-card border border-border rounded-xl p-5 space-y-3">
+                <div key={c.id} className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-5 space-y-3 transition-colors hover:bg-muted/30">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center shrink-0">
                         <Icon name={fam.icon} className="text-lg text-muted-foreground" />
                       </span>
                       <div className="min-w-0">
-                        <h3 className="font-semibold text-foreground truncate">{nomeProprio ? nomeCat : fam.label}</h3>
+                        <h3 className="text-sm font-semibold text-foreground truncate">{nomeProprio ? nomeCat : fam.label}</h3>
                       </div>
                     </div>
                     <StatusBadge tom="neutral" className="shrink-0">Grupo: {tipo.label}</StatusBadge>
@@ -598,9 +548,6 @@ export default function CategoriasPage() {
         title={modal.id ? "Editar Categoria" : "Nova Categoria"}
         icon="category"
         size="lg"
-        dragPos={dragCategoria.pos}
-        dragging={dragCategoria.dragging}
-        onHeaderMouseDown={dragCategoria.onHeaderMouseDown}
         footer={
           <>
             <Button type="button" variant="outline" onClick={() => setModal({ aberto: false, id: null })}>Cancelar</Button>
@@ -611,9 +558,9 @@ export default function CategoriasPage() {
         }
       >
         <form id="form-categoria" onSubmit={aoSubmeter} className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Família *</label>
+              <label className="text-sm font-medium text-foreground">Família *</label>
               <CreatableSelect
                 required
                 value={form.familia}
@@ -625,11 +572,11 @@ export default function CategoriasPage() {
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Subfamília</label>
+              <label className="text-sm font-medium text-foreground">Subfamília</label>
               <input value={form.subfamilia} onChange={(e) => setForm((p) => ({ ...p, subfamilia: e.target.value }))} className={inputCls} placeholder="Ex: Couché, Offset..." />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Grupo *</label>
+              <label className="text-sm font-medium text-foreground">Grupo *</label>
               <CreatableSelect
                 required
                 value={form.tipo}
@@ -640,8 +587,8 @@ export default function CategoriasPage() {
                 className={inputCls}
               />
             </div>
-            <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Descrição</label>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-foreground">Descrição</label>
               <textarea rows={2} value={form.descricao} onChange={(e) => setForm((p) => ({ ...p, descricao: e.target.value }))} className={`${inputCls} resize-none`} placeholder="Descrição da categoria..." />
             </div>
           </div>
@@ -654,9 +601,6 @@ export default function CategoriasPage() {
         title="Duplicar Categoria"
         icon="content_copy"
         size="lg"
-        dragPos={dragDuplicar.pos}
-        dragging={dragDuplicar.dragging}
-        onHeaderMouseDown={dragDuplicar.onHeaderMouseDown}
         footer={
           <>
             <Button type="button" variant="outline" onClick={fecharDuplicar}>Cancelar</Button>
@@ -668,7 +612,7 @@ export default function CategoriasPage() {
       >
         <form id="form-duplicar-categoria" onSubmit={aoSubmeterDuplicar} className="space-y-5">
           {modalDuplicar.origem && (
-            <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 flex items-start gap-2.5">
+            <div className="rounded-[14px] border border-primary/20 bg-primary/5 p-3 flex items-start gap-2.5">
               <Icon name="info" className="text-primary text-base shrink-0 mt-0.5" />
               <div className="text-xs text-foreground">
                 <p className="font-semibold">A duplicar a partir de:</p>
@@ -680,9 +624,9 @@ export default function CategoriasPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Família *</label>
+              <label className="text-sm font-medium text-foreground">Família *</label>
               <CreatableSelect
                 required
                 value={formDuplicar.familia}
@@ -694,7 +638,7 @@ export default function CategoriasPage() {
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Subfamília</label>
+              <label className="text-sm font-medium text-foreground">Subfamília</label>
               <input
                 value={formDuplicar.subfamilia}
                 onChange={(e) => setFormDuplicar((p) => ({ ...p, subfamilia: e.target.value }))}
@@ -704,7 +648,7 @@ export default function CategoriasPage() {
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Grupo *</label>
+              <label className="text-sm font-medium text-foreground">Grupo *</label>
               <CreatableSelect
                 required
                 value={formDuplicar.tipo}
@@ -715,8 +659,8 @@ export default function CategoriasPage() {
                 className={inputCls}
               />
             </div>
-            <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Descrição</label>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium text-foreground">Descrição</label>
               <textarea rows={2} value={formDuplicar.descricao} onChange={(e) => setFormDuplicar((p) => ({ ...p, descricao: e.target.value }))} className={`${inputCls} resize-none`} placeholder="Descrição da categoria..." />
             </div>
           </div>
@@ -730,9 +674,9 @@ export default function CategoriasPage() {
         footer={<Button type="button" variant="outline" onClick={() => setModalServicos(false)}>Fechar</Button>}
       >
         <div className="space-y-4">
-          <div className="bg-muted/50 rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-end">
+          <div className="rounded-[14px] bg-muted/50 p-4 flex flex-col sm:flex-row gap-3 items-end">
             <div className="flex flex-col gap-1.5 flex-1">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Valor por hora dos serviços (Kz)</label>
+              <label className="text-sm font-medium text-foreground">Valor por hora dos serviços (Kz)</label>
               <NumeroInput
                 value={valorHoraServicos}
                 onChange={(e) => setValorHoraServicos(e.target.value)}
@@ -756,7 +700,7 @@ export default function CategoriasPage() {
           ) : (
             <div className="space-y-2">
               {servicos.map((s) => (
-                <div key={s.id} className="flex items-center justify-between gap-3 bg-muted/50 rounded-xl px-4 py-3">
+                <div key={s.id} className="flex items-center justify-between gap-3 rounded-[14px] bg-muted/50 px-4 py-3 transition-colors hover:bg-muted/30">
                   <div className="min-w-0">
                     <p className="font-semibold text-sm text-foreground truncate">{s.nome}</p>
                     {s.descricao && <p className="text-xs text-muted-foreground truncate">{s.descricao}</p>}
@@ -780,11 +724,11 @@ export default function CategoriasPage() {
       >
         <form id="form-servico" onSubmit={aoSubmeterServico} className="space-y-4">
           <label className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Nome *</span>
+            <span className="text-sm font-medium text-foreground">Nome *</span>
             <input required value={formServico.nome} onChange={(e) => setFormServico((p) => ({ ...p, nome: e.target.value }))} className={inputCls} placeholder="Ex: Impressão Digital, Laminação" />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Descrição</span>
+            <span className="text-sm font-medium text-foreground">Descrição</span>
             <textarea value={formServico.descricao} onChange={(e) => setFormServico((p) => ({ ...p, descricao: e.target.value }))} className={`${inputCls} min-h-[60px]`} placeholder="Descrição do serviço..." />
           </label>
         </form>

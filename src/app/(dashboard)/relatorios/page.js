@@ -12,6 +12,8 @@ import Modal from "@/components/Modal";
 
 import KpiCard from "@/components/ui/KpiCard";
 
+import { Card } from "@/components/ui/Card";
+
 import MultiSelect from "@/components/ui/MultiSelect";
 
 import FiltroChips from "@/components/ui/FiltroChips";
@@ -276,21 +278,21 @@ const MODULOS_REL = [
 
 
 const tabClsBase =
-  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
+  "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors";
 
-const tabClsAtiva = "bg-primary font-semibold text-primary-foreground shadow-sm";
+const tabClsAtiva = "bg-accent text-foreground";
 
-const tabClsInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
+const tabClsInativa = "text-muted-foreground hover:bg-muted/30 hover:text-foreground";
 
 
 
 const botaoPdfCls =
 
-  "inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60";
+  "inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/30";
 
 const botaoExcelCls =
 
-  "inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60";
+  "inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/30";
 
 
 
@@ -314,7 +316,7 @@ function PainelFiltros({ icon, titulo, acoes, children }) {
 
   return (
 
-    <div className="rounded-xl border border-border bg-card p-4">
+    <Card className="p-4">
 
       <div className="mb-3 flex items-center justify-between gap-2">
 
@@ -336,7 +338,7 @@ function PainelFiltros({ icon, titulo, acoes, children }) {
 
       <div className="space-y-3">{children}</div>
 
-    </div>
+    </Card>
 
   );
 
@@ -392,7 +394,7 @@ function CabecalhoGrafico({ icon, titulo, sub }) {
 
         <h3 className="truncate text-sm font-semibold text-foreground">{titulo}</h3>
 
-        {sub && <p className="truncate text-[11px] text-muted-foreground">{sub}</p>}
+        {sub && <p className="truncate text-xs text-muted-foreground">{sub}</p>}
 
       </div>
 
@@ -408,13 +410,13 @@ function CartaoGrafico({ icon, titulo, sub, children, className = "" }) {
 
   return (
 
-    <section className={`overflow-hidden rounded-xl border border-border bg-card ${className}`}>
+    <Card className={className}>
 
       <CabecalhoGrafico icon={icon} titulo={titulo} sub={sub} />
 
       <div className="p-4">{children}</div>
 
-    </section>
+    </Card>
 
   );
 
@@ -2276,7 +2278,7 @@ export default function RelatoriosPage() {
       />
 
       {filtrosAbertos && temFiltrosAba && (
-        <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <div className="space-y-3 rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-4">
           {(aba === "comercial" || aba === "financeiro") && (
             <>
               <FiltroChips
@@ -2348,13 +2350,13 @@ export default function RelatoriosPage() {
       )}
 
       {loading && (
-        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+        <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-8 text-center text-sm text-muted-foreground">
           A carregar relatórios...
         </div>
       )}
 
       {!loading && error && (
-        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-error">{error}</div>
+        <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-8 text-center text-sm text-error">{error}</div>
       )}
 
       {!loading && !error && aba === "comercial" && subAbas.comercial === "resumo" && (
@@ -2518,7 +2520,7 @@ export default function RelatoriosPage() {
                   <div className="relative w-full sm:w-56">
                     <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-base text-muted-foreground" />
                     <input
-                      className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-4 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/25"
+                      className="h-8 w-full rounded-lg border border-border bg-card pl-9 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-[3px] focus-visible:ring-ring/50"
                       placeholder="Pesquisar cliente..."
                       value={busca}
                       onChange={(e) => setBusca(e.target.value)}
@@ -2628,7 +2630,7 @@ export default function RelatoriosPage() {
             <Bloco id="prod.kpis" vista={vista}>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {opsPorStatus.map((s) => (
-                  <div key={s.status} className="rounded-xl border border-border bg-card p-4 text-center">
+                  <div key={s.status} className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-4 text-center">
                     <p className="text-2xl font-semibold tabular-nums text-foreground">{s.quantidade}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">{s.label}</p>
                   </div>
@@ -2784,7 +2786,7 @@ export default function RelatoriosPage() {
                             <LedgerTd>
                               <span className="flex items-center gap-2">
                                 <Icon name={esgotado ? "error" : "warning"} className={`text-sm ${esgotado ? "text-error" : "text-warning"}`} />
-                                <span className="text-sm font-medium text-foreground">{m.nome}</span>
+                                <span className="text-xs font-semibold text-muted-foreground">{m.nome}</span>
                                 <span className="text-xs text-muted-foreground">{m.categoria?.nome || ""}</span>
                               </span>
                             </LedgerTd>
@@ -3138,7 +3140,7 @@ export default function RelatoriosPage() {
         return (
           <>
             {!tesouraria ? (
-              <div className="rounded-xl border border-border bg-card p-8 text-center">
+              <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-8 text-center">
                 <p className="text-sm text-muted-foreground">Sem dados de tesouraria para apresentar.</p>
               </div>
             ) : (

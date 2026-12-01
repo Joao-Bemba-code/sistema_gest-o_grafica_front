@@ -114,10 +114,10 @@ export default function AcompanhamentoTab() {
             {clientesAlerta.map((c) => {
               const nivel = nivelCfg[c.nivel] || nivelCfg.normal;
               return (
-                <div key={c.clienteId || c.nome} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 px-3 py-2">
+                <div key={c.clienteId || c.nome} className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-border bg-muted/30 px-3 py-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground truncate">{c.nome}</p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs font-semibold text-muted-foreground truncate">{c.nome}</p>
+                    <p className="text-xs text-muted-foreground">
                       Dívida {kz(c.saldoFinal)}
                       {c.diasAtrasoMax > 0 ? ` · ${c.diasAtrasoMax} dia(s) em atraso` : ""}
                       {Number(c.juro) > 0 ? ` · juro ${kz(c.juro)}` : ""}
@@ -138,11 +138,11 @@ export default function AcompanhamentoTab() {
         </CardHeader>
         <CardContent>
           {faturas.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">
+            <p className="rounded-[14px] border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">
               Não existem facturas registadas.
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-border">
+            <div className="overflow-x-auto rounded-[14px] border border-border">
               <table className="w-full text-xs">
                 <thead className="bg-muted/50 text-muted-foreground">
                   <tr>
@@ -167,7 +167,7 @@ export default function AcompanhamentoTab() {
                         <td className="px-3 py-2 text-muted-foreground whitespace-nowrap">{dataCurta(f.data_emissao)}</td>
                         <td className="px-3 py-2 whitespace-nowrap">
                           <span className="block">{dataCurta(f.data_vencimento)}</span>
-                          {atraso > 0 && saldo > 0.005 && <span className="block text-[10px] text-error">{atraso} dia(s) em atraso</span>}
+                          {atraso > 0 && saldo > 0.005 && <span className="block text-xs text-error">{atraso} dia(s) em atraso</span>}
                         </td>
                         <td className="px-3 py-2 text-right tabular-nums">{kz(f.total || f.valor)}</td>
                         <td className="px-3 py-2 text-right tabular-nums text-primary">{kz(saldo)}</td>

@@ -41,7 +41,7 @@ function quantidadeNumerica(v) {
 function PreviewLinha({ label, valor, acento }) {
   return (
     <div className="flex items-center justify-between gap-3 py-1.5 border-b border-border/40 last:border-0">
-      <span className="cyber-label">{label}</span>
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
       <span className={`text-sm font-bold font-mono truncate text-right ${acento || "text-foreground"}`}>{valor || "—"}</span>
     </div>
   );
@@ -389,7 +389,7 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
       {carregando ? (
         <div className="space-y-3" aria-label="A carregar formulário">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-10 bg-muted rounded-xl" />
+            <div key={i} className="h-8 bg-muted rounded-lg" />
           ))}
         </div>
       ) : (
@@ -410,15 +410,15 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
             />
           </div>
 
-          <aside className="lg:col-span-1 bg-card border border-border rounded-xl p-5 lg:sticky lg:top-0 space-y-4" aria-label="Pré-visualização do orçamento">
+          <aside className="lg:col-span-1 bg-card border-border rounded-[14px] p-5 lg:sticky lg:top-0 space-y-4 shadow-sm" aria-label="Pré-visualização do orçamento">
             <div className="flex items-center justify-between">
-              <p className="cyber-label flex items-center gap-1.5">
+              <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
                 <Icon name="visibility" className="text-sm text-primary" /> Pré-visualização
               </p>
               <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />
             </div>
 
-            <div className="relative w-24 h-24 rounded-xl bg-card border border-border flex items-center justify-center mx-auto">
+            <div className="relative h-24 w-24 rounded-[14px] border border-border bg-card flex items-center justify-center mx-auto">
               <Icon name="request_quote" className="text-4xl text-primary" />
               <span className="absolute -top-2 -right-2 w-6 h-6 rounded-lg bg-success flex items-center justify-center">
                 <Icon name="check" className="text-sm text-on-success" />
@@ -426,7 +426,7 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
             </div>
 
             <div className="text-center">
-              <p className="text-lg font-extrabold text-foreground truncate">{primeiroItem?.descricao || "Novo Orçamento"}</p>
+              <p className="text-lg font-semibold text-foreground truncate">{primeiroItem?.descricao || "Novo Orçamento"}</p>
               <p className="text-xs font-mono text-primary">{form.cliente || "SEM CLIENTE"}</p>
             </div>
 
@@ -447,7 +447,7 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
               <PreviewLinha label="Total" valor={formatKz(totalCalc)} acento="text-primary" />
             </div>
 
-            <div className="flex items-center gap-2 text-[10px] text-muted-foreground pt-2 border-t border-border/40 flex-wrap">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground pt-2 border-t border-border/40 flex-wrap">
               <Icon name="bolt" className="text-sm text-warning" />
               {form.prazoExecucao ? `Prazo: ${form.prazoExecucao}` : "Sem prazo definido"}
               {" • "}

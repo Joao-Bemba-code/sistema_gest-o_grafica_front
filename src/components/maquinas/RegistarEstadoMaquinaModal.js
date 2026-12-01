@@ -89,7 +89,7 @@ export default function RegistrarEstadoMaquinaModal({ open, maquinas, maquinaIni
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] font-bold text-muted-foreground uppercase">Máquina</label>
+          <label className="text-xs font-medium text-muted-foreground">Máquina</label>
           <select value={maquinaId} onChange={(e) => setMaquinaId(e.target.value)} className={inputCls}>
             <option value="">Seleccione a máquina...</option>
             {maquinasLista.map((m) => (
@@ -109,7 +109,7 @@ export default function RegistrarEstadoMaquinaModal({ open, maquinas, maquinaIni
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] font-bold text-muted-foreground uppercase">Novo estado</label>
+          <label className="text-xs font-medium text-muted-foreground">Novo estado</label>
           <div className="grid grid-cols-2 gap-2">
             {estadoMaquinaOptions.map((o) => {
               const selecionado = estado === o.valor;
@@ -136,7 +136,7 @@ export default function RegistrarEstadoMaquinaModal({ open, maquinas, maquinaIni
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] font-bold text-muted-foreground uppercase">Motivo (opcional)</label>
+          <label className="text-xs font-medium text-muted-foreground">Motivo (opcional)</label>
           <input
             className={inputCls}
             placeholder="Ex.: mudança de turno, avaria detetada, manutenção preventiva..."
@@ -146,14 +146,14 @@ export default function RegistrarEstadoMaquinaModal({ open, maquinas, maquinaIni
         </div>
 
         {(estado === "manutencao" || estado === "avariada") && (
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-4">
-            <p className="flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-400">
+          <div className="rounded-xl border border-warning/30 bg-warning/10 p-4 space-y-4">
+            <p className="flex items-center gap-2 text-xs font-bold text-warning-ink">
               <Icon name="build" className="text-base" />
               {estado === "manutencao" ? "Manutenção / Intervenção" : "Avaria"}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold text-muted-foreground uppercase">Tempo previsto para reparação</label>
+                <label className="text-xs font-medium text-muted-foreground">Tempo previsto para reparação</label>
                 <input
                   className={inputCls}
                   placeholder="Ex.: 2h30, 1 dia..."
@@ -162,7 +162,7 @@ export default function RegistrarEstadoMaquinaModal({ open, maquinas, maquinaIni
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-bold text-muted-foreground uppercase">Técnico responsável</label>
+                <label className="text-xs font-medium text-muted-foreground">Técnico responsável</label>
                 <input
                   className={inputCls}
                   placeholder="Nome do técnico..."

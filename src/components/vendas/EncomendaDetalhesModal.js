@@ -67,9 +67,9 @@ function formatData(v) {
 
 function Info({ label, value, badge }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/40 px-3 py-2.5">
-      <span className="shrink-0 text-[11px] font-semibold text-muted-foreground">{label}</span>
-      <span className="min-w-0 text-right text-sm font-medium text-foreground">
+    <div className="flex items-center justify-between gap-4 rounded-[14px] bg-muted/40 px-3 py-2.5 shadow-sm">
+      <span className="shrink-0 text-xs font-medium text-muted-foreground">{label}</span>
+      <span className="min-w-0 text-right text-xs font-semibold text-muted-foreground">
         {badge || (value ? value : <span className="text-muted-foreground">—</span>)}
       </span>
     </div>
@@ -137,26 +137,26 @@ export default function EncomendaDetalhesModal({
     >
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <div className="rounded-xl border border-border bg-card p-3">
-            <p className="mb-1.5 text-[10px] font-bold text-muted-foreground">Estado da encomenda</p>
+          <div className="rounded-[14px] border border-border bg-card p-3 shadow-sm">
+            <p className="mb-1.5 text-xs font-bold text-muted-foreground">Estado da encomenda</p>
             <StatusBadge tom={meta.tom}>{meta.rotulo}</StatusBadge>
           </div>
-          <div className="rounded-xl border border-border bg-card p-3">
-            <p className="mb-1 text-[10px] font-bold text-muted-foreground">Entrega</p>
+          <div className="rounded-[14px] border border-border bg-card p-3 shadow-sm">
+            <p className="mb-1 text-xs font-bold text-muted-foreground">Entrega</p>
             <p className="text-sm font-semibold text-foreground">
               {formatData(row._entrega)}
-              {row._atrasada && <span className="ml-2 text-[11px] font-semibold text-error">Atrasada</span>}
+              {row._atrasada && <span className="ml-2 text-xs font-semibold text-error">Atrasada</span>}
             </p>
           </div>
-          <div className="rounded-xl border border-border bg-card p-3">
-            <p className="mb-1 text-[10px] font-bold text-muted-foreground">
+          <div className="rounded-[14px] border border-border bg-card p-3 shadow-sm">
+            <p className="mb-1 text-xs font-bold text-muted-foreground">
               {modoProducao ? "Ordem de produção" : "Factura"}
             </p>
             {modoProducao ? (
               op ? (
                 <p className="text-sm font-semibold text-foreground">
                   {op.numero || `#${op.id}`}
-                  {opMeta && <span className="ml-2 text-[11px] font-semibold text-muted-foreground">{opMeta.label}</span>}
+                  {opMeta && <span className="ml-2 text-xs font-medium text-muted-foreground">{opMeta.label}</span>}
                 </p>
               ) : (
                 <p className="text-sm font-semibold text-muted-foreground">Sem OP</p>
@@ -164,14 +164,14 @@ export default function EncomendaDetalhesModal({
             ) : fat ? (
               <p className="text-sm font-semibold text-foreground">
                 {fat.numero || `#${fat.id}`}
-                {fatMeta && <span className="ml-2 text-[11px] font-semibold text-muted-foreground">{fatMeta.label}</span>}
+                {fatMeta && <span className="ml-2 text-xs font-medium text-muted-foreground">{fatMeta.label}</span>}
               </p>
             ) : (
               <p className="text-sm font-semibold text-muted-foreground">Sem factura</p>
             )}
           </div>
-          <div className="rounded-xl border border-border bg-card p-3">
-            <p className="mb-1 text-[10px] font-bold text-muted-foreground">Valor</p>
+          <div className="rounded-[14px] border border-border bg-card p-3 shadow-sm">
+            <p className="mb-1 text-xs font-bold text-muted-foreground">Valor</p>
             <p className="text-sm font-bold tabular-nums text-foreground">{formatKz(row._valor)}</p>
           </div>
         </div>
@@ -207,13 +207,13 @@ export default function EncomendaDetalhesModal({
               </div>
 
               {itens.length > 0 && (
-                <div className="overflow-x-auto rounded-xl border">
+                <div className="overflow-x-auto rounded-[14px] border border-border">
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b bg-muted/50">
-                        <th className="text-left px-3 py-2 font-bold text-muted-foreground">Descrição</th>
-                        <th className="text-center px-3 py-2 font-bold text-muted-foreground">Qtd</th>
-                        <th className="text-right px-3 py-2 font-bold text-muted-foreground">Total</th>
+                        <th className="text-left px-3 py-2 font-medium text-muted-foreground">Descrição</th>
+                        <th className="text-center px-3 py-2 font-medium text-muted-foreground">Qtd</th>
+                        <th className="text-right px-3 py-2 font-medium text-muted-foreground">Total</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -230,8 +230,8 @@ export default function EncomendaDetalhesModal({
               )}
 
               {o.observacoes && (
-                <div className="bg-muted/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold text-muted-foreground mb-1">Observações</p>
+                <div className="bg-muted/50 rounded-[14px] p-3 shadow-sm">
+                  <p className="text-xs font-bold text-muted-foreground mb-1">Observações</p>
                   <p className="text-foreground text-sm">{o.observacoes}</p>
                 </div>
               )}
@@ -255,7 +255,7 @@ export default function EncomendaDetalhesModal({
               </div>
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                <span className="flex h-14 w-14 items-center justify-center rounded-[14px] bg-muted text-muted-foreground">
                   <Icon name="precision_manufacturing" className="text-2xl" />
                 </span>
                 <div className="space-y-1">
@@ -328,7 +328,7 @@ export default function EncomendaDetalhesModal({
               </div>
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                <span className="flex h-14 w-14 items-center justify-center rounded-[14px] bg-muted text-muted-foreground">
                   <Icon name="receipt_long" className="text-2xl" />
                 </span>
                 <div className="space-y-1">

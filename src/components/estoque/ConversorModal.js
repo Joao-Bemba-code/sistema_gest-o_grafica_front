@@ -79,15 +79,15 @@ function calcularMatriz(largura, altura, alvoLargura, alvoAltura, margem, gramag
 
 function Campo({ label, valor, onChange, hint }) {
   return (
-    <div className="input-glow bg-surface-variant/30 rounded-lg p-3 border-b-2 border-outline/30 transition-all duration-300">
-      <label className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+    <div className="input-glow bg-muted/30 rounded-lg p-3 border-b-2 border-outline/30 transition-all duration-300">
+      <label className="block text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
         {label}
         {hint && <span className="ml-1 normal-case tracking-normal text-[9px] opacity-70">{hint}</span>}
       </label>
       <NumeroInput
         value={valor}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-transparent text-on-surface font-mono text-lg focus:outline-none focus:ring-0 border-none p-0"
+        className="w-full bg-transparent text-foreground font-mono text-lg focus:outline-none focus:ring-0 border-none p-0"
       />
     </div>
   );
@@ -170,7 +170,7 @@ export default function ConversorModal({ open, onClose, formatos, onCalcular }) 
           <button
             type="button"
             onClick={onClose}
-            className="bg-surface-variant text-on-surface border border-outline-variant px-4 py-2 rounded font-mono flex items-center gap-2 hover:border-primary hover:text-primary transition-all text-[11px] uppercase tracking-wider"
+            className="bg-muted text-foreground border border-border px-4 py-2 rounded font-mono flex items-center gap-2 hover:border-primary hover:text-primary transition-all text-[11px] uppercase tracking-wider"
           >
             Fechar
           </button>
@@ -178,7 +178,7 @@ export default function ConversorModal({ open, onClose, formatos, onCalcular }) 
             type="submit"
             form="form-conversor"
             disabled={calculando}
-            className="bg-primary text-on-primary hover:bg-primary-fixed transition-colors py-2 px-4 rounded font-mono text-[11px] uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-60"
+            className="bg-primary text-primary-foreground hover:bg-primary-fixed transition-colors py-2 px-4 rounded font-mono text-[11px] uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {calculando ? (
               <>
@@ -195,14 +195,14 @@ export default function ConversorModal({ open, onClose, formatos, onCalcular }) 
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Painel de inputs */}
-        <div className="lg:col-span-4 glass-panel rounded-xl p-6 relative group">
+        <div className="lg:col-span-4 rounded-xl border border-border bg-card shadow-sm rounded-xl p-6 relative group">
           <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl pointer-events-none" />
           <h3 className="font-mono text-sm text-primary mb-5 flex items-center gap-2 uppercase tracking-widest">
             <Icon name="tune" className="text-base" /> Parâmetros de Corte
           </h3>
           <form id="form-conversor" onSubmit={processar} className="space-y-5">
             <div className="space-y-3">
-              <h4 className="font-mono text-[11px] text-on-surface-variant uppercase tracking-wider border-b border-white/10 pb-2">
+              <h4 className="font-mono text-[11px] text-foreground-variant uppercase tracking-wider border-b border-white/10 pb-2">
                 Formato de Entrada
               </h4>
               <div className="grid grid-cols-2 gap-3">
@@ -212,7 +212,7 @@ export default function ConversorModal({ open, onClose, formatos, onCalcular }) 
             </div>
 
             <div className="space-y-3">
-              <h4 className="font-mono text-[11px] text-on-surface-variant uppercase tracking-wider border-b border-white/10 pb-2">
+              <h4 className="font-mono text-[11px] text-foreground-variant uppercase tracking-wider border-b border-white/10 pb-2">
                 Cortes Pretendidos
               </h4>
               <div className="grid grid-cols-2 gap-3">
@@ -226,7 +226,7 @@ export default function ConversorModal({ open, onClose, formatos, onCalcular }) 
                       key={f.nome}
                       type="button"
                       onClick={() => setForm((s) => ({ ...s, alvo_largura: String(f.largura * 10), alvo_altura: String(f.altura * 10) }))}
-                      className="px-2 py-1 rounded bg-surface-variant border border-outline-variant text-[9px] font-mono text-on-surface-variant hover:border-primary hover:text-primary transition-colors"
+                      className="px-2 py-1 rounded bg-muted border border-border text-[9px] font-mono text-foreground-variant hover:border-primary hover:text-primary transition-colors"
                     >
                       {f.nome}
                     </button>
@@ -253,18 +253,18 @@ export default function ConversorModal({ open, onClose, formatos, onCalcular }) 
         </div>
 
         {/* Diagrama */}
-        <div className="lg:col-span-5 glass-panel rounded-xl p-6 flex flex-col min-h-[420px]">
+        <div className="lg:col-span-5 rounded-xl border border-border bg-card shadow-sm rounded-xl p-6 flex flex-col min-h-[420px]">
           <div className="flex justify-between items-center mb-5">
-            <h3 className="font-mono text-sm text-on-surface flex items-center gap-2 uppercase tracking-widest">
+            <h3 className="font-mono text-sm text-foreground flex items-center gap-2 uppercase tracking-widest">
               <Icon name="grid_view" className="text-base text-secondary" /> Aproveitamento
             </h3>
-            <div className="px-3 py-1 bg-surface-variant/50 rounded-full font-mono text-[10px] text-on-surface-variant border border-white/5">
+            <div className="px-3 py-1 bg-muted/50 rounded-full font-mono text-[10px] text-foreground-variant border border-white/5">
               {resultado ? "Escala Otimizada" : "Aguarda Processamento"}
             </div>
           </div>
-          <div className="flex-1 bg-surface-container-lowest/50 rounded-lg border border-outline-variant/30 relative diagram-bg p-4 flex items-center justify-center overflow-hidden">
+          <div className="flex-1 bg-card-lowest/50 rounded-lg border border-border/30 relative diagram-bg p-4 flex items-center justify-center overflow-hidden">
             {!resultado && (
-              <p className="text-on-surface-variant font-mono text-xs text-center">
+              <p className="text-foreground-variant font-mono text-xs text-center">
                 Defina os parâmetros e processe a matriz
               </p>
             )}
@@ -299,15 +299,15 @@ export default function ConversorModal({ open, onClose, formatos, onCalcular }) 
 
         {/* Métricas */}
         <div className="lg:col-span-3 flex flex-col gap-4">
-          <div className="glass-panel rounded-xl p-5 flex flex-col justify-center relative overflow-hidden">
-            <p className="font-mono text-[10px] text-on-surface-variant uppercase tracking-wider mb-2 flex items-center gap-2">
+          <div className="rounded-xl border border-border bg-card shadow-sm rounded-xl p-5 flex flex-col justify-center relative overflow-hidden">
+            <p className="font-mono text-[10px] text-foreground-variant uppercase tracking-wider mb-2 flex items-center gap-2">
               <Icon name="layers" className="text-primary text-sm" /> Total de Folhas
             </p>
-            <p className="font-mono text-3xl font-bold text-on-surface">
+            <p className="font-mono text-3xl font-bold text-foreground">
               {resultado ? resultado.pecas_por_folha : "—"}
               <span className="text-sm text-outline ml-1">un</span>
             </p>
-            <div className="mt-4 h-1 w-full bg-surface-variant rounded-full overflow-hidden">
+            <div className="mt-4 h-1 w-full bg-muted rounded-full overflow-hidden">
               <div
                 className="h-full bg-primary rounded-full"
                 style={{ width: resultado ? `${Math.min(100, (resultado.pecas_por_folha / Math.max(1, resultado.colunas * resultado.linhas)) * 100)}%` : "0%" }}
@@ -315,28 +315,28 @@ export default function ConversorModal({ open, onClose, formatos, onCalcular }) 
             </div>
           </div>
 
-          <div className="glass-panel rounded-xl p-5 flex flex-col justify-center relative overflow-hidden">
-            <p className="font-mono text-[10px] text-on-surface-variant uppercase tracking-wider mb-2 flex items-center gap-2">
+          <div className="rounded-xl border border-border bg-card shadow-sm rounded-xl p-5 flex flex-col justify-center relative overflow-hidden">
+            <p className="font-mono text-[10px] text-foreground-variant uppercase tracking-wider mb-2 flex items-center gap-2">
               <Icon name="delete_sweep" className="text-error text-sm" /> Desperdício
             </p>
             <p className="font-mono text-3xl font-bold text-error">
               {resultado ? resultado.desperdicio_percent.toFixed(1) : "—"}
               <span className="text-sm text-error/60 ml-1">%</span>
             </p>
-            <p className="font-mono text-[10px] text-on-surface-variant mt-2">
+            <p className="font-mono text-[10px] text-foreground-variant mt-2">
               {resultado ? `Orientação: ${resultado.orientacao === "rotacionada" ? "rotacionada (90°)" : "normal"}` : "Área não utilizável por folha matriz"}
             </p>
           </div>
 
-          <div className="glass-panel rounded-xl p-5 flex flex-col justify-center relative overflow-hidden">
-            <p className="font-mono text-[10px] text-on-surface-variant uppercase tracking-wider mb-2 flex items-center gap-2">
+          <div className="rounded-xl border border-border bg-card shadow-sm rounded-xl p-5 flex flex-col justify-center relative overflow-hidden">
+            <p className="font-mono text-[10px] text-foreground-variant uppercase tracking-wider mb-2 flex items-center gap-2">
               <Icon name="weight" className="text-secondary text-sm" /> Peso Total
             </p>
-            <p className="font-mono text-3xl font-bold text-on-surface">
+            <p className="font-mono text-3xl font-bold text-foreground">
               {resultado ? resultado.peso_kg.toFixed(1) : "—"}
               <span className="text-sm text-outline ml-1">kg</span>
             </p>
-            <p className="font-mono text-[10px] text-on-surface-variant mt-2">
+            <p className="font-mono text-[10px] text-foreground-variant mt-2">
               {resultado
                 ? resultado.folhas_necessarias > 0
                   ? `Para ${resultado.quantidade.toLocaleString("pt-AO")} peças (${resultado.folhas_necessarias} folhas)`

@@ -36,16 +36,15 @@ const TABS = [
   { key: "pagamento", label: "03 Pagamento", icon: "payments" },
 ];
 
-const campoCls =
-  "h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/25";
+const campoCls = inputCls;
 
 function formatKz(v) { return `Kz ${Number(v || 0).toLocaleString("pt-AO")}`; }
 
 function Campo({ label, children, obrigatorio, full }) {
   return (
-    <label className={`flex flex-col gap-1.5 ${full ? "sm:col-span-2" : ""}`}>
-      <span className="text-[11px] font-medium text-muted-foreground">
-        {label} {obrigatorio && <span className="text-destructive" aria-hidden="true">*</span>}
+    <label className={`flex flex-col gap-1 ${full ? "sm:col-span-2" : ""}`}>
+      <span className="text-xs font-semibold uppercase leading-tight tracking-wide text-muted-foreground">
+        {label} {obrigatorio && <span className="text-error" aria-hidden="true">*</span>}
       </span>
       {children}
     </label>
@@ -187,11 +186,11 @@ export default function FaturaModal({ open, onClose, onSaved }) {
       </>}>
       {carregando ? (
         <div className="space-y-3" aria-label="A carregar formulário">
-          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-10 bg-muted rounded-xl" />)}
+          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-8 bg-muted rounded-lg" />)}
         </div>
       ) : (
-        <form id="form-fatura" onSubmit={handleSubmitFatura} className="space-y-5">
-          <div role="tablist" aria-label="Secções da fatura" className="flex gap-2 flex-wrap bg-muted/60 border border-border p-1.5 rounded-full">
+        <form id="form-fatura" onSubmit={handleSubmitFatura} className="space-y-3">
+          <div role="tablist" aria-label="Secções da fatura" className="flex gap-1 flex-wrap bg-muted/50 border-border p-1 rounded-lg">
             {TABS.map((t) => (
               <button
                 key={t.key}
@@ -201,18 +200,18 @@ export default function FaturaModal({ open, onClose, onSaved }) {
                 aria-controls={`${id("painel")}-${t.key}`}
                 id={id(`tab-${t.key}`)}
                 onClick={() => setTab(t.key)}
-                className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-full text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${tab === t.key ? "nav-pill text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${tab === t.key ? "bg-card text-foreground border border-border shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-card/60"}`}
               >
-                <Icon name={t.icon} className="text-lg" />
+                <Icon name={t.icon} className="text-base" />
                 <span className="hidden md:inline">{t.label}</span>
               </button>
             ))}
           </div>
 
-          {/* Altura fixa: o modal nunca muda de tamanho ao trocar de secção */}
-          <div role="tabpanel" id={`${id("painel")}-${tab}`} aria-labelledby={id(`tab-${tab}`)} className="h-[400px] overflow-y-auto pr-1 custom-scrollbar">
+          {/* Altura fixa: o cartão não muda de tamanho ao trocar de secção/opção. */}
+          <div role="tabpanel" id={`${id("painel")}-${tab}`} aria-labelledby={id(`tab-${tab}`)} className="h-[300px] overflow-y-auto pr-1 custom-scrollbar rounded-[14px] border border-border bg-card p-4 text-sm shadow-sm">
             {tab === "documento" && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 items-start sm:grid-cols-2">
                 <Campo label="Tipo de Documento" obrigatorio full>
                   <select required value={faturaForm.tipo} onChange={(e) => setFaturaForm({ ...faturaForm, tipo: e.target.value, valor_pago: e.target.value === "factura_recibo" ? "" : faturaForm.valor_pago })} className={campoCls}>
                     <option value="fatura">Fatura (a receber)</option>
@@ -220,7 +219,7 @@ export default function FaturaModal({ open, onClose, onSaved }) {
                     <option value="factura_recibo">Factura Recibo (já paga)</option>
                   </select>
                   {faturaForm.tipo === "factura_recibo" && (
-                    <p className="text-[10px] text-amber-600">A Factura Recibo fica automaticamente marcada como paga pelo valor total.</p>
+                    <p className="text-xs text-warning-ink">A Factura Recibo fica automaticamente marcada como paga pelo valor total.</p>
                   )}
                 </Campo>
                 <Campo label="Cliente" obrigatorio>
@@ -236,14 +235,14 @@ export default function FaturaModal({ open, onClose, onSaved }) {
                   </select>
                 </Campo>
                 {faturaForm.cliente_id && (
-                  <div className="sm:col-span-2 flex flex-col gap-1.5">
-                    <span className="text-[11px] font-medium text-muted-foreground">Orçamentos do Cliente</span>
+                  <div className="sm:col-span-2 flex flex-col gap-1">
+                    <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Orçamentos do Cliente</span>
                     {orcamentosDisponiveis.length === 0 ? (
-                      <p className="px-3 py-2.5 rounded-xl border border-dashed border-input text-[11px] text-muted-foreground bg-muted/30">
+                      <p className="px-3 py-3 rounded-[14px] border border-dashed border-input text-xs text-muted-foreground bg-muted/30">
                         Sem orçamentos disponíveis (aprovados/pendentes e ainda não facturados).
                       </p>
                     ) : (
-                      <div className="space-y-1.5 max-h-48 overflow-y-auto rounded-xl border bg-muted/30 p-2">
+                      <div className="space-y-1.5 max-h-48 overflow-y-auto rounded-[14px] border border-border bg-muted/30 p-2 shadow-sm">
                         {orcamentosDisponiveis.map((o) => {
                           const marcado = faturaForm.orcamentos_ids.includes(String(o.id));
                           return (
@@ -256,7 +255,7 @@ export default function FaturaModal({ open, onClose, onSaved }) {
                               />
                               <span className="flex-1 min-w-0">
                                 <span className="block text-xs font-semibold text-foreground truncate">{o.numero || o.id} · {formatKz(o.total || o.subtotal + o.valorIva)}</span>
-                                <span className="block text-[10px] text-muted-foreground truncate">{(o.itens || []).map((it) => it.descricao).filter(Boolean).join(", ") || "Sem descrição"}</span>
+                                <span className="block text-xs text-muted-foreground truncate">{(o.itens || []).map((it) => it.descricao).filter(Boolean).join(", ") || "Sem descrição"}</span>
                               </span>
                             </label>
                           );
@@ -264,7 +263,7 @@ export default function FaturaModal({ open, onClose, onSaved }) {
                       </div>
                     )}
                     {faturaForm.orcamentos_ids.length > 0 && (
-                      <p className="text-[10px] font-medium text-primary">{faturaForm.orcamentos_ids.length} orçamento(s) selecionado(s) — os itens foram somados abaixo.</p>
+                      <p className="text-xs font-medium text-primary">{faturaForm.orcamentos_ids.length} orçamento(s) selecionado(s) — os itens foram somados abaixo.</p>
                     )}
                   </div>
                 )}
@@ -280,26 +279,26 @@ export default function FaturaModal({ open, onClose, onSaved }) {
             {tab === "itens" && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-2"><Icon name="list" className="text-sm text-primary" /> Itens da Fatura</span>
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground flex items-center gap-2"><Icon name="list" className="text-sm text-primary" /> Itens da Fatura</span>
                   <Button type="button" variant="ghost" size="sm" onClick={addFaturaItem}><Icon name="add_circle" className="text-sm" /> Adicionar Item</Button>
                 </div>
                 {faturaForm.itens.map((it, idx) => (
-                  <div key={idx} className="grid grid-cols-12 gap-2 items-end bg-muted/50 rounded-xl p-3">
-                    <div className="col-span-12 sm:col-span-5 flex flex-col gap-1.5">
-                      {idx === 0 && <span className="text-[11px] font-medium text-muted-foreground">Descrição *</span>}
-                      <input required value={it.descricao} onChange={(e) => setFaturaItem(idx, "descricao", e.target.value)} className="px-2.5 py-2 bg-background border border-input rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/30" placeholder="Descrição do serviço" />
+                  <div key={idx} className="grid grid-cols-12 gap-2 items-end bg-muted/50 rounded-[14px] p-3 shadow-sm">
+                    <div className="col-span-12 sm:col-span-5 flex flex-col gap-1">
+                      {idx === 0 && <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Descrição *</span>}
+                      <input required value={it.descricao} onChange={(e) => setFaturaItem(idx, "descricao", e.target.value)} className="px-2.5 py-2 bg-background border-input rounded-lg text-xs outline-none focus:ring-[3px] focus:ring-ring/50" placeholder="Descrição do serviço" />
                     </div>
-                    <div className="col-span-4 sm:col-span-2 flex flex-col gap-1.5">
-                      {idx === 0 && <span className="text-[11px] font-medium text-muted-foreground">Qtd *</span>}
-                      <NumeroInput required value={it.quantidade} onChange={(e) => setFaturaItem(idx, "quantidade", e.target.value)} className="px-2.5 py-2 bg-background border border-input rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/30" placeholder="0" />
+                    <div className="col-span-4 sm:col-span-2 flex flex-col gap-1">
+                      {idx === 0 && <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Qtd *</span>}
+                      <NumeroInput required value={it.quantidade} onChange={(e) => setFaturaItem(idx, "quantidade", e.target.value)} className="px-2.5 py-2 bg-background border-input rounded-lg text-xs outline-none focus:ring-[3px] focus:ring-ring/50" placeholder="0" />
                     </div>
-                    <div className="col-span-4 sm:col-span-2 flex flex-col gap-1.5">
-                      {idx === 0 && <span className="text-[11px] font-medium text-muted-foreground">Valor Unit. *</span>}
-                      <NumeroInput required value={it.preco_unit} onChange={(e) => setFaturaItem(idx, "preco_unit", e.target.value)} className="px-2.5 py-2 bg-background border border-input rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/30" placeholder="0" />
+                    <div className="col-span-4 sm:col-span-2 flex flex-col gap-1">
+                      {idx === 0 && <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Valor Unit. *</span>}
+                      <NumeroInput required value={it.preco_unit} onChange={(e) => setFaturaItem(idx, "preco_unit", e.target.value)} className="px-2.5 py-2 bg-background border-input rounded-lg text-xs outline-none focus:ring-[3px] focus:ring-ring/50" placeholder="0" />
                     </div>
-                    <div className="col-span-3 sm:col-span-2 flex flex-col gap-1.5">
-                      {idx === 0 && <span className="text-[11px] font-medium text-muted-foreground">Total</span>}
-                      <div className="px-2.5 py-2 bg-muted border border-input rounded-lg text-xs font-bold text-foreground">{formatKz((Number(it.quantidade) || 0) * (Number(it.preco_unit) || 0))}</div>
+                    <div className="col-span-3 sm:col-span-2 flex flex-col gap-1">
+                      {idx === 0 && <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Total</span>}
+                      <div className="px-2.5 py-2 bg-muted border-input rounded-lg text-xs font-bold text-foreground">{formatKz((Number(it.quantidade) || 0) * (Number(it.preco_unit) || 0))}</div>
                     </div>
                     <div className="col-span-1 flex justify-center">
                       {faturaForm.itens.length > 1 && (
@@ -314,7 +313,7 @@ export default function FaturaModal({ open, onClose, onSaved }) {
             )}
 
             {tab === "pagamento" && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 items-start sm:grid-cols-2">
                 <Campo label="IVA (%)">
                   <NumeroInput value={faturaForm.iva} onChange={(e) => setFaturaForm({ ...faturaForm, iva: e.target.value })} className={campoCls} />
                 </Campo>
@@ -337,7 +336,7 @@ export default function FaturaModal({ open, onClose, onSaved }) {
                 <Campo label="Observações" full>
                   <textarea value={faturaForm.observacoes} onChange={(e) => setFaturaForm({ ...faturaForm, observacoes: e.target.value })} rows={2} className={`${campoCls} h-auto resize-none py-2.5`} placeholder="Notas adicionais..." />
                 </Campo>
-                <div className="sm:col-span-2 bg-muted/50 rounded-xl p-4 flex items-center justify-between">
+                <div className="sm:col-span-2 bg-muted/50 rounded-[14px] p-3 flex items-center justify-between shadow-sm">
                   <div className="text-xs text-muted-foreground">
                     <p>Subtotal: <strong className="text-foreground">{formatKz(faturaSubtotal)}</strong></p>
                     {faturaIva > 0 && <p>IVA ({Number(faturaForm.iva) || 0}%): <strong className="text-foreground">{formatKz(faturaIva)}</strong></p>}
@@ -349,15 +348,15 @@ export default function FaturaModal({ open, onClose, onSaved }) {
                     )}
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] text-muted-foreground font-bold">Total</p>
-                    <p className="text-lg font-bold text-primary">{formatKz(faturaTotal)}</p>
+                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Total</p>
+                    <p className="text-xl font-black tracking-tight text-primary font-mono tabular-nums">{formatKz(faturaTotal)}</p>
                   </div>
                 </div>
               </div>
             )}
           </div>
 
-          <p className="text-[11px] text-destructive">* Campos de preenchimento obrigatório</p>
+          <p className="text-xs text-error">* Campos de preenchimento obrigatório</p>
         </form>
       )}
     </Modal>

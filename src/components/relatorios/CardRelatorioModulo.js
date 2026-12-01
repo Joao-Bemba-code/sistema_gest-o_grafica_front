@@ -2,11 +2,12 @@
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import Icon from "@/components/Icon";
+import { Card } from "@/components/ui/Card";
 
 function TooltipRelatorio({ active, payload, label, formato }) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs">
+    <div className="rounded-[14px] border border-border bg-card px-3 py-2 text-xs shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
       <p className="font-semibold text-foreground">{label}</p>
       <p className="font-mono text-foreground">{formato ? formato(payload[0].value) : payload[0].value}</p>
     </div>
@@ -17,7 +18,7 @@ export default function CardRelatorioModulo({ relatorio, onVer }) {
   if (!relatorio) return null;
 
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-card">
+    <Card>
       <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted">
@@ -25,7 +26,7 @@ export default function CardRelatorioModulo({ relatorio, onVer }) {
           </span>
           <div className="min-w-0">
             <h3 className="truncate text-sm font-semibold text-foreground">{relatorio.titulo}</h3>
-            <p className="truncate text-[11px] text-muted-foreground">{relatorio.sub}</p>
+            <p className="truncate text-xs text-muted-foreground">{relatorio.sub}</p>
           </div>
         </div>
 
@@ -33,7 +34,7 @@ export default function CardRelatorioModulo({ relatorio, onVer }) {
           <p className="text-lg font-semibold tabular-nums text-foreground">{relatorio.totalTexto}</p>
           {relatorio.variacao !== null && relatorio.variacao !== undefined && (
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${
                 relatorio.variacao >= 0
                   ? "bg-success/10 text-success ring-success/20"
                   : "bg-error/10 text-error ring-error/20"
@@ -83,25 +84,25 @@ export default function CardRelatorioModulo({ relatorio, onVer }) {
         <button
           type="button"
           onClick={() => onVer(relatorio)}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/30"
         >
           <Icon name="visibility" className="text-sm text-muted-foreground" /> Visualizar
         </button>
         <button
           type="button"
           onClick={relatorio.onExportPdf}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/30 hover:text-foreground"
         >
           <Icon name="picture_as_pdf" className="text-sm text-error" /> PDF
         </button>
         <button
           type="button"
           onClick={relatorio.onExportExcel}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/30 hover:text-foreground"
         >
           <Icon name="grid_on" className="text-sm text-success" /> Excel
         </button>
       </div>
-    </section>
+    </Card>
   );
 }

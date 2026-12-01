@@ -215,7 +215,7 @@ export default function SuporteResumoPage() {
             {temFalhas ? <LuShieldAlert className="size-4" /> : <LuCircleCheck className="size-4" />}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               {temFalhas
                 ? `${resumo.acessos7d.falhas} falhas de login nos últimos 7 dias`
                 : "Sem falhas de login nos últimos 7 dias"}
@@ -359,7 +359,7 @@ export default function SuporteResumoPage() {
                         <td className="truncate px-2 py-1.5 align-middle text-xs tabular-nums text-muted-foreground">
                           {a.createdAt ? new Date(a.createdAt).toLocaleString("pt-PT") : "—"}
                         </td>
-                        <td className="truncate px-2 py-1.5 align-middle text-sm font-medium text-foreground">{a.email}</td>
+                        <td className="truncate px-2 py-1.5 align-middle text-xs font-semibold text-muted-foreground">{a.email}</td>
                         <td className="px-2 py-1.5 align-middle">
                           <Badge variant={a.sucesso ? "success" : "destructive"}>{a.sucesso ? "Sucesso" : "Falha"}</Badge>
                         </td>
@@ -407,7 +407,7 @@ export default function SuporteResumoPage() {
                         <LuBuilding className="size-4" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-foreground">{o.nome}</span>
+                        <span className="block truncate text-xs font-semibold text-muted-foreground">{o.nome}</span>
                         <span className="block truncate text-xs text-muted-foreground">
                           ORG-{String(o.id).padStart(4, "0")}{o.sigla ? ` · ${o.sigla}` : ""} · {o.utilizadores ?? 0} utilizadores
                         </span>

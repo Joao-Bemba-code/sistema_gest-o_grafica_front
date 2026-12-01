@@ -129,7 +129,7 @@ export default function RequisicaoMaterialFormModal({
     >
       <div className="space-y-4">
         <div>
-          <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1.5">
             Tipo de requisição
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -143,7 +143,7 @@ export default function RequisicaoMaterialFormModal({
                   aria-pressed={ativo}
                   onClick={() => setForm((f) => ({ ...f, tipo: op.value }))}
                   className={cn(
-                    "flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors",
+                    "flex items-start gap-2.5 rounded-[14px] border px-3 py-3 text-left transition-colors",
                     ativo
                       ? "border-primary bg-primary/10 text-foreground"
                       : "border-border bg-muted/20 text-muted-foreground hover:border-primary/40 hover:text-foreground",
@@ -153,7 +153,7 @@ export default function RequisicaoMaterialFormModal({
                   <Icon name={op.icone} className="text-lg shrink-0 mt-px" />
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold">{op.titulo}</span>
-                    <span className="block text-[11px] text-muted-foreground">{op.descricao}</span>
+                    <span className="block text-xs text-muted-foreground">{op.descricao}</span>
                   </span>
                 </button>
               );
@@ -225,40 +225,40 @@ export default function RequisicaoMaterialFormModal({
         )}
 
         {comOp && !ordens.length && (
-          <p className="rounded-xl border border-warning/30 bg-warning/10 px-3 py-2.5 text-xs text-foreground">
+          <p className="rounded-[14px] border border-warning/30 bg-warning/10 px-3 py-3 text-xs text-foreground">
             Não há ordens de produção abertas. Crie primeiro a OP na aba Encomendas ou em “Nova OP” —
             ou escolha “Sem ordem de produção”.
           </p>
         )}
 
         {comOp && ordem && (
-          <div className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 rounded-[14px] border border-border bg-muted/30 p-3 sm:grid-cols-3 shadow-sm">
             <div>
-              <p className="text-[11px] font-semibold text-muted-foreground">Cliente / destino</p>
+              <p className="text-xs font-medium text-muted-foreground">Cliente / destino</p>
               <p className="text-sm text-foreground">{ordem.cliente_nome || "Consumo interno"}</p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-muted-foreground">Produto</p>
+              <p className="text-xs font-medium text-muted-foreground">Produto</p>
               <p className="text-sm text-foreground">{ordem.produto || "—"}</p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold text-muted-foreground">Tiragem</p>
+              <p className="text-xs font-medium text-muted-foreground">Tiragem</p>
               <p className="text-sm text-foreground">{ordem.quantidade ?? "—"}</p>
             </div>
           </div>
         )}
 
         {!comOp && (
-          <div className="flex items-start gap-2 rounded-lg border border-info/30 bg-info/10 px-3 py-2.5 text-xs text-foreground">
+          <div className="flex items-start gap-2 rounded-[14px] border border-info/30 bg-info/10 px-3 py-3 text-xs text-foreground">
             <Icon name="info" className="text-base shrink-0 mt-px" />
             Requisição avulsa: não fica ligada a nenhuma ordem de produção e não altera o estado das OPs.
             O Estoque aprova a saída da mesma forma.
           </div>
         )}
 
-        <div className="rounded-xl border border-border/60 overflow-hidden">
+        <div className="rounded-[14px] border border-border/60 overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 bg-muted/50 border-b border-border/60">
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
               Materiais a requisitar
             </p>
             <Button type="button" size="sm" variant="outline" onClick={adicionarItem}>
@@ -274,7 +274,7 @@ export default function RequisicaoMaterialFormModal({
               return (
                 <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-3 px-4 py-3 items-end">
                   <div className="sm:col-span-5">
-                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">Material</span>
+                    <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider block mb-1.5">Material</span>
                     <select
                       value={item.material_id}
                       onChange={(e) => setItem(idx, "material_id", e.target.value)}
@@ -289,7 +289,7 @@ export default function RequisicaoMaterialFormModal({
                     </select>
                   </div>
                   <div className="sm:col-span-2">
-                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">Quantidade</span>
+                    <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider block mb-1.5">Quantidade</span>
                     <NumeroInput
                       value={item.quantidade}
                       onChange={(e) => setItem(idx, "quantidade", e.target.value)}
@@ -298,7 +298,7 @@ export default function RequisicaoMaterialFormModal({
                     />
                   </div>
                   <div className="sm:col-span-4">
-                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">Observação</span>
+                    <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider block mb-1.5">Observação</span>
                     <input
                       value={item.observacoes}
                       onChange={(e) => setItem(idx, "observacoes", e.target.value)}
@@ -319,7 +319,7 @@ export default function RequisicaoMaterialFormModal({
                     )}
                   </div>
                   {mat && (
-                    <div className="sm:col-span-12 text-[11px]">
+                    <div className="sm:col-span-12 text-xs">
                       {excede ? (
                         <span className="text-error font-semibold">
                           Stock insuficiente — disponível {disponivel} {mat.unidade}
@@ -347,14 +347,14 @@ export default function RequisicaoMaterialFormModal({
           />
         </FormField>
 
-        <p className="text-[11px] text-muted-foreground flex items-start gap-2">
+        <p className="text-xs text-muted-foreground flex items-start gap-2">
           <Icon name="info" className="text-base shrink-0 mt-px" />
           A requisição fica pendente. No Estoque, o responsável confirma e aprova — o stock só sai quando a
           aprovação for dada.
         </p>
 
         {erro && (
-          <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-destructive bg-destructive/10 rounded-xl px-3 py-2.5">
+          <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-error bg-error/10 rounded-[14px] border border-error/25 px-3 py-3">
             <Icon name="error" className="text-base" /> {erro}
           </p>
         )}

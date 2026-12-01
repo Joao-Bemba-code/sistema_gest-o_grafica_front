@@ -78,7 +78,7 @@ export default function ProducaoPage() {
           <button
             type="button"
             onClick={() => abrirNovaOp()}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <Icon name="add" className="text-base" />
             Nova OP
@@ -98,8 +98,8 @@ export default function ProducaoPage() {
               className={cn(
                 "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
                 ativo
-                  ? "bg-primary font-semibold text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "bg-accent text-foreground"
+                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
               )}
             >
               <Icon name={t.icon} className="text-base" />

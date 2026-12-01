@@ -60,7 +60,7 @@ export default function SuporteAuditoriaPage() {
               </BotaoVariante>
 
               <div role="group" className="flex w-fit items-stretch">
-                <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 text-sm font-medium text-foreground">
+                <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 text-xs font-semibold text-muted-foreground">
                   <LuClipboardList className="size-3.5" />
                   Ação / detalhe
                 </div>
@@ -167,7 +167,7 @@ export default function SuporteAuditoriaPage() {
                       <td className="truncate px-2 py-1.5 align-middle text-xs tabular-nums text-muted-foreground">
                         {formatarDataHora(a.criado_em)}
                       </td>
-                      <td className="truncate px-2 py-1.5 align-middle text-sm font-medium text-foreground">
+                      <td className="truncate px-2 py-1.5 align-middle text-xs font-semibold text-muted-foreground">
                         {a.suporte?.nome || "—"}
                       </td>
                       <td className="px-2 py-1.5 align-middle">

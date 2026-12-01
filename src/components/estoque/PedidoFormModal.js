@@ -146,7 +146,7 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
 
         <div className="rounded-xl border border-border/60 overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 bg-muted/50 border-b border-border/60">
-            <p className="text-[11px] font-semibold text-muted-foreground tracking-wider">Materiais do pedido — preço obrigatório</p>
+            <p className="text-xs font-medium text-muted-foreground tracking-wider">Materiais do pedido — preço obrigatório</p>
             <Button type="button" size="sm" variant="outline" onClick={adicionarItem}>
               <Icon name="add" className="text-base" /> Adicionar material
             </Button>
@@ -195,7 +195,7 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
             ))}
           </div>
           <div className="flex items-center justify-between px-4 py-2.5 border-t border-border/60 bg-muted/30">
-            <span className="text-[11px] font-semibold text-muted-foreground tracking-wider">Total da encomenda</span>
+            <span className="text-xs font-medium text-muted-foreground tracking-wider">Total da encomenda</span>
             <span className="text-sm font-bold tabular-nums text-foreground">{totalPedido.toLocaleString("pt-AO")} Kz</span>
           </div>
         </div>

@@ -25,6 +25,7 @@ function ConfirmDialog({
       title={title}
       icon={icon}
       size="sm"
+      centralizado
       footer={
         <>
           <Button type="button" variant="outline" onClick={onClose}>

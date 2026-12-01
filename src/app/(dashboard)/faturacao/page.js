@@ -83,7 +83,7 @@ const blankFaturaForm = {
 function formatKz(v) { return `Kz ${Number(v || 0).toLocaleString("pt-AO")}`; }
 
 const tabClsBase = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
-const tabClsAtiva = "bg-primary font-semibold text-primary-foreground shadow-sm";
+const tabClsAtiva = "bg-accent text-foreground";
 const tabClsInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
 
 export default function FaturacaoPage() {
@@ -393,7 +393,7 @@ export default function FaturacaoPage() {
   };
 
   if (loading) return <CardSkeleton lines={6} />;
-  if (error) return <div className="bg-destructive/10 text-destructive rounded-xl p-6 text-center font-semibold">{error}</div>;
+  if (error) return <div className="rounded-[14px] border border-destructive/20 bg-destructive/10 p-6 text-center font-semibold text-destructive">{error}</div>;
 
   const entradasMes = Number(tesouraria.entradasMes || 0);
   const saidasMes = Number(tesouraria.saidasMes || 0);
@@ -416,16 +416,16 @@ export default function FaturacaoPage() {
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2.5">
           {faturas.length > 0 && (
-            <button type="button" onClick={handleExportar} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/60">
+            <button type="button" onClick={handleExportar} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60">
               <Icon name="download" className="text-base" /> Exportar
             </button>
           )}
           {podeNovaDespesa && (
-            <button type="button" onClick={() => setDespesaModalOpen(true)} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
+            <button type="button" onClick={() => setDespesaModalOpen(true)} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
               <Icon name="add" className="text-base" /> Nova Despesa
             </button>
           )}
-          <button onClick={() => setFatModalOpen(true)} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
+          <button onClick={() => setFatModalOpen(true)} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
             <Icon name="add" className="text-base" /> Nova Factura
           </button>
         </div>
@@ -433,7 +433,7 @@ export default function FaturacaoPage() {
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Indicadores financeiros">
         {kpis.map((k) => (
-          <div key={k.key} className="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4 shadow-[0_2px_4px_rgba(0,0,0,0.02)]">
+          <div key={k.key} className="flex items-center gap-3.5 rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-4">
             <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl ${k.icone}`}>
               <Icon name={k.icon} />
             </span>
@@ -474,7 +474,7 @@ export default function FaturacaoPage() {
               type="month"
               value={filtroMes}
               onChange={(e) => setFiltroMes(e.target.value)}
-              className="h-8 rounded-lg border border-border bg-card px-2 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+              className="h-8 rounded-lg border border-border bg-card px-2 text-xs text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             />
             {filtroMes && (
               <button type="button" onClick={() => setFiltroMes("")} className="font-medium text-primary hover:underline">Limpar</button>
@@ -664,7 +664,7 @@ export default function FaturacaoPage() {
         <form id="form-fatura" onSubmit={handleSubmitFatura} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Tipo de Documento *</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Tipo de Documento *</label>
               <select required value={faturaForm.tipo} onChange={(e) => setFaturaForm({ ...faturaForm, tipo: e.target.value, valor_pago: e.target.value === "factura_recibo" ? "" : faturaForm.valor_pago })} className={inputCls}>
                 <option value="fatura">Fatura (a receber)</option>
                 <option value="recibo">Recibo (pagamento)</option>
@@ -675,14 +675,14 @@ export default function FaturacaoPage() {
               )}
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Cliente *</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Cliente *</label>
               <select required value={faturaForm.cliente_id} onChange={(e) => setFaturaForm({ ...faturaForm, cliente_id: e.target.value, orcamento_id: "" })} className={inputCls}>
                 <option value="">Seleccionar...</option>
                 {clientes.map((c) => <option key={c.id} value={c.id}>{c.nome || c.razao_social}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Orçamento</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Orçamento</label>
               <select value={faturaForm.orcamento_id || ""} onChange={handleOrcamentoSelect} className={inputCls} disabled={!faturaForm.cliente_id}>
                 <option value="">Seleccionar orçamento...</option>
                 {orcamentosDoCliente.map((o) => (
@@ -691,33 +691,33 @@ export default function FaturacaoPage() {
               </select>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Ordem de Produção</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Ordem de Produção</label>
               <select value={faturaForm.op} onChange={(e) => setFaturaForm({ ...faturaForm, op: e.target.value })} className={inputCls}>
                 <option value="">Seleccionar OP...</option>
                 {ordens.map((o) => <option key={o.id} value={o.id}>{o.id} — {o.cliente?.nome || o.cliente}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Data de Emissão *</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Data de Emissão *</label>
               <input required type="date" value={faturaForm.data_emissao} onChange={(e) => setFaturaForm({ ...faturaForm, data_emissao: e.target.value })} className={inputCls} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Data de Vencimento</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Data de Vencimento</label>
               <input type="date" value={faturaForm.data_vencimento} onChange={(e) => setFaturaForm({ ...faturaForm, data_vencimento: e.target.value })} className={inputCls} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">IVA (%)</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">IVA (%)</label>
               <NumeroInput value={faturaForm.iva} onChange={(e) => setFaturaForm({ ...faturaForm, iva: e.target.value })} className={inputCls} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Método de Pagamento</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Método de Pagamento</label>
               <select value={faturaForm.metodo} onChange={(e) => setFaturaForm({ ...faturaForm, metodo: e.target.value })} className={inputCls}>
                 {Object.entries(metodos).map(([key, m]) => <option key={key} value={key}>{m.label}</option>)}
               </select>
             </div>
             {faturaForm.tipo !== "factura_recibo" && (
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Valor Pago Agora</label>
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Valor Pago Agora</label>
                 <NumeroInput value={faturaForm.valor_pago} onChange={(e) => setFaturaForm({ ...faturaForm, valor_pago: e.target.value })} className={inputCls} placeholder="0,00" />
               </div>
             )}
@@ -725,26 +725,26 @@ export default function FaturacaoPage() {
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2"><Icon name="list" className="text-sm text-primary" /> Itens da Fatura</h3>
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2"><Icon name="list" className="text-sm text-primary" /> Itens da Fatura</h3>
               <Button type="button" variant="ghost" size="sm" onClick={addFaturaItem}><Icon name="add_circle" className="text-sm" /> Adicionar Item</Button>
             </div>
             {faturaForm.itens.map((it, idx) => (
-              <div key={idx} className="grid grid-cols-12 gap-2 items-end bg-muted/50 rounded-xl p-3">
+              <div key={idx} className="grid grid-cols-12 gap-2 items-end rounded-[14px] bg-muted/50 p-3">
                 <div className="col-span-12 sm:col-span-5 flex flex-col gap-1.5">
                   {idx === 0 && <label className="text-[9px] font-semibold text-muted-foreground uppercase">Descrição *</label>}
-                  <input required value={it.descricao} onChange={(e) => setFaturaItem(idx, "descricao", e.target.value)} className="px-2.5 py-2 bg-background border border-input rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/30" placeholder="Descrição do serviço" />
+                  <input required value={it.descricao} onChange={(e) => setFaturaItem(idx, "descricao", e.target.value)} className="h-8 px-2.5 bg-background border border-input rounded-lg text-xs outline-none focus:ring-[3px] focus:ring-ring/50" placeholder="Descrição do serviço" />
                 </div>
                 <div className="col-span-4 sm:col-span-2 flex flex-col gap-1.5">
                   {idx === 0 && <label className="text-[9px] font-semibold text-muted-foreground uppercase">Qtd *</label>}
-                  <NumeroInput required value={it.quantidade} onChange={(e) => setFaturaItem(idx, "quantidade", e.target.value)} className="px-2.5 py-2 bg-background border border-input rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/30" placeholder="0" />
+                  <NumeroInput required value={it.quantidade} onChange={(e) => setFaturaItem(idx, "quantidade", e.target.value)} className="h-8 px-2.5 bg-background border border-input rounded-lg text-xs outline-none focus:ring-[3px] focus:ring-ring/50" placeholder="0" />
                 </div>
                 <div className="col-span-4 sm:col-span-2 flex flex-col gap-1.5">
                   {idx === 0 && <label className="text-[9px] font-semibold text-muted-foreground uppercase">Valor Unit. *</label>}
-                  <NumeroInput required value={it.preco_unit} onChange={(e) => setFaturaItem(idx, "preco_unit", e.target.value)} className="px-2.5 py-2 bg-background border border-input rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/30" placeholder="0" />
+                  <NumeroInput required value={it.preco_unit} onChange={(e) => setFaturaItem(idx, "preco_unit", e.target.value)} className="h-8 px-2.5 bg-background border border-input rounded-lg text-xs outline-none focus:ring-[3px] focus:ring-ring/50" placeholder="0" />
                 </div>
                 <div className="col-span-3 sm:col-span-2 flex flex-col gap-1.5">
                   {idx === 0 && <label className="text-[9px] font-semibold text-muted-foreground uppercase">Total</label>}
-                  <div className="px-2.5 py-2 bg-muted border border-input rounded-lg text-xs font-bold text-foreground">{formatKz((Number(it.quantidade) || 0) * (Number(it.preco_unit) || 0))}</div>
+                  <div className="h-8 px-2.5 bg-muted border border-input rounded-lg text-xs font-bold text-foreground">{formatKz((Number(it.quantidade) || 0) * (Number(it.preco_unit) || 0))}</div>
                 </div>
                 <div className="col-span-1 flex justify-center">
                   {faturaForm.itens.length > 1 && (
@@ -757,7 +757,7 @@ export default function FaturacaoPage() {
             ))}
           </div>
 
-          <div className="bg-muted/50 rounded-xl p-4 flex items-center justify-between">
+          <div className="rounded-[14px] bg-muted/50 p-4 flex items-center justify-between">
             <div className="text-xs text-muted-foreground">
               <p>Subtotal: <strong className="text-foreground">{formatKz(faturaSubtotal)}</strong></p>
               {faturaIva > 0 && <p>IVA ({Number(faturaForm.iva) || 0}%): <strong className="text-foreground">{formatKz(faturaIva)}</strong></p>}
@@ -775,7 +775,7 @@ export default function FaturacaoPage() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Observações</label>
+            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Observações</label>
             <textarea value={faturaForm.observacoes} onChange={(e) => setFaturaForm({ ...faturaForm, observacoes: e.target.value })} rows={2} className={`${inputCls} resize-none`} placeholder="Notas adicionais..." />
           </div>
         </form>
@@ -788,23 +788,23 @@ export default function FaturacaoPage() {
               {!["paga", "cancelada", "em_analise"].includes(selectedFatura.estado) && selectedFatura.tipo !== "recibo" && (
                 <div className="flex flex-wrap items-end gap-3">
                   <div className="flex flex-col gap-1 flex-1 min-w-[180px] max-w-[240px]">
-                    <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Valor a pagar agora</label>
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Valor a pagar agora</label>
                     <div className="flex items-center rounded-xl border border-input bg-background overflow-hidden focus-within:ring-2 focus-within:ring-primary/30">
                       <span className="pl-3 pr-1 text-sm font-semibold text-muted-foreground">Kz</span>
                       <NumeroInput
                         value={pagamentoExtra}
                         onChange={(e) => setPagamentoExtra(e.target.value)}
-                        className="w-full h-11 px-2 text-sm outline-none bg-transparent"
+                        className="w-full h-8 px-2 text-sm outline-none bg-transparent"
                         placeholder={String(Math.max(0, Number(selectedFatura.total || selectedFatura.valor) - Number(selectedFatura.valor_pago || 0)))}
                       />
                     </div>
                   </div>
                   <div className="flex flex-col gap-1 flex-1 min-w-[160px] max-w-[220px]">
-                    <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Conta bancária</label>
+                    <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Conta bancária</label>
                     <select
                       value={contaPagamento}
                       onChange={(e) => setContaPagamento(e.target.value)}
-                      className="flex h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+                      className="flex h-8 w-full rounded-lg border border-input bg-background px-3 text-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                     >
                       <option value="">Sem conta</option>
                       {contas.map((c) => (
@@ -850,10 +850,10 @@ export default function FaturacaoPage() {
             </div>
           </>}>
           <div className="space-y-5">
-            <div className="rounded-xl border bg-muted/30 p-4">
+            <div className="rounded-[14px] border border-border bg-muted/30 p-4">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Cliente</p>
+                  <p className="text-sm font-semibold text-muted-foreground tracking-wider">Cliente</p>
                   <p className="text-sm font-semibold text-foreground truncate">{selectedFatura.cliente?.nome || "—"}</p>
                   {selectedFatura.cliente?.nif && <p className="text-xs text-muted-foreground">NIF: {selectedFatura.cliente.nif}</p>}
                 </div>
@@ -873,26 +873,26 @@ export default function FaturacaoPage() {
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
                 <div>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Emissão</p>
-                  <p className="text-sm font-medium text-foreground">{selectedFatura.data_emissao ? new Date(selectedFatura.data_emissao).toLocaleDateString("pt-BR") : "—"}</p>
+                  <p className="text-xs font-medium text-muted-foreground tracking-wider">Emissão</p>
+                  <p className="text-xs font-semibold text-muted-foreground">{selectedFatura.data_emissao ? new Date(selectedFatura.data_emissao).toLocaleDateString("pt-BR") : "—"}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Vencimento</p>
-                  <p className="text-sm font-medium text-foreground">{selectedFatura.data_vencimento ? new Date(selectedFatura.data_vencimento).toLocaleDateString("pt-BR") : "—"}</p>
+                  <p className="text-xs font-medium text-muted-foreground tracking-wider">Vencimento</p>
+                  <p className="text-xs font-semibold text-muted-foreground">{selectedFatura.data_vencimento ? new Date(selectedFatura.data_vencimento).toLocaleDateString("pt-BR") : "—"}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Método</p>
-                  <p className="text-sm font-medium text-foreground">{metodos[selectedFatura.metodo_pagamento]?.label || selectedFatura.metodo_pagamento || "—"}</p>
+                  <p className="text-xs font-medium text-muted-foreground tracking-wider">Método</p>
+                  <p className="text-xs font-semibold text-muted-foreground">{metodos[selectedFatura.metodo_pagamento]?.label || selectedFatura.metodo_pagamento || "—"}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">OP</p>
-                  <p className="text-sm font-medium text-foreground">{selectedFatura.ordem_producao?.id || "—"}</p>
+                  <p className="text-xs font-medium text-muted-foreground tracking-wider">OP</p>
+                  <p className="text-xs font-semibold text-muted-foreground">{selectedFatura.ordem_producao?.id || "—"}</p>
                 </div>
               </div>
             </div>
 
             {selectedFatura.estado === "cancelada" && (
-              <div className="rounded-xl border border-error/20 bg-error/5 p-3 text-xs">
+              <div className="rounded-[14px] border border-error/20 bg-error/5 p-3 text-xs">
                 <p className="font-semibold text-error">Fatura anulada</p>
                 <p className="mt-0.5 text-muted-foreground">
                   {selectedFatura.anulado_por ? `Por ${selectedFatura.anulado_por}` : "Anulada"}
@@ -907,11 +907,11 @@ export default function FaturacaoPage() {
 
             {selectedFatura.itens?.length > 0 && (
               <div>
-                <h3 className="text-[10px] font-bold text-muted-foreground uppercase mb-2 tracking-wider">Itens</h3>
-                <div className="overflow-x-auto rounded-xl border">
+                <h3 className="text-sm font-semibold text-muted-foreground mb-2 tracking-wider">Itens</h3>
+                <div className="overflow-x-auto rounded-[14px] border border-border">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b bg-muted/50">
+                      <tr className="border-b border-border bg-muted/50">
                         <th className="text-left px-3 py-2 font-bold text-muted-foreground uppercase">Descrição</th>
                         <th className="text-center px-3 py-2 font-bold text-muted-foreground uppercase">Qtd</th>
                         <th className="text-right px-3 py-2 font-bold text-muted-foreground uppercase">Valor Unit.</th>
@@ -920,7 +920,7 @@ export default function FaturacaoPage() {
                     </thead>
                     <tbody>
                       {selectedFatura.itens.map((it, i) => (
-                        <tr key={i} className="border-b border-border/20">
+                        <tr key={i} className="border-b border-border hover:bg-muted/30">
                           <td className="px-3 py-2 text-foreground">{it.descricao}</td>
                           <td className="px-3 py-2 text-center text-muted-foreground">{it.quantidade}</td>
                           <td className="px-3 py-2 text-right text-muted-foreground">{formatKz(it.preco_unit)}</td>
@@ -934,8 +934,8 @@ export default function FaturacaoPage() {
             )}
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border p-4 space-y-1.5 text-xs">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-2 tracking-wider">Resumo</p>
+              <div className="rounded-[14px] border border-border bg-card p-4 space-y-1.5 text-xs">
+                <p className="text-sm font-semibold text-muted-foreground mb-2 tracking-wider">Resumo</p>
                 <div className="flex justify-between"><span className="text-muted-foreground">Subtotal:</span><span className="font-medium text-foreground">{formatKz(selectedFatura.subtotal)}</span></div>
                 {Number(selectedFatura.iva) > 0 && (
                   <div className="flex justify-between"><span className="text-muted-foreground">IVA ({Number(selectedFatura.iva)}%):</span><span className="font-medium text-foreground">{formatKz(selectedFatura.valor_iva)}</span></div>
@@ -943,8 +943,8 @@ export default function FaturacaoPage() {
                 <div className="flex justify-between border-t pt-1.5 font-bold text-sm"><span>Total:</span><span className="text-primary">{formatKz(selectedFatura.total || selectedFatura.valor)}</span></div>
               </div>
 
-              <div className="rounded-xl border border-success/20 bg-success/5 p-4 space-y-1.5 text-xs">
-                <p className="text-[10px] font-bold text-success uppercase mb-2 tracking-wider">Pagamento</p>
+              <div className="rounded-[14px] border border-success/20 bg-success/5 p-4 space-y-1.5 text-xs">
+                <p className="text-sm font-semibold text-success uppercase mb-2 tracking-wider">Pagamento</p>
                 <div className="flex justify-between"><span className="text-muted-foreground">Valor pago:</span><span className="font-semibold text-success">{formatKz(selectedFatura.valor_pago)}</span></div>
                 {Number(selectedFatura.total || selectedFatura.valor) > Number(selectedFatura.valor_pago || 0) && (
                   <div className="flex justify-between"><span className="text-muted-foreground">Em dívida a liquidar:</span><span className="font-semibold text-warning">{formatKz(Number(selectedFatura.total || selectedFatura.valor) - Number(selectedFatura.valor_pago || 0))}</span></div>
@@ -956,9 +956,9 @@ export default function FaturacaoPage() {
             </div>
 
             {selectedFatura.tipo === "fatura" && (
-              <div className="rounded-xl border p-4 space-y-2">
+              <div className="rounded-[14px] border border-border bg-card p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Comunicação à AGT</p>
+                  <p className="text-sm font-semibold text-muted-foreground tracking-wider">Comunicação à AGT</p>
                   {selectedFatura.agt_status && (
                     <StatusBadge tom={(agtEstados[selectedFatura.agt_status] || { tom: "neutral" }).tom}>
                       {agtEstados[selectedFatura.agt_status]?.label || selectedFatura.agt_status}
@@ -1001,8 +1001,8 @@ export default function FaturacaoPage() {
             )}
 
             {selectedFatura.observacoes && (
-              <div className="bg-muted/50 rounded-xl p-3">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1 tracking-wider">Observações</p>
+              <div className="rounded-[14px] bg-muted/50 p-3">
+                <p className="text-sm font-semibold text-muted-foreground mb-1 tracking-wider">Observações</p>
                 <p className="text-foreground text-sm">{selectedFatura.observacoes}</p>
               </div>
             )}
@@ -1024,7 +1024,7 @@ export default function FaturacaoPage() {
       >
         {anularItem && (
           <div className="space-y-4">
-            <div className="rounded-xl border border-error/20 bg-error/5 p-3">
+            <div className="rounded-[14px] border border-error/20 bg-error/5 p-3">
               <p className="text-sm font-semibold text-foreground">Fatura {anularItem.numero}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {anularItem.cliente?.nome || "Sem cliente"} · {formatKz(valorDoc(anularItem))} · {faturaEstados[anularItem.estado]?.label || anularItem.estado}

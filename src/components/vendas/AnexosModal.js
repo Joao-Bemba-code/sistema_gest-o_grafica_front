@@ -100,13 +100,13 @@ export default function AnexosModal({ movimento, open, onClose, onMudou }) {
           )}
 
           {anexos.map((a) => (
-            <div key={a.id} className="flex items-center gap-3 rounded-lg border border-border/60 p-2.5">
+            <div key={a.id} className="flex items-center gap-3 rounded-[14px] border border-border/60 p-2.5 shadow-sm">
               <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                 <Icon name={iconeAnexo(a)} className="text-primary text-[16px]" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-foreground truncate">{a.nome_original}</p>
-                <p className="text-[10px] text-muted-foreground">{formatBytes(a.tamanho)} · {formatData(a.createdAt)}</p>
+                <p className="text-xs text-muted-foreground">{formatBytes(a.tamanho)} · {formatData(a.createdAt)}</p>
               </div>
               <button type="button" onClick={() => abrir(a)} className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-primary transition-colors shrink-0" title="Abrir ficheiro">
                 <Icon name="open_in_new" className="text-[16px]" />
@@ -118,7 +118,7 @@ export default function AnexosModal({ movimento, open, onClose, onMudou }) {
           ))}
 
           <div className="border-t pt-4">
-            <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Anexar novo(s) ficheiro(s)</label>
+            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Anexar novo(s) ficheiro(s)</label>
             <input
               type="file"
               multiple
@@ -126,14 +126,14 @@ export default function AnexosModal({ movimento, open, onClose, onMudou }) {
               onChange={(e) => setFicheiros(Array.from(e.target.files || []))}
               className={`${inputCls} mt-1.5`}
             />
-            <p className="text-[10px] text-muted-foreground mt-1">PDF ou imagem (JPG, PNG, WEBP), até 10 MB cada.</p>
+            <p className="text-xs text-muted-foreground mt-1">PDF ou imagem (JPG, PNG, WEBP), até 10 MB cada.</p>
             {ficheiros.length > 0 && (
               <div className="mt-2 space-y-1">
                 {ficheiros.map((f, i) => (
-                  <p key={i} className="text-[11px] text-foreground truncate">{f.name} · {formatBytes(f.size)}</p>
+                  <p key={i} className="text-xs text-foreground truncate">{f.name} · {formatBytes(f.size)}</p>
                 ))}
                 <Button size="sm" onClick={enviar} loading={enviando} className="mt-1">
-                  <Icon name="upload" className="text-[14px]" /> Anexar {ficheiros.length > 1 ? `${ficheiros.length} ficheiros` : "ficheiro"}
+                  <Icon name="upload" className="text-sm" /> Anexar {ficheiros.length > 1 ? `${ficheiros.length} ficheiros` : "ficheiro"}
                 </Button>
               </div>
             )}

@@ -85,7 +85,7 @@ const VIDA_UTIL_ANOS = 5;
 
 const tabClsBase =
   "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
-const tabClsAtiva = "bg-primary font-semibold text-primary-foreground shadow-sm";
+const tabClsAtiva = "bg-accent text-foreground";
 const tabClsInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
 
 function tituloCategoria(c) {
@@ -160,19 +160,19 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
       <form id="bem-form" onSubmit={submeter} className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         {bem ? (
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold text-muted-foreground">Código</span>
+            <span className="text-xs font-medium text-muted-foreground">Código</span>
             <input className={inputCls} value={form.codigo} disabled readOnly />
           </label>
         ) : (
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold text-muted-foreground">Código</span>
+            <span className="text-xs font-medium text-muted-foreground">Código</span>
             <div className="flex h-11 items-center rounded-lg border border-dashed border-border bg-muted/40 px-3 text-sm text-muted-foreground">
               Gerado automaticamente (ex.: KPAT-MEI-0001)
             </div>
           </div>
         )}
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold text-muted-foreground">Categoria</span>
+          <span className="text-xs font-medium text-muted-foreground">Categoria</span>
           <input list="bem-categorias" className={inputCls} value={form.categoria} onChange={(e) => set("categoria", e.target.value)} placeholder="Escreva ou escolha uma existente" />
           <datalist id="bem-categorias">
             {categorias.map((c) => (
@@ -181,7 +181,7 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
           </datalist>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold text-muted-foreground">Família</span>
+          <span className="text-xs font-medium text-muted-foreground">Família</span>
           <input list="bem-familias" className={inputCls} value={form.familia} onChange={(e) => set("familia", e.target.value)} placeholder="Escreva ou escolha uma existente" />
           <datalist id="bem-familias">
             {familias.map((f) => (
@@ -190,7 +190,7 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
           </datalist>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold text-muted-foreground">Subfamília</span>
+          <span className="text-xs font-medium text-muted-foreground">Subfamília</span>
           <input list="bem-subfamilias" className={inputCls} value={form.subfamilia} onChange={(e) => set("subfamilia", e.target.value)} placeholder="Escreva ou escolha uma existente" />
           <datalist id="bem-subfamilias">
             {subfamilias.map((s) => (
@@ -199,27 +199,27 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
           </datalist>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold text-muted-foreground">Grupo</span>
+          <span className="text-xs font-medium text-muted-foreground">Grupo</span>
           <input className={inputCls} value={form.grupo} onChange={(e) => set("grupo", e.target.value)} placeholder="Ex.: Produção" />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold text-muted-foreground">Tipo</span>
+          <span className="text-xs font-medium text-muted-foreground">Tipo</span>
           <input className={inputCls} value={form.tipo} onChange={(e) => set("tipo", e.target.value)} placeholder="Ex.: Digital" />
         </label>
         <label className="flex flex-col gap-1 sm:col-span-2">
-          <span className="text-[11px] font-semibold text-muted-foreground">Descrição</span>
+          <span className="text-xs font-medium text-muted-foreground">Descrição</span>
           <input className={inputCls} value={form.nome} onChange={(e) => set("nome", e.target.value)} placeholder="Descrição do bem" required />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold text-muted-foreground">Valor de Aquisição (Kz)</span>
+          <span className="text-xs font-medium text-muted-foreground">Valor de Aquisição (Kz)</span>
           <input type="number" min="0" step="0.01" className={inputCls} value={form.valor_aquisicao} onChange={(e) => set("valor_aquisicao", e.target.value)} placeholder="0" />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold text-muted-foreground">Data de Aquisição</span>
+          <span className="text-xs font-medium text-muted-foreground">Data de Aquisição</span>
           <input type="date" className={inputCls} value={form.data_aquisicao} onChange={(e) => set("data_aquisicao", e.target.value)} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold text-muted-foreground">Estado</span>
+          <span className="text-xs font-medium text-muted-foreground">Estado</span>
           <select className={inputCls} value={form.estado} onChange={(e) => set("estado", e.target.value)}>
             {OPCOES_ESTADO.map((o) => (
               <option key={o.valor} value={o.valor}>{o.label}</option>
@@ -227,11 +227,11 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-semibold text-muted-foreground">Localização</span>
+          <span className="text-xs font-medium text-muted-foreground">Localização</span>
           <input className={inputCls} value={form.localizacao} onChange={(e) => set("localizacao", e.target.value)} placeholder="Ex.: Sala de impressão" />
         </label>
         <label className="flex flex-col gap-1 sm:col-span-2">
-          <span className="text-[11px] font-semibold text-muted-foreground">Observações</span>
+          <span className="text-xs font-medium text-muted-foreground">Observações</span>
           <textarea rows={3} className={inputCls} value={form.observacoes} onChange={(e) => set("observacoes", e.target.value)} placeholder="Notas adicionais..." />
         </label>
       </form>
@@ -490,7 +490,7 @@ export default function PatrimonioPage() {
             <button
               type="button"
               onClick={abrirNovo}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
             >
               <Icon name="add" className="text-base" /> Novo Bem
             </button>
@@ -499,7 +499,7 @@ export default function PatrimonioPage() {
             type="button"
             onClick={filtrarManutencao}
             title="Mostrar bens em manutenção"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-warning/25 bg-warning/10 px-4 text-sm font-semibold text-warning transition-colors hover:bg-warning/15"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-warning/25 bg-warning/10 px-4 text-sm font-semibold text-warning transition-colors hover:bg-warning/15"
           >
             <Icon name="build" className="text-base" /> Manutenção
           </button>
@@ -508,7 +508,7 @@ export default function PatrimonioPage() {
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Indicadores do património">
         {kpis.map((k) => (
-          <div key={k.key} className="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4 shadow-sm">
+          <div key={k.key} className="flex items-center gap-3.5 rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-4">
             <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl ${k.icone}`}>
               <Icon name={k.icon} />
             </span>
@@ -545,7 +545,7 @@ export default function PatrimonioPage() {
                     e.stopPropagation();
                     setRemoverCategoria({ open: true, categoria: t.id, aRemover: false });
                   }}
-                  className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-error"
+                  className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/30 hover:text-error"
                 >
                   <Icon name="close" className="text-[13px]" />
                 </span>
@@ -559,7 +559,7 @@ export default function PatrimonioPage() {
             value={categoriaAtiva}
             onChange={(e) => setCategoriaAtiva(e.target.value)}
             aria-label="Filtrar por categoria"
-            className="h-8 rounded-lg border border-border bg-card px-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25 cursor-pointer"
+            className="h-8 rounded-lg border border-border bg-card px-2 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer"
           >
             <option value="">Todas as categorias</option>
             {todasCategorias.map((c) => (
@@ -570,7 +570,7 @@ export default function PatrimonioPage() {
             value={estadoFiltro}
             onChange={(e) => setEstadoFiltro(e.target.value)}
             aria-label="Filtrar por estado"
-            className="h-8 rounded-lg border border-border bg-card px-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25 cursor-pointer"
+            className="h-8 rounded-lg border border-border bg-card px-2 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer"
           >
             <option value="">Todos os estados</option>
             {OPCOES_ESTADO.map((o) => (
@@ -582,7 +582,7 @@ export default function PatrimonioPage() {
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Pesquisar por código, descrição ou localização..."
             aria-label="Pesquisar bens"
-            className="h-8 min-w-0 ml-auto w-full basis-40 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/25 transition-colors sm:w-64 sm:basis-auto"
+            className="h-8 min-w-0 ml-auto w-full basis-40 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 transition-colors sm:w-64 sm:basis-auto"
           />
           {temFiltro && (
             <button
@@ -592,7 +592,7 @@ export default function PatrimonioPage() {
                 setEstadoFiltro("");
                 setCategoriaAtiva("");
               }}
-              className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-2.5 text-sm font-medium text-foreground whitespace-nowrap transition-colors hover:bg-muted/60"
+              className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-muted-foreground whitespace-nowrap transition-colors hover:bg-muted/60"
             >
               Limpar
             </button>

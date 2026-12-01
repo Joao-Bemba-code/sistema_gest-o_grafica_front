@@ -43,7 +43,7 @@ function detalhesCategoria(categoria) {
 function Campo({ label, children, obrigatorio, full }) {
   return (
     <label className={`flex flex-col gap-1.5 ${full ? "sm:col-span-2" : ""}`}>
-      <span className="cyber-label">
+      <span className="text-xs font-medium text-muted-foreground">
         {label} {obrigatorio && <span className="text-destructive" aria-hidden="true">*</span>}
       </span>
       {children}
@@ -337,7 +337,7 @@ export default function MaterialForm({ formId = "form-material", form, onChange,
             )}
 
             {!familiaTexto && !grupoTexto && (
-              <div className="sm:col-span-2 rounded-xl border border-dashed border-outline-variant p-4 text-xs text-muted-foreground">
+              <div className="sm:col-span-2 rounded-xl border border-dashed border-border p-4 text-xs text-muted-foreground">
                 Escreva a família ou o grupo para ver as especificações técnicas típicas deste material.
               </div>
             )}

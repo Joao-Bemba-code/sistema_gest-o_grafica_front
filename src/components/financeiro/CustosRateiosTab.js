@@ -167,20 +167,20 @@ export default function CustosRateiosTab() {
             onChange={(e) => setTermo(e.target.value)}
             placeholder="Pesquisar despesa, categoria ou OP..."
             aria-label="Pesquisar despesas"
-            className="h-9 min-w-0 flex-1 basis-48 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/25 sm:max-w-xs"
+            className="h-9 min-w-0 flex-1 basis-48 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:max-w-xs"
           />
           <input
             type="month"
             value={filtroMes}
             onChange={(e) => setFiltroMes(e.target.value)}
             aria-label="Filtrar por mês"
-            className="h-9 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+            className="h-9 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           />
           <select
             value={filtroOrdem}
             onChange={(e) => setFiltroOrdem(e.target.value)}
             aria-label="Filtrar por ordem de produção"
-            className="h-9 max-w-52 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+            className="h-9 max-w-52 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <option value="">Todas as OPs</option>
             {dados.ordens.map((o) => (

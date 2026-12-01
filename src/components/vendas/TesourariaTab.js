@@ -118,12 +118,12 @@ const CAMPOS = [
 ];
 
 const pillBase = "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors";
-const pillAtiva = "bg-primary/10 font-semibold text-primary";
-const pillInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
+const pillAtiva = "bg-accent text-foreground";
+const pillInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 
 const tabClsBase = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
-const tabClsAtiva = "bg-primary font-semibold text-primary-foreground shadow-sm";
-const tabClsInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
+const tabClsAtiva = "bg-accent text-foreground";
+const tabClsInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 
 function formatKz(v) { return `Kz ${Number(v || 0).toLocaleString("pt-AO")}`; }
 
@@ -452,26 +452,28 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
 
   return (
     <div className="space-y-4">
+      {aba === "movimentos" && (
+        <>
       <div className="flex flex-wrap justify-end gap-2.5">
         <button
           type="button"
           onClick={handleExportar}
           disabled={movimentos.length === 0}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/60 disabled:pointer-events-none disabled:opacity-50"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60 disabled:pointer-events-none disabled:opacity-50"
         >
           <Icon name="download" className="text-base" /> Exportar Excel
         </button>
         <button
           type="button"
           onClick={() => abrirNovo("entrada")}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-success/30 bg-success/10 px-4 text-sm font-semibold text-success transition-colors hover:bg-success/15"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-success/30 bg-success/10 px-4 text-sm font-semibold text-success transition-colors hover:bg-success/15"
         >
           <Icon name="add" className="text-base" /> Novo Recebimento
         </button>
         <button
           type="button"
           onClick={() => abrirNovo("saida")}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
         >
           <Icon name="add" className="text-base" /> Novo Pagamento
         </button>
@@ -479,7 +481,7 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
 
       <section className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5" aria-label="Indicadores de tesouraria">
         {kpis.map((k) => (
-          <div key={k.key} className="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4 shadow-[0_2px_4px_rgba(0,0,0,0.02)]">
+          <div key={k.key} className="flex items-center gap-3.5 rounded-[14px] border border-border bg-card p-4 shadow-[0_2px_4px_rgba(0,0,0,0.02)]">
             <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl ${k.icone}`}>
               <Icon name={k.icon} />
             </span>
@@ -493,6 +495,8 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
           </div>
         ))}
       </section>
+        </>
+      )}
 
       <div className="flex flex-wrap items-center gap-1">
         {abas.map((t) => (
@@ -543,14 +547,14 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
               className={`${pillBase} ${filtroRapido === f.value ? pillAtiva : pillInativa}`}
             >
               <Icon name={f.icon} className="text-sm" /> {f.label}
-              <span className="text-[11px] text-muted-foreground tabular-nums">{f.count}</span>
+              <span className="text-xs text-muted-foreground tabular-nums">{f.count}</span>
             </button>
           ))}
           <div className="ml-auto flex flex-wrap items-center gap-1.5">
             <select
               value={filtroConta}
               onChange={(e) => mudarConta(e.target.value)}
-              className="h-8 rounded-lg border border-border bg-card px-2 text-xs font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+              className="h-8 rounded-lg border-border bg-card px-2 text-xs font-medium text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
               aria-label="Filtrar por conta"
             >
               <option value="">Todas as contas</option>
@@ -564,7 +568,7 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
                 type="month"
                 value={filtroMes}
                 onChange={(e) => mudarMes(e.target.value)}
-                className="h-8 rounded-lg border border-border bg-card px-2 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+                className="h-8 rounded-lg border-border bg-card px-2 text-xs text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 aria-label="Filtrar por mês"
               />
             </label>
@@ -610,7 +614,7 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
                       <LedgerTd>
                         <div className="flex flex-wrap items-center gap-1">
                           <StatusBadge tom="neutral" className={tipoBadge[m.tipo]}>
-                            <Icon name={tc.icon} className="text-[11px]" /> {tc.label}
+                            <Icon name={tc.icon} className="text-xs" /> {tc.label}
                           </StatusBadge>
                           {m.estado === "anulado" && <StatusBadge tom="error">Anulado</StatusBadge>}
                         </div>
@@ -663,13 +667,13 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
       >
         <form id="form-tesouraria" onSubmit={handleSubmit} className="space-y-5">
           <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Tipo de Movimento *</label>
+            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Tipo de Movimento *</label>
             <div className="grid grid-cols-3 gap-2">
               {tiposForm.map((v) => (
                 <button key={v.tipo} type="button" onClick={() => {
                   setForm((prev) => ({ ...prev, tipo: v.tipo, categoria: "", conta_destino_id: "" }));
                 }}
-                  className={`flex flex-col items-center justify-center gap-1 px-2 py-3 rounded-xl border-2 transition-all text-xs font-bold ${
+                  className={`flex flex-col items-center justify-center gap-1 rounded-[14px] border px-2 py-3 text-xs font-medium transition-all ${
                     form.tipo === v.tipo
                       ? "border-primary bg-primary/10 text-primary"
                       : "border-input bg-muted/50 text-muted-foreground"
@@ -679,22 +683,22 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
                 </button>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground italic">
+            <p className="text-xs text-muted-foreground italic">
               As vendas entram automaticamente quando uma fatura é paga; entradas manuais aceitam qualquer categoria.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Data do Movimento *</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Data do Movimento *</label>
               <input required name="data_movimento" type="date" value={form.data_movimento} onChange={handleChange} className={inputCls} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Valor (Kz) *</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Valor (Kz) *</label>
               <NumeroInput required name="valor" value={form.valor} onChange={(e) => setForm((p) => ({ ...p, valor: e.target.value }))} className={inputCls} placeholder="Ex: 250000" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Categoria</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Categoria</label>
               <input
                 name="categoria"
                 value={form.categoria}
@@ -709,17 +713,17 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
               </datalist>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Método de Pagamento *</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Método de Pagamento *</label>
               <select name="metodo_pagamento" value={form.metodo_pagamento} onChange={handleChange} className={inputCls}>
                 {metodos.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
               </select>
             </div>
             <div className="sm:col-span-2 flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Descrição *</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Descrição *</label>
               <input required name="descricao" value={form.descricao} onChange={handleChange} className={inputCls} placeholder="Ex: Pagamento da fatura nº 1005" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 {form.tipo === "entrada" ? "Conta de Recebimento / Caixa" : "Conta de Origem / Caixa"}
               </label>
               <select name="conta_bancaria_id" value={form.conta_bancaria_id} onChange={handleContaChange} className={inputCls}>
@@ -730,16 +734,16 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
               </select>
               {!contasAtivas.some((c) => c.tipo_conta === "caixa") && (
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] text-muted-foreground">O dinheiro em espécie pode ficar separado num Caixa.</p>
+                  <p className="text-xs text-muted-foreground">O dinheiro em espécie pode ficar separado num Caixa.</p>
                   <Button type="button" variant="ghost" size="sm" onClick={criarCaixa} loading={criandoCaixa} className="shrink-0">
-                    <Icon name="add" className="text-[14px]" /> Criar Caixa
+                    <Icon name="add" className="text-sm" /> Criar Caixa
                   </Button>
                 </div>
               )}
             </div>
             {form.tipo === "transferencia" && (
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Conta de Destino / Caixa *</label>
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Conta de Destino / Caixa *</label>
                 <select name="conta_destino_id" value={form.conta_destino_id} onChange={handleContaChange} className={inputCls}>
                   <option value="">Selecione o destino do dinheiro</option>
                   {contasAtivas.filter((c) => String(c.id) !== String(form.conta_bancaria_id)).map((c) => (
@@ -749,19 +753,19 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
               </div>
             )}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Referência</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Referência</label>
               <input name="referencia" value={form.referencia} onChange={handleChange} className={inputCls} placeholder="Ex: Nº do documento" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">ID do Cliente (opcional)</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">ID do Cliente (opcional)</label>
               <input name="cliente_id" value={form.cliente_id} onChange={handleChange} className={inputCls} placeholder="Ex: 123" />
             </div>
             <div className="sm:col-span-2 flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Observações</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Observações</label>
               <textarea name="observacoes" rows={3} value={form.observacoes} onChange={handleChange} className={inputCls} placeholder="Notas adicionais..." />
             </div>
             <div className="sm:col-span-2 flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Recibos / Comprovativos (opcional)</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Recibos / Comprovativos (opcional)</label>
               <input
                 type="file"
                 multiple
@@ -769,9 +773,9 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
                 onChange={(e) => setNovosAnexos(Array.from(e.target.files || []))}
                 className={inputCls}
               />
-              <p className="text-[10px] text-muted-foreground">PDF ou imagem (JPG, PNG, WEBP), até 10 MB cada.</p>
+              <p className="text-xs text-muted-foreground">PDF ou imagem (JPG, PNG, WEBP), até 10 MB cada.</p>
               {novosAnexos.length > 0 && (
-                <p className="text-[10px] text-foreground truncate">
+                <p className="text-xs text-foreground truncate">
                   {novosAnexos.length} ficheiro(s): {novosAnexos.map((f) => f.name).join(", ")}
                 </p>
               )}
@@ -794,7 +798,7 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
       >
         {anularItem && (
           <div className="space-y-4">
-            <div className="rounded-xl border border-error/20 bg-error/5 p-3">
+            <div className="rounded-[14px] border border-error/20 bg-error/5 p-3 shadow-sm">
               <p className="text-sm font-semibold text-foreground">
                 {anularItem.descricao || anularItem.categoria || `Movimento #${anularItem.id}`}
               </p>
@@ -807,7 +811,7 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
               O movimento não é apagado: fica marcado como anulado no histórico e o saldo da conta é reposto. Se estiver ligado a uma fatura, anule a fatura para estornar todos os pagamentos.
             </p>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Motivo (opcional)</label>
+              <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Motivo (opcional)</label>
               <textarea
                 rows={3}
                 value={motivoAnulacao}

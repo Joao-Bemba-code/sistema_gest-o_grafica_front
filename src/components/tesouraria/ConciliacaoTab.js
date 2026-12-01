@@ -191,7 +191,7 @@ export default function ConciliacaoTab() {
           <select
             value={filtroConta}
             onChange={(e) => { setFiltroConta(e.target.value); setSelecionados([]); }}
-            className="h-9 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+            className="h-9 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             aria-label="Conta a conciliar"
           >
             <option value="">Todas as contas</option>
@@ -203,7 +203,7 @@ export default function ConciliacaoTab() {
             type="month"
             value={filtroMes}
             onChange={(e) => { setFiltroMes(e.target.value); setSelecionados([]); }}
-            className="h-9 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+            className="h-9 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             aria-label="Mês a conciliar"
           />
           <input
@@ -211,10 +211,10 @@ export default function ConciliacaoTab() {
             onChange={(e) => { setTermo(e.target.value); setSelecionados([]); }}
             placeholder="Pesquisar descrição, categoria ou referência..."
             aria-label="Pesquisar movimentos"
-            className="h-9 min-w-0 flex-1 basis-48 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/25 sm:max-w-xs"
+            className="h-9 min-w-0 flex-1 basis-48 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:max-w-xs"
           />
           {termo && (
-            <button type="button" onClick={() => { setTermo(""); setSelecionados([]); }} className="h-9 rounded-lg border border-border bg-card px-2.5 text-sm font-medium text-foreground hover:bg-muted/60">
+            <button type="button" onClick={() => { setTermo(""); setSelecionados([]); }} className="h-9 rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-muted-foreground hover:bg-muted/60">
               Limpar
             </button>
           )}
@@ -237,7 +237,7 @@ export default function ConciliacaoTab() {
                 type="button"
                 onClick={() => aplicar(selecionados, false)}
                 disabled={!selecionados.length || salvando}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted/60 disabled:pointer-events-none disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60 disabled:pointer-events-none disabled:opacity-50"
               >
                 <Icon name="undo" className="text-base" /> Desmarcar
               </button>
@@ -260,7 +260,7 @@ export default function ConciliacaoTab() {
                         ref={(el) => { if (el) el.indeterminate = algunsSelecionados; }}
                         onChange={alternarTodos}
                         aria-label="Selecionar todos os movimentos filtrados"
-                        className="h-4 w-4 cursor-pointer accent-blue-600"
+                        className="h-4 w-4 cursor-pointer accent-primary"
                       />
                     </LedgerTh>
                   )}
@@ -287,7 +287,7 @@ export default function ConciliacaoTab() {
                             checked={selecionados.includes(m.id)}
                             onChange={() => alternarUm(m.id)}
                             aria-label={`Selecionar ${m.descricao || m.id}`}
-                            className="h-4 w-4 cursor-pointer accent-blue-600"
+                            className="h-4 w-4 cursor-pointer accent-primary"
                           />
                         </LedgerTd>
                       )}

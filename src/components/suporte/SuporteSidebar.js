@@ -170,7 +170,7 @@ export default function SuporteSidebar({ className, onFechar, recolhida }) {
                         className={cn(
                           "flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-lg px-3 text-left text-[13px] transition-colors",
                           activo
-                            ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                            ? "bg-accent text-foreground"
                             : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
                           recolhida && "justify-center px-0"
                         )}
@@ -202,7 +202,7 @@ export default function SuporteSidebar({ className, onFechar, recolhida }) {
                   className={cn(
                     "flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-lg px-3 text-left text-[13px] transition-colors",
                     activo
-                      ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                      ? "bg-accent text-foreground"
                       : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
                     recolhida && "justify-center px-0"
                   )}

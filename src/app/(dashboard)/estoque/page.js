@@ -93,12 +93,12 @@ const CAMPOS = [
 ];
 
 const pillBase = "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors";
-const pillAtiva = "bg-primary/10 font-semibold text-primary";
-const pillInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
+const pillAtiva = "bg-accent text-foreground";
+const pillInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 
 const tabBase = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
-const tabAtiva = "bg-primary font-semibold text-primary-foreground shadow-sm";
-const tabInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
+const tabAtiva = "bg-accent text-foreground";
+const tabInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 
 export default function EstoquePage() {
   return (
@@ -431,7 +431,7 @@ function ConteudoEstoque() {
 
   if (erro && materiais.length === 0) {
     return (
-      <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-8 text-center">
+      <div role="alert" className="rounded-[14px] border border-destructive/30 bg-destructive/10 p-8 text-center">
         <Icon name="error" className="text-4xl text-destructive mb-2 block mx-auto" />
         <p className="font-semibold text-destructive">Erro ao carregar estoque</p>
         <p className="text-xs text-muted-foreground mt-1">Não foi possível obter os materiais do servidor. Verifica a ligação à internet e tenta de novo.</p>
@@ -485,7 +485,7 @@ function ConteudoEstoque() {
       <KpiGrid totais={totais} alertas={alertas} materiais={materiais} />
 
       {alertas.length > 0 && (
-        <div className="rounded-lg border border-error/25 bg-error/10 p-4 flex items-start gap-3">
+        <div className="rounded-[14px] border border-error/25 bg-error/10 p-4 flex items-start gap-3">
           <span className="w-10 h-10 shrink-0 rounded-lg bg-error/15 flex items-center justify-center border border-error/25">
             <Icon name="warning" className="text-xl text-error" />
           </span>
@@ -497,7 +497,7 @@ function ConteudoEstoque() {
                   <span className="font-mono">{a.nome}: {a.estoque_disponivel}/{a.ponto_ressuprimento || a.estoque_min} {a.unidade}</span>
                   <button
                     onClick={() => abrirNovoPedido(a)}
-                    className="inline-flex items-center gap-1 rounded border border-error/25 px-1.5 py-0.5 text-[11px] transition-colors hover:bg-error hover:text-white"
+                    className="inline-flex items-center gap-1 rounded border border-error/25 px-1.5 py-0.5 text-[11px] transition-colors hover:bg-error hover:text-error-foreground"
                     title={`Criar pedido de compra para ${a.nome}`}
                   >
                     <Icon name="add_shopping_cart" className="text-[12px]" /> Pedir
@@ -543,7 +543,7 @@ function ConteudoEstoque() {
             value={categoriaFiltro}
             onChange={(e) => setCategoriaFiltro(e.target.value)}
             aria-label="Filtrar por categoria"
-            className="h-8 rounded-lg border border-border bg-card px-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25 cursor-pointer"
+            className="h-8 rounded-lg border border-border bg-card px-2 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer"
           >
             <option value="">Todas as categorias</option>
             {nomesCategorias.map((n) => (

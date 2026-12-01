@@ -17,20 +17,17 @@ import Icon from "@/components/Icon";
 export default function FloatButton({ href, onClick, icon = "add", label, className }) {
   const classes = cn(
     "fixed bottom-6 right-6 z-50",
-    "inline-flex items-center gap-2 h-14 rounded-full px-5",
-    "bg-primary text-on-primary shadow-md",
-    "hover:bg-primary/90",
-    "transition-all duration-200",
-    "font-semibold text-sm",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "inline-flex items-center gap-2 h-11 rounded-lg px-4",
+    "bg-primary text-primary-foreground shadow-sm",
+    "hover:bg-primary/90 transition-colors",
+    "font-medium text-sm",
+    "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
     className
   );
 
   const inner = (
     <>
-      <span className="h-8 w-8 rounded-full bg-white/20 inline-flex items-center justify-center shrink-0">
-        <Icon name={icon} className="text-lg" />
-      </span>
+      <Icon name={icon} className="text-[18px]" />
       {label && <span>{label}</span>}
     </>
   );

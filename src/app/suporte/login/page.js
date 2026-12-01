@@ -6,6 +6,7 @@ import Icon from "@/components/Icon";
 import { login, verificarSessaoSuporte } from "@/services/suporte";
 import { useTheme } from "@/contexts/ThemeContext";
 import { LuShield, LuShieldCheck } from "react-icons/lu";
+import { inputCls as inputBaseCls } from "@/lib/formClasses";
 
 function mensagemDeErro(err) {
   const status = err?.response?.status;
@@ -14,11 +15,9 @@ function mensagemDeErro(err) {
   if (status === 401 || status === 400) return doBackend || "Email ou senha incorretos.";
   if (!err?.response) return "Não foi possível falar com o servidor. Verifique a ligação.";
   return doBackend || "Não foi possível iniciar sessão.";
-}const campoCls =
-  "flex h-11 w-full rounded-lg border border-input bg-background py-2 pr-3.5 pl-10 text-sm text-foreground " +
-  "placeholder:text-muted-foreground/60 transition-all duration-200 ease-in-out " +
-  "focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 " +
-  "disabled:cursor-not-allowed disabled:opacity-60";
+}
+
+const campoCls = `${inputBaseCls} flex pl-10`;
 
 export default function SuporteLoginPage() {
   const router = useRouter();

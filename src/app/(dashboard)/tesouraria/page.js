@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import TesourariaTab from "@/components/vendas/TesourariaTab";
 import ContasBancariasTab from "@/components/tesouraria/ContasBancariasTab";
 import ComprovativosTab from "@/components/tesouraria/ComprovativosTab";
-import DividasTab from "@/components/tesouraria/DividasTab";
+import DividasClientesTab from "@/components/tesouraria/DividasClientesTab";
 import ConciliacaoTab from "@/components/tesouraria/ConciliacaoTab";
 import CaixaTab from "@/components/tesouraria/CaixaTab";
 import AnaliseFaturasTab from "@/components/tesouraria/AnaliseFaturasTab";
@@ -19,6 +19,7 @@ export default function TesourariaPage() {
   // passou a fazer parte da tesouraria e mostra a gestão completa da facturação.
   useEffect(() => {
     const pretendida = new URLSearchParams(window.location.search).get("tab");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (pretendida) setTab(pretendida);
   }, []);
 
@@ -53,7 +54,7 @@ export default function TesourariaPage() {
         {abaVisivel === "conciliacao" && <ConciliacaoTab />}
         {abaVisivel === "caixa" && <CaixaTab />}
         {abaVisivel === "comprovativos" && <ComprovativosTab />}
-        {abaVisivel === "dividas" && <DividasTab />}
+        {abaVisivel === "dividas" && <DividasClientesTab />}
       </TesourariaTab>
     </div>
   );

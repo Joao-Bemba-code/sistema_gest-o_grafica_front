@@ -70,7 +70,7 @@ export default function OrcamentoPdfModal({ open, orcamento, empresa = {}, onClo
       </>}>
       <div className="space-y-5">
         <div className="space-y-2">
-          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Artigos / Produtos</h3>
+          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Artigos / Produtos</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-1">
             {GRUPO_ITENS.map((it) => (
               <LinhaOpcao key={it.chave} label={it.label} checado={opcoes[it.chave]} onToggle={() => alternar(it.chave)} />
@@ -79,14 +79,14 @@ export default function OrcamentoPdfModal({ open, orcamento, empresa = {}, onClo
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Materiais da composição</h3>
+          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Materiais da composição</h3>
           <div className="pl-1">
             <LinhaOpcao label="Mostrar tabela de materiais" checado={opcoes.mostrarMateriais} onToggle={() => alternar("mostrarMateriais")} />
           </div>
         </div>
 
         <div className="space-y-2">
-          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Serviços</h3>
+          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Serviços</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-1">
             {GRUPO_SERVICOS.map((it) => (
               <LinhaOpcao key={it.chave} label={it.label} checado={opcoes[it.chave]} onToggle={() => alternar(it.chave)} />

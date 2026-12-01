@@ -85,7 +85,7 @@ export default function RowMenu({ itens = [], ariaLabel = "Ações" }) {
             ref={menuRef}
             role="menu"
             style={{ position: "fixed", top: pos.top, left: pos.left, zIndex: 60, width: LARGURA_MENU }}
-            className="max-h-64 overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-card"
+            className="max-h-64 overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-[var(--shadow-dropdown)]"
           >
             {itens.map((it, i) => (
               <button
@@ -98,11 +98,11 @@ export default function RowMenu({ itens = [], ariaLabel = "Ações" }) {
                   it.onClick?.();
                 }}
                 className={cn(
-                  "flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs transition-colors hover:bg-muted/60",
-                  it.danger ? "text-error" : "text-foreground"
+                  "flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm transition-colors hover:bg-primary/5",
+                  it.danger ? "text-destructive hover:bg-destructive/10" : "text-foreground"
                 )}
               >
-                {it.icone && <Icon name={it.icone} className="text-sm" />}
+                {it.icone && <Icon name={it.icone} className="text-[16px]" />}
                 <span className="flex-1 truncate">{it.rotulo}</span>
               </button>
             ))}

@@ -101,7 +101,7 @@ function formatDataHora(v) {
 
 function SubTitulo({ children }) {
   return (
-    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+    <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-primary">
       {children}
     </p>
   );
@@ -109,18 +109,18 @@ function SubTitulo({ children }) {
 
 function LinhaHistorico({ icone, numero, meta, data, badge, extra }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-lg border border-border/60 p-2.5">
+    <div className="flex items-center gap-2.5 rounded-[14px] border border-border/60 p-2.5 shadow-sm">
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
         <Icon name={icone} className="text-[16px] text-primary" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-xs font-semibold text-foreground">{numero}</p>
-        {meta && <p className="truncate text-[10px] text-muted-foreground">{meta}</p>}
+        {meta && <p className="truncate text-xs text-muted-foreground">{meta}</p>}
       </div>
       {extra && (
         <span className="shrink-0 text-xs font-bold text-foreground tabular-nums">{extra}</span>
       )}
-      <span className="shrink-0 whitespace-nowrap text-[10px] text-muted-foreground">{data}</span>
+      <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">{data}</span>
       <StatusBadge tom={badge.tom}>{badge.rotulo}</StatusBadge>
     </div>
   );
@@ -177,7 +177,7 @@ export default function ClienteHistoricoModal({ cliente, registos = [], carregan
                     value={tipoFiltro}
                     onChange={(e) => setTipoFiltro(e.target.value)}
                     aria-label="Tipo de registo"
-                    className="h-8 rounded-lg border border-border bg-card px-2 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+                    className="h-8 rounded-lg border-border bg-card px-2 text-xs text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   >
                     <option value="">Todos os tipos</option>
                     <option value="cliente.criar">Criações</option>
@@ -190,7 +190,7 @@ export default function ClienteHistoricoModal({ cliente, registos = [], carregan
                     onChange={(e) => setTermoFiltro(e.target.value)}
                     placeholder="Pesquisar…"
                     aria-label="Pesquisar no histórico"
-                    className="h-8 w-36 rounded-lg border border-border bg-card px-2 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+                    className="h-8 w-36 rounded-lg border border-border bg-card px-2 text-xs text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   />
                 </div>
               )}
@@ -213,7 +213,7 @@ export default function ClienteHistoricoModal({ cliente, registos = [], carregan
                 {registosVisiveis.map((r) => {
                   const info = ROTULO_ACAO[r.acao] || { icone: "info", tom: "info", texto: r.acao };
                   return (
-                    <div key={r.id} className="flex items-start gap-2.5 rounded-lg border border-border/60 p-2.5">
+                    <div key={r.id} className="flex items-start gap-2.5 rounded-[14px] border border-border/60 p-2.5 shadow-sm">
                       <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${TOM_FUNDO[info.tom]}`}>
                         <Icon name={info.icone} className={`text-[16px] ${TOM_TEXTO[info.tom]}`} />
                       </div>
@@ -223,10 +223,10 @@ export default function ClienteHistoricoModal({ cliente, registos = [], carregan
                           {info.texto}
                         </p>
                         {r.detalhe && (
-                          <p className="mt-0.5 break-words text-[10px] text-muted-foreground">{r.detalhe}</p>
+                          <p className="mt-0.5 break-words text-xs text-muted-foreground">{r.detalhe}</p>
                         )}
                       </div>
-                      <span className="shrink-0 whitespace-nowrap text-[10px] text-muted-foreground">
+                      <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
                         {formatDataHora(r.criado_em)}
                       </span>
                     </div>

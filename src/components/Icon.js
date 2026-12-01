@@ -370,11 +370,8 @@ const TONS = {
   multa: LuCircleDollarSign,
 };
 
-export default function Icon({ name, className, wrapClassName, ...props }) {
+export default function Icon({ name, className, size, ...props }) {
   const Icone = ICONES[name] || TONS[name];
-  if (Icone) {
-    return <Icone aria-hidden="true" className={className} {...props} />;
-  }
-  // Fallback seguro: nunca mostrar o nome em texto se o ícone não existir.
-  return <LuInfo aria-hidden="true" className={className} {...props} />;
+  const Cmp = Icone || LuInfo;
+  return <Cmp aria-hidden="true" className={className} size={size} {...props} />;
 }

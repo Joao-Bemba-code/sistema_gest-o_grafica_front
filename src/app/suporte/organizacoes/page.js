@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
+import Modal from "@/components/Modal";
+import { inputCls } from "@/lib/formClasses";
 import CredenciaisModal from "@/components/suporte/CredenciaisModal";
 import { Badge, Frame, FramePanel, BotaoPrimario, BotaoVariante, IconeBotao, Paginacao, Avatar } from "@/components/suporte/ui";
 import { listarOrganizacoes, criarOrganizacao } from "@/services/suporte";
@@ -94,7 +96,7 @@ export default function SuporteOrganizacoesPage() {
               </BotaoVariante>
 
               <div role="group" className="flex w-fit items-stretch">
-                <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 text-sm font-medium text-foreground">
+                <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 text-xs font-semibold text-muted-foreground">
                   <LuListFilter className="size-3.5" />
                   Organização
                 </div>
@@ -196,7 +198,7 @@ export default function SuporteOrganizacoesPage() {
                           <button
                             type="button"
                             onClick={() => router.push(`/suporte/organizacoes/${org.id}`)}
-                            className="group/ref inline-flex min-w-0 cursor-pointer items-center gap-1 truncate rounded-sm text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            className="group/ref inline-flex min-w-0 cursor-pointer items-center gap-1 truncate rounded-sm text-xs font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                           >
                             <span className="border-b border-transparent py-0.25 transition-colors group-hover/ref:border-primary">
                               {org.nome}
@@ -244,84 +246,74 @@ export default function SuporteOrganizacoesPage() {
       </Frame>
 
       {/* Modal: nova organização */}
-      {modalOrg && (
-        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true">
-          <div className="fixed inset-0 bg-black/40" onClick={() => setModalOrg(false)} />
-          <div className="fixed inset-0 z-10 flex items-center justify-center p-4 pointer-events-none">
-            <div className="pointer-events-auto w-full max-w-lg rounded-xl border border-border bg-card shadow-modal" onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-center justify-between border-b border-border px-4 py-3">
-                <div className="flex flex-col gap-0.5">
-                  <h3 className="text-sm font-semibold text-foreground">Nova organização</h3>
-                  <p className="text-xs text-muted-foreground">Cria a organização e o primeiro administrador.</p>
-                </div>
-                <IconeBotao onClick={() => setModalOrg(false)} aria-label="Fechar">
-                  <LuX className="size-4" />
-                </IconeBotao>
+      <Modal
+        open={Boolean(modalOrg)}
+        onClose={() => setModalOrg(false)}
+        title="Nova organização"
+        description="Cria a organização e o primeiro administrador."
+        size="md"
+        footer={
+          <>
+            <BotaoVariante onClick={() => setModalOrg(false)} disabled={enviando}>Cancelar</BotaoVariante>
+            <BotaoPrimario type="submit" form="form-org" disabled={enviando}>
+              {enviando ? <span className="spinner" /> : <><LuPlus className="size-4" /> Criar organização</>}
+            </BotaoPrimario>
+          </>
+        }
+      >
+        <form id="form-org" onSubmit={submeterOrg} className="space-y-4">
+          <div className="flex flex-col gap-3">
+            {[
+              { campo: "nome", rotulo: "Nome da organização", req: true, placeholder: "Ex.: Gráfica Kwanzas" },
+              { campo: "sigla", rotulo: "Sigla", placeholder: "KWZ" },
+              { campo: "nif", rotulo: "NIF", placeholder: "0000000000" },
+              { campo: "email", rotulo: "Email", placeholder: "geral@empresa.co.ao" },
+              { campo: "telefone", rotulo: "Telefone", placeholder: "+244 900 000 000" },
+            ].map((f) => (
+              <div key={f.campo} className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  {f.rotulo}{f.req && <span className="text-destructive"> *</span>}
+                </label>
+                <input
+                  type="text"
+                  placeholder={f.placeholder}
+                  value={formOrg[f.campo] || ""}
+                  onChange={(e) => setFormOrg((v) => ({ ...v, [f.campo]: e.target.value }))}
+                  className={inputCls}
+                />
               </div>
-              <form onSubmit={submeterOrg} className="space-y-4 p-4">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {[
-                    { campo: "nome", rotulo: "Nome da organização", req: true, span: true, placeholder: "Ex.: Gráfica Kwanzas" },
-                    { campo: "sigla", rotulo: "Sigla", placeholder: "KWZ" },
-                    { campo: "nif", rotulo: "NIF", placeholder: "0000000000" },
-                    { campo: "email", rotulo: "Email", placeholder: "geral@empresa.co.ao" },
-                    { campo: "telefone", rotulo: "Telefone", placeholder: "+244 900 000 000" },
-                  ].map((f) => (
-                    <div key={f.campo} className={f.span ? "sm:col-span-2" : ""}>
-                      <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                        {f.rotulo}{f.req && <span className="text-destructive"> *</span>}
-                      </label>
-                      <input
-                        type="text"
-                        placeholder={f.placeholder}
-                        value={formOrg[f.campo] || ""}
-                        onChange={(e) => setFormOrg((v) => ({ ...v, [f.campo]: e.target.value }))}
-                        className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-3 focus:ring-ring/50"
-                      />
-                    </div>
-                  ))}
-                </div>
-                <div>
-                  <p className="mb-2 text-xs font-medium text-muted-foreground">
-                    Primeiro administrador <span className="font-normal text-muted-foreground/70">(senha gerada automaticamente)</span>
-                  </p>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {[
-                      { campo: "nome", rotulo: "Nome", req: true, placeholder: "Nome completo" },
-                      { campo: "email", rotulo: "Email", req: true, placeholder: "admin@empresa.co.ao" },
-                    ].map((f) => (
-                      <div key={f.campo}>
-                        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                          {f.rotulo}{f.req && <span className="text-destructive"> *</span>}
-                        </label>
-                        <input
-                          type="text"
-                          placeholder={f.placeholder}
-                          value={formAdmin[f.campo] || ""}
-                          onChange={(e) => setFormAdmin((v) => ({ ...v, [f.campo]: e.target.value }))}
-                          className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-3 focus:ring-ring/50"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                {erroModal && (
-                  <div className="flex items-center gap-2 rounded-lg border border-destructive/15 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
-                    <Icon name="error" className="shrink-0 text-base" />
-                    {erroModal}
-                  </div>
-                )}
-                <div className="flex justify-end gap-2 pt-1">
-                  <BotaoVariante onClick={() => setModalOrg(false)} disabled={enviando}>Cancelar</BotaoVariante>
-                  <BotaoPrimario type="submit" disabled={enviando}>
-                    {enviando ? <span className="spinner" /> : <><LuPlus className="size-4" /> Criar organização</>}
-                  </BotaoPrimario>
-                </div>
-              </form>
-            </div>
+            ))}
           </div>
-        </div>
-      )}
+          <div className="flex flex-col gap-3">
+            <p className="text-sm font-medium text-foreground">
+              Primeiro administrador <span className="font-normal text-muted-foreground">(senha gerada automaticamente)</span>
+            </p>
+            {[
+              { campo: "nome", rotulo: "Nome", req: true, placeholder: "Nome completo" },
+              { campo: "email", rotulo: "Email", req: true, placeholder: "admin@empresa.co.ao" },
+            ].map((f) => (
+              <div key={f.campo} className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-foreground">
+                  {f.rotulo}{f.req && <span className="text-destructive"> *</span>}
+                </label>
+                <input
+                  type="text"
+                  placeholder={f.placeholder}
+                  value={formAdmin[f.campo] || ""}
+                  onChange={(e) => setFormAdmin((v) => ({ ...v, [f.campo]: e.target.value }))}
+                  className={inputCls}
+                />
+              </div>
+            ))}
+          </div>
+          {erroModal && (
+            <div className="flex items-center gap-2 rounded-lg border border-destructive/15 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+              <Icon name="error" className="shrink-0 text-base" />
+              {erroModal}
+            </div>
+          )}
+        </form>
+      </Modal>
 
       <CredenciaisModal open={!!credenciais} onClose={() => setCredenciais(null)} credenciais={credenciais} titulo="Organização criada — credenciais" />
     </div>

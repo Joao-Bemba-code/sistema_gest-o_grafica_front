@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import Icon from "@/components/Icon";
 import { Button } from "./Button";
+import { inputCls } from "@/lib/formClasses";
 
 /**
  * Modelo "ledger" da referência (Delivery Console): um único frame com
@@ -46,10 +47,10 @@ export function LedgerHeader({ novo, aoNovo, onToggleFiltros, filtrosAbertos, cl
             onClick={onToggleFiltros}
             aria-expanded={Boolean(filtrosAbertos)}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium whitespace-nowrap transition-colors",
+              "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium whitespace-nowrap transition-colors",
               filtrosAbertos
                 ? "border-primary/40 bg-primary/10 text-primary"
-                : "border-border bg-card text-foreground hover:bg-muted/60"
+                : "border-border bg-background text-foreground hover:bg-muted"
             )}
           >
             <Icon name="filter_list" className="text-base" />
@@ -76,13 +77,13 @@ export function FilterRow({
         onChange={(e) => setTermo?.(e.target.value)}
         placeholder={placeholder}
         aria-label="Pesquisar"
-        className="h-9 w-full min-w-0 basis-40 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 transition-[border-color,box-shadow] duration-[var(--duration-base)] sm:w-64 sm:basis-auto sm:flex-none"
+        className={`${inputCls} basis-40 sm:w-64 sm:basis-auto sm:flex-none`}
       />
       {termo && (
         <button
           type="button"
           onClick={aoLimpar}
-          className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-2.5 text-sm font-medium text-foreground whitespace-nowrap transition-colors hover:bg-muted/60"
+          className="inline-flex h-8 items-center rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-muted-foreground whitespace-nowrap transition-colors hover:bg-muted"
         >
           Limpar
         </button>
@@ -131,11 +132,11 @@ export function LedgerTable({ children, className }) {
 export function LedgerTh({ children, className, onSort, ativo = false }) {
   if (onSort) {
     return (
-      <th className={cn("h-10 border-b border-border bg-muted/40 px-2 first:pl-4 last:pr-4 text-left align-middle text-xs font-semibold text-muted-foreground whitespace-nowrap", className)}>
+      <th className={cn("h-8 border-b border-border bg-muted/40 px-2 first:pl-4 last:pr-4 text-left align-middle text-sm font-medium text-foreground whitespace-nowrap", className)}>
         <button
           type="button"
           onClick={onSort}
-          className="inline-flex h-7 -ml-2 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          className="inline-flex h-7 -ml-2 items-center gap-1 rounded-lg px-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
         >
           {children}
           {ativo && <Icon name="unfold_more" className="text-xs" />}
@@ -143,7 +144,7 @@ export function LedgerTh({ children, className, onSort, ativo = false }) {
       </th>
     );
   }
-  return <th className={cn("h-10 border-b border-border bg-muted/40 px-2 first:pl-4 last:pr-4 text-left align-middle text-xs font-semibold text-muted-foreground whitespace-nowrap", className)}>{children}</th>;
+  return <th className={cn("h-8 border-b border-border bg-muted/40 px-2 first:pl-4 last:pr-4 text-left align-middle text-sm font-medium text-foreground whitespace-nowrap", className)}>{children}</th>;
 }
 
 export function LedgerTr({ children, className, onClick }) {
@@ -158,7 +159,7 @@ export function LedgerTr({ children, className, onClick }) {
 }
 
 export function LedgerTd({ children, className }) {
-  return <td className={cn("px-2 py-2.5 first:pl-4 last:pr-4 align-middle", className)}>{children}</td>;
+  return <td className={cn("px-2 py-3 first:pl-4 last:pr-4 align-middle", className)}>{children}</td>;
 }
 
 /* ── Célula de identificador (id + meta por baixo) ────────────────── */
@@ -186,7 +187,7 @@ export function LedgerEmpty({ icone = "inbox", children }) {
       <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-muted/60">
         <Icon name={icone} className="text-2xl opacity-50" />
       </span>
-      <p className="mx-auto max-w-sm text-sm font-medium text-foreground">{children}</p>
+      <p className="mx-auto max-w-sm text-sm font-medium text-muted-foreground">{children}</p>
     </div>
   );
 }

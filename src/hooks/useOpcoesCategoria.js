@@ -37,7 +37,7 @@ export function useOpcoesCategoria(categorias = []) {
     categorias.forEach((c) => {
       const chave = normalizarFamilia(c.familia);
       if (chave && !mapaFamilias.has(chave)) {
-        mapaFamilias.set(chave, { value: chave, label: c.familia || chave, icon: "label", classe: "bg-surface-variant" });
+        mapaFamilias.set(chave, { value: chave, label: c.familia || chave, icon: "label", classe: "bg-muted" });
       }
     });
 
@@ -53,7 +53,7 @@ export function useOpcoesCategoria(categorias = []) {
       const chave = normalizarTipoItem(c.tipo);
       if (!chave || mapaGrupos.has(chave)) return;
       const meta = GRUPO_META[String(c.tipo).trim().toLowerCase()] || {};
-      mapaGrupos.set(chave, { value: chave, label: meta.label || c.tipo || chave, icon: meta.icon || "label", classe: "bg-surface-variant" });
+      mapaGrupos.set(chave, { value: chave, label: meta.label || c.tipo || chave, icon: meta.icon || "label", classe: "bg-muted" });
     });
 
     const dedupePorLabel = (opcoes) => {

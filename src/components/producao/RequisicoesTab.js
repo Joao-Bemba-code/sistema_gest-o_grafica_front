@@ -59,7 +59,7 @@ const TIPOS_FILTRO = [
 ];
 
 const pillBase = "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors";
-const pillInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
+const pillInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 
 // O nome guardado é a fonte de verdade. O cliente_id pode faltar em registos
 // antigos (ou quando a OP só trazia o cliente pelo orçamento) e isso não
@@ -290,7 +290,7 @@ export default function RequisicoesTab() {
                   aria-pressed={ativo}
                   className={`${pillBase} ${ativo ? "bg-primary/10 text-primary" : pillInativa}`}
                 >
-                  {t.label} <span className="text-[11px] tabular-nums opacity-70">{total}</span>
+                  {t.label} <span className="text-xs tabular-nums opacity-70">{total}</span>
                 </button>
               );
             })}
@@ -408,7 +408,7 @@ export default function RequisicoesTab() {
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-muted/40 text-left">
+                  <tr className="h-8 border-b border-border bg-muted/40 text-left">
                     <LedgerTh>Material</LedgerTh>
                     <LedgerTh className="text-right">Pedido</LedgerTh>
                     <LedgerTh className="text-right">Atendido</LedgerTh>

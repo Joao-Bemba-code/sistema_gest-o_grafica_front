@@ -78,7 +78,7 @@ export default function MovimentacaoModal({ open, item, tipo, onClose, onConfirm
           </div>
           {passo === 1 ? <>
             {!ehEntrada && <fieldset>
-              <legend className="mb-2 text-sm font-medium text-foreground">Tipo de requisição</legend>
+              <legend className="mb-2 text-xs font-semibold text-muted-foreground">Tipo de requisição</legend>
               <div className="grid grid-cols-2 gap-2">
                 {[{ value: "interna", label: "Interna", icon: "factory", hint: "Uso na empresa" }, { value: "cliente", label: "Para cliente", icon: "person", hint: "Trabalho de um cliente" }].map((opcao) => (
                   <label key={opcao.value} className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 transition-colors ${form.tipo_requisicao === opcao.value ? "border-primary bg-primary/5" : "border-border hover:bg-muted"}`}>
@@ -104,7 +104,7 @@ export default function MovimentacaoModal({ open, item, tipo, onClose, onConfirm
               <FormField label="Autorizado por"><input maxLength={200} value={form.permitido_por} onChange={set("permitido_por")} className={inputCls} placeholder="Quem autoriza" /></FormField>
             </div>
             <details className="rounded-xl border border-border p-3">
-              <summary className="cursor-pointer text-sm font-medium text-foreground">Lote, validade e observações</summary>
+              <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">Lote, validade e observações</summary>
               <div className="mt-3 space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <FormField label="Lote"><input maxLength={100} value={form.lote} onChange={set("lote")} className={inputCls} /></FormField>

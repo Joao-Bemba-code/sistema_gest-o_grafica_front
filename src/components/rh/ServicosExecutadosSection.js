@@ -26,9 +26,7 @@ import { listar, criar, atualizar, remover } from "@/services/servicosExecutados
 import { listar as listarCatalogo } from "@/services/servicos";
 import { buscarOrganizacao } from "@/services/configuracoes";
 import { podeAtual } from "@/lib/permissoes";
-
-const inputCls =
-  "w-full px-3 py-2.5 bg-background border border-input rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/30 transition-all";
+import { inputCls } from "@/lib/formClasses";
 
 const linhaVazia = { servico_id: "", mob: "1", prazo_execucao: "1", prazo_unidade: "dias", observacoes: "" };
 
@@ -206,7 +204,7 @@ export default function ServicosExecutadosSection() {
         <form onSubmit={guardar} className="mx-4 mb-3 rounded-xl border border-border bg-card p-3 space-y-2">
           <div className="grid grid-cols-12 gap-2 items-end">
             <div className="col-span-12 sm:col-span-4 flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold text-muted-foreground">Serviço</span>
+              <span className="text-xs font-medium text-muted-foreground">Serviço</span>
               <select
                 value={form.servico_id}
                 onChange={(e) => setForm((f) => ({ ...f, servico_id: e.target.value }))}
@@ -220,7 +218,7 @@ export default function ServicosExecutadosSection() {
               </select>
             </div>
             <div className="col-span-6 sm:col-span-2 flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold text-muted-foreground">Trabalhadores</span>
+              <span className="text-xs font-medium text-muted-foreground">Trabalhadores</span>
               <NumeroInput
                 value={form.mob}
                 onChange={(e) => setForm((f) => ({ ...f, mob: e.target.value }))}
@@ -229,7 +227,7 @@ export default function ServicosExecutadosSection() {
               />
             </div>
             <div className="col-span-6 sm:col-span-2 flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold text-muted-foreground">Prazo</span>
+              <span className="text-xs font-medium text-muted-foreground">Prazo</span>
               <div className="flex flex-col gap-1.5">
                 <NumeroInput
                   value={form.prazo_execucao}
@@ -250,15 +248,15 @@ export default function ServicosExecutadosSection() {
               </div>
             </div>
             <div className="col-span-6 sm:col-span-2 flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold text-muted-foreground">Valor/Hora</span>
+              <span className="text-xs font-medium text-muted-foreground">Valor/Hora</span>
               <div className="px-2.5 py-2 bg-muted border border-border/40 rounded-lg text-xs font-bold font-mono text-foreground">{kz(valorHora)}</div>
             </div>
             <div className="col-span-6 sm:col-span-2 flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold text-muted-foreground">Total</span>
+              <span className="text-xs font-medium text-muted-foreground">Total</span>
               <div className="px-2.5 py-2 bg-primary/10 border border-primary/30 rounded-lg text-xs font-bold font-mono text-primary">{kz(total)}</div>
             </div>
             <div className="col-span-12 flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold text-muted-foreground">Observações</span>
+              <span className="text-xs font-medium text-muted-foreground">Observações</span>
               <input
                 value={form.observacoes}
                 onChange={(e) => setForm((f) => ({ ...f, observacoes: e.target.value }))}

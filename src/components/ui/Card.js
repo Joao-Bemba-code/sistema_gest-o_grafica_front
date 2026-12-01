@@ -3,7 +3,10 @@ import { cn } from "@/lib/utils";
 function Card({ className, ...props }) {
   return (
     <div
-      className={cn("rounded-xl border border-border bg-card text-card-foreground", className)}
+      className={cn(
+        "relative overflow-hidden rounded-[14px] border border-border bg-card bg-clip-padding text-card-foreground shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(14px-1px)] before:shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:after:pointer-events-none dark:after:absolute dark:after:inset-0 dark:after:rounded-[calc(14px-1px)] dark:after:shadow-[inset_0_1px_rgba(255,255,255,0.06)]",
+        className
+      )}
       {...props}
     />
   );

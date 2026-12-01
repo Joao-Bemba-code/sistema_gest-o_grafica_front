@@ -29,7 +29,7 @@ export default function PainelVista({ aberto, onFechar, itens = [], visiveis, on
   return (
     <div
       ref={ref}
-      className="absolute right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-card shadow-md"
+      className="absolute right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]"
       role="dialog"
       aria-label="Escolher blocos visíveis"
     >
@@ -38,7 +38,7 @@ export default function PainelVista({ aberto, onFechar, itens = [], visiveis, on
         <button
           type="button"
           onClick={onFechar}
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/30 hover:text-foreground"
           aria-label="Fechar"
         >
           <Icon name="close" className="text-base" />
@@ -51,12 +51,12 @@ export default function PainelVista({ aberto, onFechar, itens = [], visiveis, on
           if (doGrupo.length === 0) return null;
           return (
             <div key={grupo.id}>
-              <p className="mb-1.5 text-[11px] font-medium text-muted-foreground">{grupo.label}</p>
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground">{grupo.label}</p>
               <div className="space-y-0.5">
                 {doGrupo.map((item) => (
                   <label
                     key={item.id}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-foreground hover:bg-muted/60"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-foreground hover:bg-muted/30"
                   >
                     <input
                       type="checkbox"

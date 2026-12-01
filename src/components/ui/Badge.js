@@ -2,22 +2,17 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-normal",
+  "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-colors",
   {
     variants: {
       variant: {
-        default:
-          "border-primary/25 bg-primary/10 text-primary",
-        secondary:
-          "border-secondary/30 bg-secondary/10 text-secondary",
-        destructive:
-          "border-error/25 bg-error/15 text-error-ink",
-        outline: "text-foreground border-outline-variant bg-surface-variant/40",
-        success:
-          "border-success/25 bg-success/15 text-success-ink",
-        warning:
-          "border-warning/25 bg-warning/15 text-warning-ink",
-        info: "border-info/25 bg-info/15 text-info-ink",
+        default: "border-transparent bg-primary text-primary-foreground",
+        secondary: "border-transparent bg-secondary text-secondary-foreground",
+        destructive: "border-transparent bg-destructive/10 text-destructive",
+        outline: "border-border bg-background text-foreground",
+        success: "border-transparent bg-success/10 text-success-ink",
+        warning: "border-transparent bg-warning/15 text-warning-ink",
+        info: "border-transparent bg-info/10 text-info-ink",
       },
     },
     defaultVariants: {

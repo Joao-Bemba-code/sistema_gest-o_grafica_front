@@ -157,23 +157,23 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
         {!["paga", "cancelada", "em_analise"].includes(f.estado) && f.tipo !== "recibo" && (
           <div className="w-full flex flex-wrap items-end gap-3">
             <div className="flex flex-col gap-1 flex-1 min-w-[180px] max-w-[240px]">
-              <label className="text-[11px] font-medium text-muted-foreground">Valor a pagar agora</label>
-              <div className="flex items-center rounded-xl border border-input bg-background overflow-hidden focus-within:ring-2 focus-within:ring-primary/30">
+              <label className="text-xs font-medium text-muted-foreground">Valor a pagar agora</label>
+              <div className="flex items-center rounded-lg border border-input bg-background overflow-hidden focus-within:ring-2 focus-within:ring-primary/30">
                 <span className="pl-3 pr-1 text-sm font-semibold text-muted-foreground">Kz</span>
                 <NumeroInput
                   value={pagamentoExtra}
                   onChange={(e) => setPagamentoExtra(e.target.value)}
-                  className="w-full h-11 px-2 text-sm outline-none bg-transparent"
+                  className="h-8 w-full px-2 text-sm outline-none bg-transparent"
                   placeholder={String(Math.max(0, Number(f.total || f.valor) - Number(f.valor_pago || 0)))}
                 />
               </div>
             </div>
             <div className="flex flex-col gap-1 flex-1 min-w-[160px] max-w-[220px]">
-              <label className="text-[11px] font-medium text-muted-foreground">Conta bancária</label>
+              <label className="text-xs font-medium text-muted-foreground">Conta bancária</label>
               <select
                 value={contaPagamento}
                 onChange={(e) => setContaPagamento(e.target.value)}
-                className="flex h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+                className="flex h-8 w-full rounded-lg border border-input bg-background px-3 text-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
               >
                 <option value="">Sem conta</option>
                 {contas.map((c) => (
@@ -181,7 +181,7 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
                 ))}
               </select>
             </div>
-            <label className="flex h-11 items-center gap-2 rounded-xl border border-border px-3 text-xs text-muted-foreground">
+            <label className="flex h-8 items-center gap-2 rounded-lg border border-border px-3 text-xs text-muted-foreground">
               <input
                 type="checkbox"
                 checked={aplicarDesconto}
@@ -226,19 +226,19 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
         <div role="tabpanel" id={`${id("painel")}-${tab}`} aria-labelledby={id(`tab-${tab}`)} className="h-[400px] overflow-y-auto pr-1 custom-scrollbar">
           {tab === "documento" && (
             <div className="space-y-4">
-              <div className="rounded-xl border bg-muted/30 p-4">
+              <div className="rounded-[14px] border border-border bg-muted/30 p-4 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-medium text-muted-foreground">Cliente</p>
+                    <p className="text-xs font-medium text-muted-foreground">Cliente</p>
                     <p className="text-sm font-semibold text-foreground truncate">{f.cliente?.nome || "—"}</p>
                     {f.cliente?.nif && <p className="text-xs text-muted-foreground">NIF: {f.cliente.nif}</p>}
                   </div>
                   <div className="flex flex-col items-end gap-1.5">
-                    <Badge variant={faturaEstados[f.estado]?.variant || "outline"} className="text-[10px]">
+                    <Badge variant={faturaEstados[f.estado]?.variant || "outline"} className="text-xs">
                       {faturaEstados[f.estado]?.label || f.estado}
                     </Badge>
                     {f.orcamento && (
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         Origem: <span className="font-semibold text-foreground">{f.orcamento.numero || f.orcamento.id}</span>
                         {f.orcamento.total_com_iva != null && (
                           <span> (Total orçamento: {formatKz(f.orcamento.total_com_iva)})</span>
@@ -249,20 +249,20 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
                   <div>
-                    <p className="text-[11px] font-medium text-muted-foreground">Emissão</p>
-                    <p className="text-sm font-medium text-foreground">{f.data_emissao ? new Date(f.data_emissao).toLocaleDateString("pt-BR") : "—"}</p>
+                    <p className="text-xs font-medium text-muted-foreground">Emissão</p>
+                    <p className="text-xs font-semibold text-muted-foreground">{f.data_emissao ? new Date(f.data_emissao).toLocaleDateString("pt-BR") : "—"}</p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-medium text-muted-foreground">Vencimento</p>
-                    <p className="text-sm font-medium text-foreground">{f.data_vencimento ? new Date(f.data_vencimento).toLocaleDateString("pt-BR") : "—"}</p>
+                    <p className="text-xs font-medium text-muted-foreground">Vencimento</p>
+                    <p className="text-xs font-semibold text-muted-foreground">{f.data_vencimento ? new Date(f.data_vencimento).toLocaleDateString("pt-BR") : "—"}</p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-medium text-muted-foreground">Método</p>
-                    <p className="text-sm font-medium text-foreground">{metodos[f.metodo_pagamento]?.label || f.metodo_pagamento || "—"}</p>
+                    <p className="text-xs font-medium text-muted-foreground">Método</p>
+                    <p className="text-xs font-semibold text-muted-foreground">{metodos[f.metodo_pagamento]?.label || f.metodo_pagamento || "—"}</p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-medium text-muted-foreground">OP</p>
-                    <p className="text-sm font-medium text-foreground">{f.ordem_producao?.id || "—"}</p>
+                    <p className="text-xs font-medium text-muted-foreground">OP</p>
+                    <p className="text-xs font-semibold text-muted-foreground">{f.ordem_producao?.id || "—"}</p>
                   </div>
                 </div>
               </div>
@@ -272,14 +272,14 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
           {tab === "itens" && (
             <div>
               {f.itens?.length > 0 ? (
-                <div className="overflow-x-auto rounded-xl border">
+                <div className="overflow-x-auto rounded-[14px] border border-border">
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b bg-muted/50">
-                        <th className="text-left px-3 py-2 font-bold text-muted-foreground">Descrição</th>
-                        <th className="text-center px-3 py-2 font-bold text-muted-foreground">Qtd</th>
-                        <th className="text-right px-3 py-2 font-bold text-muted-foreground">Valor Unit.</th>
-                        <th className="text-right px-3 py-2 font-bold text-muted-foreground">Total</th>
+                        <th className="text-left px-3 py-2 font-medium text-muted-foreground">Descrição</th>
+                        <th className="text-center px-3 py-2 font-medium text-muted-foreground">Qtd</th>
+                        <th className="text-right px-3 py-2 font-medium text-muted-foreground">Valor Unit.</th>
+                        <th className="text-right px-3 py-2 font-medium text-muted-foreground">Total</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -295,7 +295,7 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
                   </table>
                 </div>
               ) : (
-                <p className="px-3 py-2.5 rounded-xl border border-dashed border-input text-[11px] text-muted-foreground bg-muted/30">
+                <p className="px-3 py-3 rounded-[14px] border border-dashed border-input text-xs text-muted-foreground bg-muted/30">
                   Sem itens registados.
                 </p>
               )}
@@ -305,8 +305,8 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
           {tab === "pagamento" && (
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-xl border p-4 space-y-1.5 text-xs">
-                  <p className="text-[11px] font-medium text-muted-foreground mb-2">Resumo</p>
+                <div className="rounded-[14px] border border-border p-4 space-y-1.5 text-xs shadow-sm">
+                  <p className="text-xs font-medium text-muted-foreground mb-2">Resumo</p>
                   <div className="flex justify-between"><span className="text-muted-foreground">Subtotal:</span><span className="font-medium text-foreground">{formatKz(f.subtotal)}</span></div>
                   {Number(f.iva) > 0 && (
                     <div className="flex justify-between"><span className="text-muted-foreground">IVA ({Number(f.iva)}%):</span><span className="font-medium text-foreground">{formatKz(f.valor_iva)}</span></div>
@@ -314,21 +314,21 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
                   <div className="flex justify-between border-t pt-1.5 font-bold text-sm"><span>Total:</span><span className="text-primary">{formatKz(f.total || f.valor)}</span></div>
                 </div>
 
-                <div className="rounded-xl border bg-emerald-50/50 p-4 space-y-1.5 text-xs">
-                  <p className="text-[11px] font-medium text-emerald-700 mb-2">Pagamento</p>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Valor pago:</span><span className="font-semibold text-emerald-700">{formatKz(f.valor_pago)}</span></div>
+                <div className="rounded-[14px] border border-border bg-success/10 p-4 space-y-1.5 text-xs shadow-sm">
+                  <p className="text-xs font-medium text-success-ink mb-2">Pagamento</p>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Valor pago:</span><span className="font-semibold text-success-ink">{formatKz(f.valor_pago)}</span></div>
                   {Number(f.total || f.valor) > Number(f.valor_pago || 0) && (
-                    <div className="flex justify-between"><span className="text-muted-foreground">Em dívida a liquidar:</span><span className="font-semibold text-amber-600">{formatKz(Number(f.total || f.valor) - Number(f.valor_pago || 0))}</span></div>
+                    <div className="flex justify-between"><span className="text-muted-foreground">Em dívida a liquidar:</span><span className="font-semibold text-warning-ink">{formatKz(Number(f.total || f.valor) - Number(f.valor_pago || 0))}</span></div>
                   )}
                   {Number(f.total || f.valor) <= Number(f.valor_pago || 0) && (
-                    <p className="pt-1 text-[11px] text-emerald-700">Fatura integralmente paga.</p>
+                    <p className="pt-1 text-xs text-success-ink">Fatura integralmente paga.</p>
                   )}
                 </div>
               </div>
 
               {f.observacoes && (
-                <div className="bg-muted/50 rounded-xl p-3">
-                  <p className="text-[11px] font-medium text-muted-foreground mb-1">Observações</p>
+                <div className="bg-muted/50 rounded-[14px] p-3 shadow-sm">
+                  <p className="text-xs font-medium text-muted-foreground mb-1">Observações</p>
                   <p className="text-foreground text-sm">{f.observacoes}</p>
                 </div>
               )}
@@ -338,13 +338,13 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
           {tab === "anexos" && (
             <div className="space-y-4">
               {f.estado === "em_analise" && (
-                <div className="rounded-xl border border-info/30 bg-info/10 p-3 text-xs text-info">
+                <div className="rounded-[14px] border border-info/30 bg-info/10 p-3 text-xs text-info shadow-sm">
                   <p className="font-semibold">Fatura em análise</p>
                   <p className="mt-0.5 text-muted-foreground">Anexe os documentos de suporte. A fatura só é emitida depois de validada na Tesouraria.</p>
                 </div>
               )}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-medium text-muted-foreground">Anexar documento (PDF ou imagem, até 10 MB)</label>
+                <label className="text-xs font-medium text-muted-foreground">Anexar documento (PDF ou imagem, até 10 MB)</label>
                 <input
                   type="file"
                   multiple
@@ -353,10 +353,10 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
                   disabled={enviandoAnexo}
                   className="text-xs"
                 />
-                {enviandoAnexo && <p className="text-[10px] text-muted-foreground">A enviar...</p>}
+                {enviandoAnexo && <p className="text-xs text-muted-foreground">A enviar...</p>}
               </div>
               {anexos.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-input px-3 py-4 text-center text-[11px] text-muted-foreground bg-muted/30">
+                <p className="rounded-[14px] border border-dashed border-input px-3 py-4 text-center text-xs text-muted-foreground bg-muted/30">
                   Sem documentos anexados.
                 </p>
               ) : (

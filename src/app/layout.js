@@ -35,7 +35,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#131316",
+  themeColor: "#ffffff",
   colorScheme: "light dark",
 };
 
@@ -48,11 +48,11 @@ export default function RootLayout({ children }) {
             e manter o <html> coerente com o estado do ThemeContext. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("sigraf-theme");if(t==="light"){document.documentElement.classList.remove("dark")}else{document.documentElement.classList.add("dark")}}catch(e){}})()`,
+            __html: `(function(){try{var t=localStorage.getItem("sigraf-theme");if(t==="dark"){document.documentElement.classList.add("dark")}else{document.documentElement.classList.remove("dark")}}catch(e){}})()`,
           }}
         />
       </head>
-      <body className="bg-surface-container-lowest text-on-surface min-h-screen">
+      <body className="bg-background text-foreground min-h-screen">
         <ThemeProvider>
           <AuthProvider>
             <PwaReload />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { inputCls } from "@/lib/formClasses";
 import Icon from "@/components/Icon";
 import Modal from "@/components/Modal";
 import { Button } from "@/components/ui/Button";
@@ -103,14 +104,13 @@ function formInicial(proposta) {
   };
 }
 
-const campoCls =
-  "h-10 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary/25";
+const campoCls = inputCls;
 
 function Campo({ label, children, obrigatorio, full }) {
   return (
     <label className={`flex flex-col gap-1.5 ${full ? "sm:col-span-2" : ""}`}>
-      <span className="text-[11px] font-medium text-muted-foreground">
-        {label} {obrigatorio && <span className="text-destructive" aria-hidden="true">*</span>}
+      <span className="text-xs font-medium text-muted-foreground">
+        {label} {obrigatorio && <span className="text-error" aria-hidden="true">*</span>}
       </span>
       {children}
     </label>
@@ -318,7 +318,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
       {carregando ? (
         <div className="space-y-3" aria-label="A carregar formulário">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-10 rounded-lg bg-muted" />
+            <div key={i} className="h-8 rounded-lg bg-muted" />
           ))}
         </div>
       ) : (
@@ -388,7 +388,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
                   />
                 </Campo>
                 <div className="sm:col-span-2 flex flex-col gap-1.5">
-                  <span className="text-[11px] font-medium text-muted-foreground">Tipo de Proposta</span>
+                  <span className="text-xs font-medium text-muted-foreground">Tipo de Proposta</span>
                   <div className="grid grid-cols-3 gap-2">
                     {TIPO_PROPOSTA_OPCOES.map((t) => {
                       const activo = form.tipo === t.value;
@@ -398,7 +398,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
                           type="button"
                           aria-pressed={activo}
                           onClick={() => setField("tipo", activo ? "" : t.value)}
-                          className={`flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 ${
+                          className={`flex flex-col items-center justify-center gap-1 rounded-[14px] border px-2 py-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 ${
                             activo
                               ? "border-primary bg-primary/10 text-primary"
                               : "border-border bg-card text-muted-foreground hover:text-foreground"
@@ -410,9 +410,9 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
                       );
                     })}
                   </div>
-                  <p className="text-[11px] text-muted-foreground">{notaTipo}</p>
+                  <p className="text-xs text-muted-foreground">{notaTipo}</p>
                   {form.tipo && !grupoTipo && (
-                    <p className="text-[11px] text-warning">
+                    <p className="text-xs text-warning">
                       Esta proposta tem o tipo “{form.tipo}” guardado como texto livre. Ao escolher um dos
                       três tipos esse valor é substituído; se não escolher nada continua a mostrar tudo.
                     </p>
@@ -452,7 +452,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
                 {mostrarTecnico && (
                   <>
                     {grupoTipo === "ambas" && (
-                      <p className="sm:col-span-2 text-[11px] font-semibold text-muted-foreground">Parte técnica</p>
+                      <p className="sm:col-span-2 text-xs font-medium text-muted-foreground">Parte técnica</p>
                     )}
                     <Campo label="Família de Produto">
                       {sugestao("familias", "familia", "category", "Selecionar ou escrever...")}
@@ -462,7 +462,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
                     </Campo>
                     <div className="sm:col-span-2 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-medium text-muted-foreground">Produtos (artigos do stock)</span>
+                        <span className="text-xs font-medium text-muted-foreground">Produtos (artigos do stock)</span>
                         <Button type="button" variant="ghost" size="sm" onClick={addProduto}>
                           <Icon name="add_circle" className="text-sm" /> Adicionar produto
                         </Button>
@@ -510,7 +510,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
                 {mostrarFinanceiro && (
                   <>
                     {grupoTipo === "ambas" && (
-                      <p className="sm:col-span-2 text-[11px] font-semibold text-muted-foreground">Valores</p>
+                      <p className="sm:col-span-2 text-xs font-medium text-muted-foreground">Valores</p>
                     )}
                     <Campo label="Valor Proposto (KZ)">
                       <input
@@ -558,7 +558,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
                         maxLength={100}
                       />
                     </Campo>
-                    <p className="sm:col-span-2 text-[11px] text-muted-foreground">
+                    <p className="sm:col-span-2 text-xs text-muted-foreground">
                       Estes campos são os mesmos da aba Condições; preencher aqui ou ali dá o mesmo resultado.
                     </p>
                   </>
@@ -660,7 +660,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
                   {ficheiros.length > 0 && (
                     <ul className="mt-1 space-y-1">
                       {ficheiros.map((f, i) => (
-                        <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs">
+                        <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-3 rounded-[14px] border border-border bg-muted/40 px-2.5 py-1.5 text-xs shadow-sm">
                           <span className="min-w-0 truncate text-foreground">
                             <Icon name="attach_file" className="mr-1.5 text-sm align-[-2px] text-muted-foreground" />
                             {f.name}
@@ -680,7 +680,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
                       ))}
                     </ul>
                   )}
-                  <p className="mt-1 text-[10px] text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     PDF ou imagem, até 10 MB cada. Os documentos são anexados ao guardar a proposta.
                   </p>
                 </Campo>
@@ -696,7 +696,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
             )}
           </div>
 
-          <p className="text-[11px] text-destructive">* Campos de preenchimento obrigatório</p>
+          <p className="text-xs text-error">* Campos de preenchimento obrigatório</p>
         </form>
       )}
     </Modal>

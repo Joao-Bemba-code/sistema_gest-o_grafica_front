@@ -14,7 +14,7 @@ function RadioCard({ selected, onChange, icon, title, description, id, name }) {
         "ds-motion min-h-touch flex w-full items-center gap-3 rounded-lg border-2 px-4 py-3 text-left",
         selected
           ? "border-primary bg-primary/5 text-primary"
-          : "border-outline-variant/50 bg-background/60 text-muted-foreground hover:border-primary/50 hover:text-foreground"
+          : "border-border/50 bg-background/60 text-muted-foreground hover:border-primary/50 hover:text-foreground"
       )}
     >
       <span
@@ -39,7 +39,7 @@ function RadioCard({ selected, onChange, icon, title, description, id, name }) {
           selected ? "border-primary bg-primary" : "border-muted-foreground/40"
         )}
       >
-        {selected && <Icon name="check" className="text-xs text-on-primary" />}
+        {selected && <Icon name="check" className="text-xs text-primary-foreground" />}
       </span>
     </button>
   );

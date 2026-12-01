@@ -4,11 +4,12 @@ import Icon from "./Icon";
 
 const ToastContext = createContext();
 
+/* Mesmo mapeamento visual do toast do Delivery Console (Sonner). */
 const variants = {
-  success: { chip: "bg-success/15 text-success-ink", icon: "check_circle", role: "status" },
-  error: { chip: "bg-error/15 text-error-ink", icon: "warning", role: "alert" },
-  warning: { chip: "bg-warning/15 text-warning-ink", icon: "warning", role: "alert" },
-  info: { chip: "bg-info/15 text-info-ink", icon: "info", role: "status" },
+  success: { icon: "check_circle", iconClass: "text-success", titulo: "Sucesso", role: "status" },
+  error: { icon: "error", iconClass: "text-destructive", titulo: "Erro", role: "alert" },
+  warning: { icon: "warning", iconClass: "text-warning", titulo: "Atenção", role: "alert" },
+  info: { icon: "info", iconClass: "text-muted-foreground", titulo: "Informação", role: "status" },
 };
 
 export function ToastProvider({ children }) {
@@ -21,45 +22,68 @@ export function ToastProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const addToast = useCallback((message, type = "success", duration = 3500) => {
-    const id = Date.now() + Math.random();
-    setToasts((prev) => [...prev.slice(-3), { id, message, type }]);
-    const t = setTimeout(() => removeToast(id), duration);
-    timers.current.set(id, t);
-  }, [removeToast]);
+  /* Aceita addToast("mensagem", "tipo") e também
+     addToast({ titulo, descricao, type, duration }) sem quebrar callers antigos. */
+  const addToast = useCallback(
+    (message, type = "success", duration = 4000, detalhes = {}) => {
+      const dados = message && typeof message === "object" ? message : { mensagem: message, ...detalhes };
+      const tipoTxt = dados.type ?? dados.tipo ?? type;
+      const v = variants[tipoTxt] || variants.success;
+      const id = Date.now() + Math.random();
+      const duracao = dados.duration ?? duration;
+      setToasts((prev) => [
+        ...prev.slice(-2),
+        {
+          id,
+          type: tipoTxt,
+          titulo: dados.titulo ?? String(dados.mensagem ?? v.titulo),
+          descricao:
+            dados.descricao ??
+            (dados.titulo ? String(dados.mensagem ?? "") : ""),
+        },
+      ]);
+      timers.current.set(id, setTimeout(() => removeToast(id), duracao));
+    },
+    [removeToast]
+  );
 
   return (
     <ToastContext.Provider value={{ addToast }}>
       {children}
-      <div className="fixed top-20 right-4 sm:right-6 z-[9999] flex flex-col gap-2.5 pointer-events-none items-end">
+      <ol
+        aria-label="Notificações"
+        className="pointer-events-none fixed bottom-4 right-4 z-[9999] flex w-[calc(100%-2rem)] max-w-sm flex-col items-end gap-3 sm:right-6"
+      >
         {toasts.map((toast) => {
           const v = variants[toast.type] || variants.success;
           return (
-            <div
+            <li
               key={toast.id}
+              tabIndex={0}
               role={v.role}
               onMouseEnter={() => clearTimeout(timers.current.get(toast.id))}
               onMouseLeave={() => {
-                const t = setTimeout(() => removeToast(toast.id), 3500);
-                timers.current.set(toast.id, t);
+                clearTimeout(timers.current.get(toast.id));
+                timers.current.set(toast.id, setTimeout(() => removeToast(toast.id), 4000));
               }}
-              className={`pointer-events-auto flex max-w-sm items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-xs font-semibold shadow-md`}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" || e.key === "Enter") removeToast(toast.id);
+              }}
+              className="toast-in pointer-events-auto flex w-full items-start gap-1.5 rounded-[10px] border border-border bg-popover p-4 text-[13px] text-popover-foreground shadow-[0_4px_12px_0_rgba(0,0,0,0.1)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
-              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${v.chip}`}>
-                <Icon name={v.icon} className="text-base" />
-              </span>
-              <span className="flex-1 min-w-0 text-foreground">{toast.message}</span>
-              <button
-                onClick={() => removeToast(toast.id)}
-                className="w-6 h-6 rounded-full flex items-center justify-center text-muted-foreground opacity-60 hover:opacity-100 hover:bg-muted transition-all duration-200 ease-in-out shrink-0 self-start"
-                aria-label="Fechar notificação"
-              >
-                <Icon name="close" className="text-sm" />
-              </button>
-            </div>
+              <Icon name={v.icon} className={`mt-0.5 shrink-0 text-base ${v.iconClass}`} />
+              <div className="min-w-0 flex-1">
+                <p className="font-medium leading-5">{toast.titulo}</p>
+                {toast.descricao && (
+                  <p className="leading-[18px] text-[#3f3f3f] dark:text-muted-foreground">
+                    {toast.descricao}
+                  </p>
+                )}
+              </div>
+            </li>
           );
         })}
-      </div>
+      </ol>
     </ToastContext.Provider>
   );
 }

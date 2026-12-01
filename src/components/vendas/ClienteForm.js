@@ -5,7 +5,6 @@ import Icon from "@/components/Icon";
 import SugestaoSelect from "@/components/ui/SugestaoSelect";
 import { inputCls } from "@/lib/estoque";
 import {
-  CATEGORIAS,
   SETORES,
   PROVINCIAS,
   MUNICIPIOS_POR_PROVINCIA,
@@ -28,11 +27,17 @@ const UNIDADES_NEGOCIO = [
   "UN-02 Formação Profissional",
   "UN-03 Soluções Digitais",
 ];
+const REGIMES_CREDITO = [
+  "Instituição Pública (B2G)",
+  "Empresa Privada (B2B)",
+  "ONG / Associação",
+  "Pessoa Singular",
+];
 
-function Campo({ label, children, obrigatorio, full }) {
+function Campo({ label, children, obrigatorio }) {
   return (
-    <label className={`flex flex-col gap-1.5 ${full ? "sm:col-span-2" : ""}`}>
-      <span className="cyber-label">
+    <label className="flex flex-col gap-1.5">
+      <span className="text-sm font-medium leading-5 text-foreground">
         {label} {obrigatorio && <span className="text-destructive" aria-hidden="true">*</span>}
       </span>
       {children}
@@ -48,6 +53,13 @@ function formatBytes(n) {
   return `${(v / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function formatKz(n) {
+  return `${Number(n || 0).toLocaleString("pt-AO", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} Kz`;
+}
+
 export default function ClienteForm({
   formId = "form-cliente",
   form,
@@ -55,6 +67,7 @@ export default function ClienteForm({
   existentes = [],
   ficheiros = [],
   onFicheiros,
+  limiteCredito = 0,
 }) {
   const [tab, setTab] = useState("identificacao");
   const id = (sufixo) => `${formId}-${sufixo}`;
@@ -79,14 +92,25 @@ export default function ClienteForm({
       unidades: fundir(UNIDADES_NEGOCIO, "unidade_negocio"),
       provincias: fundir(PROVINCIAS, "provincia"),
       municipios: fundir(municipiosDaProvincia, "municipio"),
-      categorias: fundir(CATEGORIAS, "categoria"),
       setores: fundir(SETORES, "setor_atividade"),
     };
   }, [existentes, form.provincia]);
 
+  const opcoesRegime = useMemo(() => {
+    const opcoes = REGIMES_CREDITO.map((rotulo) => ({
+      valor: rotulo,
+      rotulo: `${rotulo} — Teto Auto: ${formatKz(limiteCredito)}`,
+    }));
+    const atual = String(form.categoria || "").trim();
+    if (atual && !opcoes.some((o) => o.valor === atual)) {
+      opcoes.unshift({ valor: atual, rotulo: `${atual} — Teto Auto: ${formatKz(limiteCredito)}` });
+    }
+    return opcoes;
+  }, [form.categoria, limiteCredito]);
+
   return (
-    <div className="space-y-5">
-      <div role="tablist" aria-label="Secções do cliente" className="flex gap-2 flex-wrap bg-muted/60 border border-border p-1.5 rounded-full">
+    <div className="space-y-3">
+      <div role="tablist" aria-label="Secções do cliente" className="flex gap-1 flex-wrap bg-muted/50 border-border p-1 rounded-lg">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -96,18 +120,18 @@ export default function ClienteForm({
             aria-controls={`${formId}-painel-${t.key}`}
             id={id(`tab-${t.key}`)}
             onClick={() => setTab(t.key)}
-            className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-full text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${tab === t.key ? "nav-pill text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium leading-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${tab === t.key ? "border border-border bg-card text-foreground shadow-sm" : "text-muted-foreground hover:bg-card/60 hover:text-foreground"}`}
           >
-            <Icon name={t.icon} className="text-lg" />
+            <Icon name={t.icon} className="text-base" />
             <span className="hidden md:inline">{t.label}</span>
           </button>
         ))}
       </div>
 
-      {/* Altura fixa para o modal não mudar de tamanho ao trocar de secção. */}
-      <div role="tabpanel" id={`${formId}-painel-${tab}`} aria-labelledby={id(`tab-${tab}`)} className="h-[400px] overflow-y-auto pr-1 custom-scrollbar">
+      {/* O painel lateral controla o scroll; esta área acompanha o conteúdo. */}
+      <div role="tabpanel" id={`${formId}-painel-${tab}`} aria-labelledby={id(`tab-${tab}`)} className="min-h-[220px] rounded-[14px] border border-border bg-card p-4 shadow-sm">
         {tab === "identificacao" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="flex flex-col gap-3">
             <Campo label="Código do Cliente">
               <input
                 value={form.codigo || ""}
@@ -133,11 +157,28 @@ export default function ClienteForm({
             <Campo label="NIF" obrigatorio>
               <input required aria-required="true" value={form.nif || ""} onChange={(e) => onChange("nif", e.target.value)} className={inputCls} placeholder="Ex.: 541236987" />
             </Campo>
+            <Campo label="Categoria & Regime de Crédito" obrigatorio>
+              <select
+                required
+                aria-required="true"
+                value={form.categoria || ""}
+                onChange={(e) => onChange("categoria", e.target.value)}
+                className={inputCls}
+              >
+                <option value="">Selecionar categoria e regime...</option>
+                {opcoesRegime.map((o) => (
+                  <option key={o.valor} value={o.valor}>{o.rotulo}</option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Teto automático definido em Tesouraria › Dívidas / Limites de crédito.
+              </p>
+            </Campo>
           </div>
         )}
 
         {tab === "contactos" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="flex flex-col gap-3">
             <Campo label="Telefone Principal" obrigatorio>
               <input required aria-required="true" value={form.telefone || ""} onChange={(e) => onChange("telefone", e.target.value)} className={inputCls} placeholder="Ex.: +244 923 456 789" />
             </Campo>
@@ -173,29 +214,17 @@ export default function ClienteForm({
         )}
 
         {tab === "classificacao" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-3">
-              <Campo label="Sector de Actividade">
-                <SugestaoSelect
-                  id={id("setor")}
-                  value={form.setor_atividade || ""}
-                  opcoes={sugestoesTodas.setores}
-                  onChange={(valor) => onChange("setor_atividade", valor)}
-                  placeholder="Selecionar ou escrever..."
-                  icon="factory"
-                />
-              </Campo>
-              <Campo label="Categoria">
-                <SugestaoSelect
-                  id={id("categoria")}
-                  value={form.categoria || ""}
-                  opcoes={sugestoesTodas.categorias}
-                  onChange={(valor) => onChange("categoria", valor)}
-                  placeholder="Selecionar ou escrever..."
-                  icon="label"
-                />
-              </Campo>
-            </div>
+          <div className="flex flex-col gap-3">
+            <Campo label="Sector de Actividade">
+              <SugestaoSelect
+                id={id("setor")}
+                value={form.setor_atividade || ""}
+                opcoes={sugestoesTodas.setores}
+                onChange={(valor) => onChange("setor_atividade", valor)}
+                placeholder="Selecionar ou escrever..."
+                icon="factory"
+              />
+            </Campo>
             <Campo label="Unidade de Negócio">
               <SugestaoSelect
                 id={id("unidade-negocio")}
@@ -207,8 +236,8 @@ export default function ClienteForm({
               />
             </Campo>
             <div className="flex flex-col gap-1.5">
-              <span className="cyber-label">Estado do Cadastro</span>
-              <div className="flex gap-4 pt-2">
+              <span className="text-sm font-medium leading-5 text-foreground">Estado do Cadastro</span>
+              <div className="flex gap-3 pt-1">
                 {[
                   { valor: true, rotulo: "Activo" },
                   { valor: false, rotulo: "Inactivo" },
@@ -230,17 +259,17 @@ export default function ClienteForm({
         )}
 
         {tab === "observacoes" && (
-          <div className="grid grid-cols-1 gap-4">
-            <Campo label="Observações" full>
+          <div className="flex flex-col gap-3">
+            <Campo label="Observações">
               <textarea
-                rows={4}
+                rows={3}
                 value={form.observacoes || ""}
                 onChange={(e) => onChange("observacoes", e.target.value)}
                 className={`${inputCls} resize-y`}
                 placeholder="Notas internas sobre o cliente..."
               />
             </Campo>
-            <Campo label="Documentos" full>
+            <Campo label="Documentos">
               <input
                 type="file"
                 multiple
@@ -255,7 +284,7 @@ export default function ClienteForm({
               {ficheiros.length > 0 && (
                 <ul className="mt-1 space-y-1">
                   {ficheiros.map((f, i) => (
-                    <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs">
+                    <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-3 rounded-[14px] border border-border bg-muted/40 px-2.5 py-1.5 text-xs shadow-sm">
                       <span className="min-w-0 truncate text-foreground">
                         <Icon name="attach_file" className="mr-1.5 text-sm align-[-2px] text-muted-foreground" />
                         {f.name}
@@ -275,7 +304,7 @@ export default function ClienteForm({
                   ))}
                 </ul>
               )}
-              <p className="mt-1 text-[10px] text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 PDF ou imagem, até 10 MB cada. Os documentos são anexados ao guardar o cliente.
               </p>
             </Campo>
@@ -283,7 +312,7 @@ export default function ClienteForm({
         )}
       </div>
 
-      <p className="text-[11px] text-destructive">* Campos de preenchimento obrigatório</p>
+      <p className="text-xs text-muted-foreground">* Campos de preenchimento obrigatório</p>
     </div>
   );
 }

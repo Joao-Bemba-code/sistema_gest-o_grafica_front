@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { inputCls } from "@/lib/formClasses";
 import Icon from "@/components/Icon";
 import { ListSkeleton } from "@/components/Skeleton";
 import { useToast } from "@/components/Toast";
@@ -277,8 +278,7 @@ export default function EncomendasTab({
   const temFiltro = Boolean(filtro.cliente || filtro.estado || filtro.prazo);
   const limpar = () => setFiltro(FILTRO_VAZIO);
 
-  const campoCls =
-    "h-9 w-full rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/25";
+  const campoCls = inputCls;
 
   const baixarGuia = async (o) => {
     if (gerandoId || (!o._op && !o.orcamento.entrega_ok)) return;
@@ -358,7 +358,7 @@ export default function EncomendasTab({
     <div className="space-y-4">
       <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumo das encomendas">
         {kpis.map((k) => (
-          <div key={k.label} className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+          <div key={k.label} className="flex items-center gap-4 rounded-[14px] border border-border bg-card p-4 shadow-sm">
             <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${k.tom}`}>
               <Icon name={k.icone} className="text-xl" />
             </span>
@@ -375,7 +375,7 @@ export default function EncomendasTab({
           <p className="mb-2 text-xs font-semibold text-muted-foreground">Filtros</p>
           <div className="flex flex-wrap items-end gap-2.5">
             <label className="flex min-w-40 flex-1 flex-col gap-1 sm:flex-none">
-              <span className="text-[11px] font-medium text-muted-foreground">Cliente</span>
+              <span className="text-xs font-medium text-muted-foreground">Cliente</span>
               <select
                 value={filtro.cliente}
                 onChange={(e) => setFiltro((f) => ({ ...f, cliente: e.target.value }))}
@@ -389,7 +389,7 @@ export default function EncomendasTab({
             </label>
 
             <label className="flex min-w-40 flex-1 flex-col gap-1 sm:flex-none">
-              <span className="text-[11px] font-medium text-muted-foreground">Estado</span>
+              <span className="text-xs font-medium text-muted-foreground">Estado</span>
               <select
                 value={filtro.estado}
                 onChange={(e) => setFiltro((f) => ({ ...f, estado: e.target.value }))}
@@ -403,7 +403,7 @@ export default function EncomendasTab({
             </label>
 
             <label className="flex min-w-36 flex-1 flex-col gap-1 sm:flex-none">
-              <span className="text-[11px] font-medium text-muted-foreground">Prazo</span>
+              <span className="text-xs font-medium text-muted-foreground">Prazo</span>
               <select
                 value={filtro.prazo}
                 onChange={(e) => setFiltro((f) => ({ ...f, prazo: e.target.value }))}
@@ -420,7 +420,7 @@ export default function EncomendasTab({
               <button
                 type="button"
                 onClick={limpar}
-                className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60"
+                className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60"
               >
                 Limpar
               </button>
@@ -477,7 +477,7 @@ export default function EncomendasTab({
                       <LedgerTd>
                         <StatusBadge tom={meta.tom}>{meta.rotulo}</StatusBadge>
                         {etapa && (
-                          <span className="mt-1 block text-[11px] text-muted-foreground">{etapa}</span>
+                          <span className="mt-1 block text-xs text-muted-foreground">{etapa}</span>
                         )}
                       </LedgerTd>
                       <LedgerTd>
@@ -485,7 +485,7 @@ export default function EncomendasTab({
                           {formatData(o._entrega)}
                         </span>
                         {o._atrasada && (
-                          <span className="block text-[11px] font-semibold text-error">Atrasada</span>
+                          <span className="block text-xs font-semibold text-error">Atrasada</span>
                         )}
                       </LedgerTd>
                       {!modoProducao && (

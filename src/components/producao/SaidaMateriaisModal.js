@@ -197,7 +197,7 @@ export default function SaidaMateriaisModal({ open, op, matPorId, materiais, onC
               <div
                 className={`h-1.5 rounded-full transition-all duration-300 ${passo >= s.n ? "bg-primary" : "bg-muted"}`}
               />
-              <p className={`mt-1.5 text-[10px] font-bold uppercase tracking-widest ${passo === s.n ? "text-primary" : "text-muted-foreground"}`}>
+              <p className={`mt-1.5 text-xs font-medium uppercase tracking-widest ${passo === s.n ? "text-primary" : "text-muted-foreground"}`}>
                 {s.n}. {s.label}
               </p>
             </div>
@@ -206,9 +206,9 @@ export default function SaidaMateriaisModal({ open, op, matPorId, materiais, onC
 
         {passo === 1 ? (
           <div className="space-y-4" key="passo1">
-            <div className="bg-muted/50 rounded-xl p-4 space-y-1 border border-border/60">
+            <div className="bg-muted/50 rounded-[14px] p-4 space-y-1 border border-border/60 shadow-sm">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">OP #{op?.id}</p>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">OP #{op?.id}</p>
                 <Badge variant={ehAprovacao ? "warning" : "info"}>{ehAprovacao ? "Aguardando aprovação" : ehComplemento ? "Material adicional" : "Requisição"}</Badge>
               </div>
               <p className="text-base font-bold text-foreground">{op?.produto || "—"}</p>
@@ -228,7 +228,7 @@ export default function SaidaMateriaisModal({ open, op, matPorId, materiais, onC
             </div>
 
             <div className="space-y-2">
-              <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 {ehComplemento ? "Materiais já reservados nesta OP" : "Materiais para saída"}
               </p>
               {linhas.length > 0 && (
@@ -275,7 +275,7 @@ export default function SaidaMateriaisModal({ open, op, matPorId, materiais, onC
                 </div>
               )}
               {!ehAprovacao && selMaterial && matPorId?.[Number(selMaterial)]?.percentual_quebra > 0 && (
-                <p className="text-[10px] text-warning">
+                <p className="text-xs text-warning">
                   Quebra técnica de {matPorId[Number(selMaterial)].percentual_quebra}% será adicionada à quantidade.
                 </p>
               )}
@@ -305,8 +305,8 @@ export default function SaidaMateriaisModal({ open, op, matPorId, materiais, onC
           </div>
         ) : (
           <div className="space-y-4" key="passo2">
-            <div className="bg-card border border-border rounded-2xl p-4 space-y-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Resumo da {ehAprovacao ? "aprovação" : ehComplemento ? "pedida de material" : "requisição"}</p>
+            <div className="bg-card border-border rounded-[14px] p-4 space-y-3 shadow-sm">
+              <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Resumo da {ehAprovacao ? "aprovação" : ehComplemento ? "pedida de material" : "requisição"}</p>
               <Linha label="OP" valor={`#${op?.id} — ${op?.produto || "—"}`} />
               <Linha label="Cliente" valor={op?.cliente || "—"} />
               {ehAprovacao ? (
@@ -326,16 +326,16 @@ export default function SaidaMateriaisModal({ open, op, matPorId, materiais, onC
                 ))}
               </div>
               <div className="border-t border-border/60 pt-3 flex items-center justify-between gap-3">
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   Total ({resumoLinhas.length} materiais)
                 </span>
-                <span className="text-xl font-extrabold text-primary">
+                <span className="text-xl font-semibold text-primary">
                   {total.toLocaleString("pt-AO")} <span className="text-xs text-muted-foreground font-semibold">un</span>
                 </span>
               </div>
             </div>
 
-            <label className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/5 p-3 cursor-pointer transition-all hover:bg-warning/10">
+            <label className="flex items-start gap-3 rounded-[14px] border border-warning/30 bg-warning/5 p-3 cursor-pointer transition-all hover:bg-warning/10 shadow-sm">
               <input
                 type="checkbox"
                 checked={form.confirma}
@@ -357,7 +357,7 @@ export default function SaidaMateriaisModal({ open, op, matPorId, materiais, onC
         )}
 
         {erro && (
-          <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-destructive bg-destructive/10 rounded-xl px-3 py-2.5">
+          <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-error bg-error/10 rounded-[14px] border border-error/25 px-3 py-3">
             <Icon name="error" className="text-base" /> {erro}
           </p>
         )}
@@ -369,7 +369,7 @@ export default function SaidaMateriaisModal({ open, op, matPorId, materiais, onC
 function Linha({ label, valor }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{label}</span>
+      <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</span>
       <span className="text-sm font-bold text-foreground text-right">{valor}</span>
     </div>
   );

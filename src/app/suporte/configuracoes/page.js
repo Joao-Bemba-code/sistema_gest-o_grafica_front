@@ -6,6 +6,7 @@ import { Badge, Frame, FramePanel, BotaoPrimario, BotaoVariante } from "@/compon
 import { useTheme } from "@/contexts/ThemeContext";
 import { getSuporte, logout, obterResumo, totpEstado, totpGerar, totpConfirmar, totpDesactivar } from "@/services/suporte";
 import { LuSun, LuMoon, LuLogOut, LuInfo, LuActivity, LuShield, LuKeyRound, LuCopy, LuCheck, LuSmartphone } from "react-icons/lu";
+import { inputCls } from "@/lib/formClasses";
 
 function LinhaInfo({ rotulo, valor }) {
   return (
@@ -86,7 +87,7 @@ export default function SuporteConfiguracoesPage() {
           <LuInfo className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-foreground">Consola de suporte técnico — ambiente restrito</p>
+          <p className="text-xs font-semibold text-muted-foreground">Consola de suporte técnico — ambiente restrito</p>
           <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
             As alterações desta página afectam apenas a sessão de suporte em curso. As contas de suporte não acedem
             aos dados dos clientes e todas as acções ficam registadas para auditoria.
@@ -228,7 +229,7 @@ export default function SuporteConfiguracoesPage() {
                     value={totpCodigo}
                     onChange={(e) => setTotpCodigo(e.target.value.replace(/\D/g, "").slice(0, 6))}
                     placeholder="000000"
-                    className="h-10 w-40 rounded-lg border border-input bg-background px-3 text-center font-mono text-base tracking-[0.4em] text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-3 focus:ring-ring/50"
+                    className={`${inputCls} w-40 text-center font-mono tracking-[0.4em]`}
                   />
                 </div>
 

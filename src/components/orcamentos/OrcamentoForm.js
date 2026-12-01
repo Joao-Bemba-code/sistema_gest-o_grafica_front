@@ -230,8 +230,8 @@ export function resumoFolha(m) {
 function Campo({ label, children, obrigatorio, full }) {
   return (
     <label className={`flex flex-col gap-1.5 ${full ? "sm:col-span-2" : ""}`}>
-      <span className="cyber-label">
-        {label} {obrigatorio && <span className="text-destructive" aria-hidden="true">*</span>}
+      <span className="text-xs font-medium text-muted-foreground">
+        {label} {obrigatorio && <span className="text-error" aria-hidden="true">*</span>}
       </span>
       {children}
     </label>
@@ -460,7 +460,7 @@ export default function OrcamentoForm({ formId = "form-orcamento", form, setFiel
   const totalCalc = subtotalCalc - descontoCalc + aumentoCalc + ivaCalc;
 
 return (
-    <form id={formId} onSubmit={onSubmit} className="space-y-5">
+      <form id={formId} onSubmit={onSubmit} className="space-y-4">
       <div role="tablist" aria-label="Secções do orçamento" className="seg-track">
         {tabs.map((t) => (
           <button
@@ -479,11 +479,11 @@ return (
         ))}
       </div>
 
-      <div className="glass-panel rounded-xl overflow-hidden">
-        <div className="px-5 sm:px-6 py-5">
+      <div className="rounded-[14px] border border-border bg-card shadow-sm overflow-hidden h-[640px]">
+        <div className="px-4 sm:px-5 py-4 overflow-y-auto">
           
-        {tab === "cliente" && (
-          <div className="glass-panel rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {tab === "cliente" && (
+          <div className="rounded-[14px] border border-border bg-card shadow-sm p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
             <Campo label="Cliente" obrigatorio full>
               <select required aria-required="true" name="cliente_id" value={form.cliente_id || ""} onChange={onClienteSelect} className={inputCls}>
                 <option value="">Selecionar cliente...</option>
@@ -493,7 +493,7 @@ return (
               </select>
             </Campo>
             {limiteInfo && (
-              <div className={`sm:col-span-2 rounded-xl border px-4 py-3 text-xs ${
+              <div className={`sm:col-span-2 rounded-[14px] border px-4 py-3 text-xs ${
                 limiteInfo.bloqueado
                   ? "border-error/30 bg-error/10 text-error"
                   : "border-border bg-muted/40 text-muted-foreground"
@@ -537,14 +537,14 @@ return (
         )}
 
         {tab === "servicos" && (
-          <div className="glass-panel rounded-xl p-5 space-y-4">
+          <div className="rounded-[14px] border border-border bg-card shadow-sm p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="cyber-label">Itens do orçamento</span>
+              <span className="text-xs font-medium text-muted-foreground">Itens do orçamento</span>
               <Button type="button" variant="ghost" size="sm" onClick={addItem}><Icon name="add_circle" className="text-sm" /> Adicionar Item</Button>
             </div>
 
             {form.itens.length === 0 && (
-              <div className="text-center py-6 text-muted-foreground border border-dashed border-outline-variant/40 rounded-xl">
+              <div className="text-center py-6 text-muted-foreground rounded-[14px] border border-dashed border-border/40">
                 <Icon name="inventory_2" className="text-3xl block mx-auto mb-2 opacity-30" />
                 <p className="text-xs">Sem itens — pode ir directamente para a tab <strong>Serviços</strong> se pretende apenas cobrar mão de obra.</p>
                 <Button type="button" variant="ghost" size="sm" className="mt-2" onClick={addItem}><Icon name="add_circle" className="text-sm" /> Adicionar Item</Button>
@@ -552,10 +552,10 @@ return (
             )}
 
             {form.itens.map((it, idx) => (
-              <div key={idx} className="bg-muted/50 rounded-xl p-3 space-y-3">
+              <div key={idx} className="bg-muted/50 rounded-[14px] p-2.5 space-y-2 shadow-sm">
                 <div className="grid grid-cols-12 gap-2 items-end">
-                  <div className="col-span-12 sm:col-span-6 flex flex-col gap-1.5">
-                    {idx === 0 && <span className="cyber-label">Descrição do Produto *</span>}
+                  <div className="col-span-12 sm:col-span-6 flex flex-col gap-1">
+                    {idx === 0 && <span className="text-xs font-medium text-muted-foreground">Descrição do Produto *</span>}
                     <input
                       required
                       aria-required="true"
@@ -576,11 +576,11 @@ return (
                     </datalist>
                   </div>
                   <div className="col-span-4 sm:col-span-2 flex flex-col gap-1.5">
-                    {idx === 0 && <span className="cyber-label">Quantidade *</span>}
+                    {idx === 0 && <span className="text-xs font-medium text-muted-foreground">Quantidade *</span>}
                     <NumeroInput required aria-required="true" value={it.quantidade} onChange={(e) => setItem(idx, "quantidade", e.target.value)} className={inputCls} placeholder="0" />
                   </div>
                   <div className="col-span-4 sm:col-span-3 flex flex-col gap-1.5">
-                    {idx === 0 && <span className="cyber-label">Preço Venda/Un.</span>}
+                    {idx === 0 && <span className="text-xs font-medium text-muted-foreground">Preço Venda/Un.</span>}
                     <NumeroInput value={it.valorUnitario} onChange={(e) => setItem(idx, "valorUnitario", e.target.value)} className={inputCls} placeholder="0" />
                   </div>
                   <div className="col-span-4 sm:col-span-1 flex justify-center">
@@ -595,7 +595,7 @@ return (
                 <div className="border-t border-border/40 pt-2.5 space-y-2">
                   {produtosComposicao.length > 0 && (
                     <div className="flex flex-col gap-1.5">
-                      <span className="cyber-label">Produto acabado (aplicar composição)</span>
+                      <span className="text-xs font-medium text-muted-foreground">Produto acabado (aplicar composição)</span>
                       <select
                         defaultValue=""
                         onChange={(e) => {
@@ -618,11 +618,11 @@ return (
                     </div>
                   )}
                   <div className="flex items-center justify-between">
-                    <span className="cyber-label">Materiais do estoque</span>
+                    <span className="text-xs font-medium text-muted-foreground">Materiais do estoque</span>
                     <Button type="button" variant="ghost" size="sm" onClick={() => addMaterial(idx)}><Icon name="add_circle" className="text-sm" /> Adicionar material</Button>
                   </div>
                   {materiais.length === 0 && (
-                    <p className="text-[10px] text-muted-foreground">Ainda não há materiais no estoque. Adicione materiais no módulo Estoque.</p>
+                    <p className="text-xs text-muted-foreground">Ainda não há materiais no estoque. Adicione materiais no módulo Estoque.</p>
                   )}
                   {(it.materiais || []).map((m, mi) => (
                     <div key={mi} className="grid grid-cols-12 gap-2 items-end">
@@ -642,16 +642,16 @@ return (
                         <div className="flex items-center gap-1.5">
                           <NumeroInput value={m.quantidade} onChange={(e) => setItemMaterial(idx, mi, "quantidade", e.target.value)} className={inputCls} placeholder={m.usar_parcial && m.pecas_por_folha > 1 ? "Peças totais" : "Qtd. total"} aria-label="Quantidade total do serviço" />
                           {(() => {
-                            if (m.usar_parcial && m.pecas_por_folha > 1) return <span className="text-[10px] font-mono text-primary font-bold shrink-0">peça{Number(m.quantidade) !== 1 ? "s" : ""}</span>;
-                            return m.unidade ? <span className="text-[10px] font-mono text-primary font-bold shrink-0">{m.unidade}</span> : null;
+                            if (m.usar_parcial && m.pecas_por_folha > 1) return <span className="text-xs font-mono text-primary font-bold shrink-0">peça{Number(m.quantidade) !== 1 ? "s" : ""}</span>;
+                            return m.unidade ? <span className="text-xs font-mono text-primary font-bold shrink-0">{m.unidade}</span> : null;
                           })()}
                         </div>
                       </div>
                       <div className="col-span-3 sm:col-span-2 flex flex-col gap-1.5">
-                        <div className="px-2.5 py-2 bg-muted border border-input rounded-lg text-xs font-mono text-muted-foreground truncate">{`Kz ${Number(m.preco_venda || 0).toLocaleString("pt-AO")}`}</div>
+                        <div className="px-2.5 py-2 bg-muted border-input rounded-lg text-xs font-mono text-muted-foreground truncate">{`Kz ${Number(m.preco_venda || 0).toLocaleString("pt-AO")}`}</div>
                       </div>
                       <div className="col-span-3 sm:col-span-3 flex flex-col gap-1.5">
-                        <div className="px-2.5 py-2 bg-muted border border-input rounded-lg text-xs font-bold font-mono text-foreground truncate">{`Kz ${Number(m.custo_total || 0).toLocaleString("pt-AO")}`}</div>
+                        <div className="px-2.5 py-2 bg-muted border-input rounded-lg text-xs font-bold font-mono text-foreground truncate">{`Kz ${Number(m.custo_total || 0).toLocaleString("pt-AO")}`}</div>
                       </div>
                       <div className="col-span-1 flex justify-center">
                         {it.materiais.length > 1 && (
@@ -662,8 +662,8 @@ return (
                         const sel = materiais.find((mt) => String(mt.id) === String(m.material_id));
                         const resumo = ehPapel(sel) ? resumoFolha(sel) : "";
                         return resumo ? (
-                          <div className="col-span-12 flex items-center gap-1.5 text-[10px] text-primary">
-                            <Icon name="straighten" className="text-[13px] text-primary" />
+                          <div className="col-span-12 flex items-center gap-1.5 text-xs text-primary">
+                            <Icon name="straighten" className="text-sm text-primary" />
                             <span className="font-mono">Formato: <strong>{resumo}</strong></span>
                           </div>
                         ) : null;
@@ -680,7 +680,7 @@ return (
                         const custo = gramas * precoPorG;
                         const nome = sel.nome || sel.nome_tecnico || "toner/tinta";
                         return (
-                          <div className="col-span-12 text-[10px] text-muted-foreground">
+                          <div className="col-span-12 text-xs text-muted-foreground">
                             ≈ {gramas} g de {nome} p/ imprimir {totalFolhas.toLocaleString("pt-AO")} folha{totalFolhas !== 1 ? "s" : ""}
                             {custo > 0 && <> · Kz {custo.toLocaleString("pt-AO")}</>}
                           </div>
@@ -692,7 +692,7 @@ return (
                         if (!dims) return null;
                         const calc = calcCustoParcialFolha(m, m.formato_final, m.largura_final, m.altura_final);
                         return (
-                          <div className="col-span-12 flex flex-col gap-2 border border-primary/20 bg-primary/5 rounded-xl p-3">
+                          <div className="col-span-12 flex flex-col gap-2 border border-primary/20 bg-primary/5 rounded-[14px] p-3 shadow-sm">
                             <label className="flex items-center gap-2 cursor-pointer">
                               <input
                                 type="checkbox"
@@ -700,14 +700,14 @@ return (
                                 onChange={(e) => setItemMaterial(idx, mi, "usar_parcial", e.target.checked)}
                                 className="w-4 h-4 rounded accent-primary"
                               />
-                              <span className="text-[11px] font-semibold text-foreground">Usar apenas parte da folha (formato menor)</span>
-                              <span className="ml-auto text-[10px] font-mono text-muted-foreground">{dims.largura}×{dims.altura} mm</span>
+                              <span className="text-xs font-semibold text-foreground">Usar apenas parte da folha (formato menor)</span>
+                              <span className="ml-auto text-xs font-mono text-muted-foreground">{dims.largura}×{dims.altura} mm</span>
                             </label>
                             {m.usar_parcial && (
                               <>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                   <div className="flex flex-col gap-1">
-                                    <span className="text-[9px] uppercase tracking-wider text-muted-foreground">Formato final da peça</span>
+                                    <span className="text-xs uppercase tracking-wider text-muted-foreground">Formato final da peça</span>
                                     <input
                                       list={`${formId}-formatos-finais`}
                                       value={m.formato_final || ""}
@@ -720,23 +720,23 @@ return (
                                     </datalist>
                                   </div>
                                   <div className="flex flex-col gap-1">
-                                    <span className="text-[9px] uppercase tracking-wider text-muted-foreground">Largura (mm) opcional</span>
+                                    <span className="text-xs uppercase tracking-wider text-muted-foreground">Largura (mm) opcional</span>
                                     <NumeroInput value={m.largura_final} onChange={(e) => setItemMaterial(idx, mi, "largura_final", e.target.value)} className={inputCls} placeholder="—" />
                                   </div>
                                   <div className="flex flex-col gap-1">
-                                    <span className="text-[9px] uppercase tracking-wider text-muted-foreground">Altura (mm) opcional</span>
+                                    <span className="text-xs uppercase tracking-wider text-muted-foreground">Altura (mm) opcional</span>
                                     <NumeroInput value={m.altura_final} onChange={(e) => setItemMaterial(idx, mi, "altura_final", e.target.value)} className={inputCls} placeholder="—" />
                                   </div>
                                 </div>
                                 {calc && calc.pecas_por_folha > 1 && (
-                                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] font-mono">
-                                    <span className="text-primary"><Icon name="grid_view" className="inline text-[12px] mr-1" />{calc.pecas_por_folha} peças / folha</span>
+                                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono">
+                                    <span className="text-primary"><Icon name="grid_view" className="inline text-xs mr-1" />{calc.pecas_por_folha} peças / folha</span>
                                     <span className="text-foreground">{Number(m.quantidade) || 0} peça{Number(m.quantidade) !== 1 ? "s" : ""} = <strong>{Math.ceil((Number(m.quantidade) || 0) / calc.pecas_por_folha).toLocaleString("pt-AO")} folha{Math.ceil((Number(m.quantidade) || 0) / calc.pecas_por_folha) !== 1 ? "s" : ""}</strong></span>
                                     <span className="text-muted-foreground">Preço por folha: {`Kz ${Number(m.preco_venda || 0).toLocaleString("pt-AO")}`} · peça: {`Kz ${calc.preco_peca.toLocaleString("pt-AO")}`}</span>
                                   </div>
                                 )}
                                 {m.usar_parcial && (!calc || calc.pecas_por_folha <= 1) && (
-                                  <p className="text-[10px] text-destructive">
+                                  <p className="text-xs text-error">
                                     Informe o formato final da peça (ou largura/altura) menor que {dims.largura}×{dims.altura} mm. A quantidade acima conta em folhas.
                                   </p>
                                 )}
@@ -749,12 +749,12 @@ return (
                   ))}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-border/40 pt-2.5">
-                    <div className="flex items-center justify-between px-2.5 py-2 bg-muted border border-input rounded-lg">
-                      <span className="cyber-label">Custo materiais (total do serviço)</span>
+                    <div className="flex items-center justify-between px-2.5 py-2 bg-muted border-input rounded-lg">
+                      <span className="text-xs font-medium text-muted-foreground">Custo materiais (total do serviço)</span>
                       <span className="text-xs font-bold font-mono text-foreground">{`Kz ${custoUnitItem(it).toLocaleString("pt-AO")}`}</span>
                     </div>
                     <div className="flex items-center justify-between px-2.5 py-2 bg-primary/10 border border-primary/30 rounded-lg">
-                      <span className="cyber-label">Total do item</span>
+                      <span className="text-xs font-medium text-muted-foreground">Total do item</span>
                       <span className="text-xs font-bold font-mono text-primary">{`Kz ${(it.total || 0).toLocaleString("pt-AO")}`}</span>
                     </div>
                   </div>
@@ -763,15 +763,15 @@ return (
             ))}
 
             <div className="flex items-center justify-between pt-3 border-t border-border/40">
-              <span className="cyber-label">Serviços</span>
+              <span className="text-xs font-medium text-muted-foreground">Serviços</span>
               <Button type="button" variant="ghost" size="sm" onClick={addServico}><Icon name="add_circle" className="text-sm" /> Adicionar serviço</Button>
             </div>
 
             {(form.servicos || []).map((sv, idx) => (
-              <div key={idx} className="bg-muted/50 rounded-xl p-3 space-y-2">
+              <div key={idx} className="bg-muted/50 rounded-[14px] p-2.5 space-y-2 shadow-sm">
                 <div className="grid grid-cols-12 gap-2 items-end">
                   <div className="col-span-12 sm:col-span-4 flex flex-col gap-1.5">
-                    {idx === 0 && <span className="cyber-label">Serviço</span>}
+                    {idx === 0 && <span className="text-xs font-medium text-muted-foreground">Serviço</span>}
                     <select value={sv.servico_id || ""} onChange={(e) => selecionarServico(idx, e.target.value)} className={inputCls}>
                       <option value="">Seleccionar serviço...</option>
                       {(servicosCatalogo || []).map((s) => (
@@ -783,11 +783,11 @@ return (
                     )}
                   </div>
                   <div className="col-span-6 sm:col-span-2 flex flex-col gap-1.5">
-                    {idx === 0 && <span className="cyber-label">Trabalhadores</span>}
+                    {idx === 0 && <span className="text-xs font-medium text-muted-foreground">Trabalhadores</span>}
                     <NumeroInput value={sv.mob} onChange={(e) => setServico(idx, "mob", e.target.value)} className={inputCls} placeholder="1" />
                   </div>
                   <div className="col-span-6 sm:col-span-2 flex flex-col gap-1.5">
-                    {idx === 0 && <span className="cyber-label">Prazo</span>}
+                    {idx === 0 && <span className="text-xs font-medium text-muted-foreground">Prazo</span>}
                     <div className="flex flex-col gap-1.5">
                       <NumeroInput value={sv.prazoExecucao} onChange={(e) => setServico(idx, "prazoExecucao", e.target.value)} className={inputCls} placeholder="1" />
                       <select value={sv.prazoUnidade || "dias"} onChange={(e) => setServico(idx, "prazoUnidade", e.target.value)} className={inputCls}>
@@ -798,15 +798,15 @@ return (
                     </div>
                   </div>
                   <div className="col-span-6 sm:col-span-2 flex flex-col gap-1.5">
-                    {idx === 0 && <span className="cyber-label">Valor/Hora</span>}
+                    {idx === 0 && <span className="text-xs font-medium text-muted-foreground">Valor/Hora</span>}
                     <div className="px-2.5 py-2 bg-muted border border-border/40 rounded-lg text-xs font-bold font-mono text-foreground">{`Kz ${Number(sv.valorHora || 0).toLocaleString("pt-AO")}`}</div>
                   </div>
                   <div className="col-span-6 sm:col-span-2 flex flex-col gap-1.5">
-                    {idx === 0 && <span className="cyber-label">Total</span>}
+                    {idx === 0 && <span className="text-xs font-medium text-muted-foreground">Total</span>}
                     <div className="px-2.5 py-2 bg-primary/10 border border-primary/30 rounded-lg text-xs font-bold font-mono text-primary">{`Kz ${(sv.total || 0).toLocaleString("pt-AO")}`}</div>
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                   <span>Trabalhadores: <strong className="text-foreground">{sv.mob || 1}</strong></span>
                   <span>Duração: <strong className="text-foreground">{sv.duracaoHoras || 8}h</strong> ({sv.prazoExecucao || 1} {sv.prazoUnidade === "horas" ? "hora" + (Number(sv.prazoExecucao) !== 1 ? "s" : "") : sv.prazoUnidade === "minutos" ? "minuto" + (Number(sv.prazoExecucao) !== 1 ? "s" : "") : "dia" + (Number(sv.prazoExecucao) !== 1 ? "s" : "")})</span>
                   {(form.servicos || []).length > 1 && (
@@ -819,7 +819,7 @@ return (
         )}
 
         {tab === "valores" && (
-          <div className="glass-panel rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="rounded-[14px] border border-border bg-card shadow-sm p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Campo label="IVA (Kz) — Opcional">
               <NumeroInput name="iva" value={form.iva} onChange={(e) => setField("iva", e.target.value)} className={inputCls} placeholder="0" />
             </Campo>
@@ -836,7 +836,7 @@ return (
               <input required aria-required="true" name="prazoExecucao" value={form.prazoExecucao} onChange={(e) => setField("prazoExecucao", e.target.value)} className={inputCls} placeholder="Ex: 5 dias úteis" />
             </Campo>
             <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <span className="cyber-label">Condições de Pagamento *</span>
+              <span className="text-xs font-medium text-muted-foreground">Condições de Pagamento *</span>
               <div className="flex gap-2 flex-wrap">
                 {CONDICOES.map((c) => (
                   <button
@@ -844,7 +844,7 @@ return (
                     type="button"
                     onClick={() => setField("condicoesPagamento", c)}
                     aria-pressed={form.condicoesPagamento === c}
-                    className={`px-3 py-2 rounded-xl border-2 text-[10px] font-bold transition-all ${
+                    className={`inline-flex h-8 items-center px-3 rounded-[14px] border text-xs font-medium transition-all ${
                       form.condicoesPagamento === c ? "border-primary bg-primary/10 text-primary" : "border-input bg-background text-muted-foreground hover:border-outline"
                     }`}
                   >
@@ -860,15 +860,15 @@ return (
               <textarea name="observacoes" rows={3} value={form.observacoes} onChange={(e) => setField("observacoes", e.target.value)} className={`${inputCls} resize-none`} placeholder="Notas adicionais..." />
             </Campo>
 
-            <div className="bg-muted/50 rounded-xl p-4 flex items-center justify-between sm:col-span-2">
+            <div className="bg-muted/50 rounded-[14px] p-4 flex items-center justify-between sm:col-span-2 shadow-sm">
               <div className="text-xs font-mono text-muted-foreground space-y-0.5">
                 <p>Subtotal: <strong className="text-foreground">{`Kz ${subtotalCalc.toLocaleString("pt-AO")}`}</strong></p>
                 {descontoCalc > 0 && <p>Desconto{descontoPct > 0 ? ` (${descontoPct}%)` : ""}: <strong className="text-green-600">{`-Kz ${descontoCalc.toLocaleString("pt-AO")}`}</strong></p>}
-                {aumentoCalc > 0 && <p>Aumento{aumentoPct > 0 ? ` (${aumentoPct}%)` : ""}: <strong className="text-amber-600">{`+Kz ${aumentoCalc.toLocaleString("pt-AO")}`}</strong></p>}
+                {aumentoCalc > 0 && <p>Aumento{aumentoPct > 0 ? ` (${aumentoPct}%)` : ""}: <strong className="text-warning-ink">{`+Kz ${aumentoCalc.toLocaleString("pt-AO")}`}</strong></p>}
                 {ivaCalc > 0 && <p>IVA: <strong className="text-foreground">{`Kz ${ivaCalc.toLocaleString("pt-AO")}`}</strong></p>}
               </div>
               <div className="text-right">
-                <p className="cyber-label">Total</p>
+                <p className="text-xs font-medium text-muted-foreground">Total</p>
                 <p className="text-lg font-bold font-mono text-primary">{`Kz ${totalCalc.toLocaleString("pt-AO")}`}</p>
               </div>
             </div>

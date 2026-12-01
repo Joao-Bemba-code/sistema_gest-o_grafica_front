@@ -178,7 +178,7 @@ export default function RequisicoesMaterialModal({
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all duration-200 ease-in-out border ${
                     filtro === f.value
                       ? "border-primary bg-primary/10 text-primary"
-                      : "border-outline-variant/30 bg-background/40 text-muted-foreground hover:border-outline-variant hover:text-foreground"
+                      : "border-border/30 bg-background/40 text-muted-foreground hover:border-border hover:text-foreground"
                   }`}
                 >
                   {f.label}
@@ -202,7 +202,7 @@ export default function RequisicoesMaterialModal({
           </div>
 
           {pendentes > 0 && filtro === "pendentes" && (
-            <p className="text-xs text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2.5 flex items-center gap-2">
+            <p className="text-xs text-warning-ink bg-warning/10 border border-warning/30 rounded-xl px-3 py-2.5 flex items-center gap-2">
               <Icon name="hourglass_top" className="text-base shrink-0" />
               {pendentes} requisição{pendentes === 1 ? "" : "ões"} pendente{pendentes === 1 ? "" : "s"}.
               Ao aprovar, o material sai do stock de imediato.

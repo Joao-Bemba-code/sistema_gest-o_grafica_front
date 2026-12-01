@@ -23,6 +23,7 @@ import { situacaoOP, situacaoMaterial, bloqueadaPorMaterial, SITUACAO_MATERIAL }
 import { listarOrdens, salvarPreImpressao, salvarImpressao, salvarAcabamento, salvarQualidade, atualizarOrdem } from "@/services/producao";
 import { listar as listarMaquinas } from "@/services/maquinas";
 import { descricaoErroApi } from "@/services/api";
+import { inputCls } from "@/lib/formClasses";
 
 const processos = [
   { id: "pre_impressao", label: "Pré-Impressão", icon: "rule" },
@@ -113,15 +114,15 @@ function HistoricoProcesso({ historico }) {
             {itens.map((e, i) => (
               <div key={i} className="relative">
                 <span className="absolute -left-6 top-0.5 w-[18px] h-[18px] rounded-full bg-primary/15 text-primary flex items-center justify-center">
-                  <Icon name={processoIcone[e.processo] || "history"} className="text-[11px]" />
+                  <Icon name={processoIcone[e.processo] || "history"} className="text-xs" />
                 </span>
                 <div className="text-xs">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-bold text-foreground">{processoLabels[e.processo] || e.processo}</span>
-                    <span className="font-mono text-[10px] text-muted-foreground">{fmtHistData(e.data)}</span>
+                    <span className="font-mono text-xs text-muted-foreground">{fmtHistData(e.data)}</span>
                   </div>
                   {detalhesEntrada(e).length > 0 && (
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[10px] text-muted-foreground">
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-xs text-muted-foreground">
                       {detalhesEntrada(e).map((d, j) => <span key={j}>{d}</span>)}
                     </div>
                   )}
@@ -215,8 +216,6 @@ function normalizar(j) {
     qualidade: qualRow || {},
   };
 }
-
-const inputCls = "h-9 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/25 transition-colors";
 
 export default function ProcessosTab() {
   const [jobs, setJobs] = useState([]);
@@ -415,14 +414,14 @@ export default function ProcessosTab() {
 
   return (
     <div className="space-y-4">
-      <div className="inline-flex items-center gap-0.5 rounded-lg border border-border bg-muted/50 p-0.5 overflow-x-auto max-w-full">
+      <div className="inline-flex items-center gap-0.5 rounded-[14px] border border-border bg-muted/50 p-0.5 overflow-x-auto max-w-full shadow-sm">
         {processos.map((e) => (
           <button
             key={e.id}
             type="button"
             onClick={() => setActiveProcesso(e.id)}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-              activeProcesso === e.id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              activeProcesso === e.id ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Icon name={e.icon} className="text-sm" />
@@ -463,12 +462,12 @@ export default function ProcessosTab() {
                   onClick={() => setSituacao(f.value)}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                     situacao === f.value
-                      ? "bg-primary/10 font-semibold text-primary"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      ? "bg-accent text-foreground"
+                      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                   }`}
                 >
                   {f.label}
-                  <span className={`rounded px-1.5 py-0.5 text-[9px] ${situacao === f.value ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>
+                  <span className={`rounded px-1.5 py-0.5 text-xs ${situacao === f.value ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"}`}>
                     {contagens[f.value] ?? 0}
                   </span>
                 </button>
@@ -543,7 +542,7 @@ export default function ProcessosTab() {
               </div>
 
               {matSit && matSit.bloqueia && (
-                <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4">
+                <div className="flex items-start gap-3 rounded-[14px] border border-warning/30 bg-warning/10 p-4 shadow-sm">
                   <Icon name="inventory" className="text-[20px] text-warning shrink-0" />
                   <div>
                     <p className="text-sm font-semibold text-foreground">
@@ -564,13 +563,13 @@ export default function ProcessosTab() {
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {["arquivoRecebido", "tamanhoCorreto", "CMYK", "fontesConvertidas", "imagem300DPI", "revisaoOrtografica", "aprovacaoCliente"].map((key) => (
-                      <label key={key} className="flex items-center gap-3 rounded-lg border border-border bg-muted/40 p-3.5 cursor-pointer hover:bg-muted/70 transition-colors">
+                      <label key={key} className="flex items-center gap-3 rounded-[14px] border border-border bg-muted/40 p-3.5 cursor-pointer hover:bg-muted/70 transition-colors shadow-sm">
                         <input type="checkbox" checked={!!job.preImpressao[key]} onChange={(e) => updateJob(job.id, "preImpressao", key, e.target.checked)} className="w-4 h-4 rounded accent-primary" />
                         <span className="text-sm text-foreground">{key.replace(/([A-Z])/g, " $1").replace(/^./, (s) => s.toUpperCase())}</span>
                       </label>
                     ))}
                   </div>
-                  <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/40 p-3">
+                  <div className="flex items-center gap-3 rounded-[14px] border border-border bg-muted/40 p-3 shadow-sm">
                     <Icon name="person" className="text-[18px] text-muted-foreground" />
                     <input className="text-sm bg-transparent outline-none border-b border-transparent focus:border-primary text-foreground flex-1" value={job.preImpressao.responsavel} onChange={(e) => updateJob(job.id, "preImpressao", "responsavel", e.target.value)} placeholder="Responsável" />
                   </div>
@@ -584,9 +583,9 @@ export default function ProcessosTab() {
                     Registe cada máquina usada com o seu colaborador e o tempo de trabalho.
                   </p>
                   {(job.impressao?.registos?.length ? job.impressao.registos : [{ ...registoVazio }]).map((r, idx) => (
-                    <div key={idx} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 rounded-lg border border-border bg-muted/30 p-3">
+                    <div key={idx} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 rounded-[14px] border border-border bg-muted/30 p-3 shadow-sm">
                       <div className="flex flex-col gap-1 lg:col-span-2">
-                        <label className="text-[10px] font-semibold text-muted-foreground">Máquina {idx + 1}</label>
+                        <label className="text-xs font-semibold text-muted-foreground">Máquina {idx + 1}</label>
                         <select value={r.maquina || ""} onChange={(e) => updateRegisto(job.id, idx, "maquina", e.target.value)} className={inputCls}>
                           <option value="">Seleccionar máquina...</option>
                           {maquinas.map((m) => (
@@ -595,24 +594,24 @@ export default function ProcessosTab() {
                         </select>
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-[10px] font-semibold text-muted-foreground">Colaborador</label>
+                        <label className="text-xs font-semibold text-muted-foreground">Colaborador</label>
                         <input type="text" value={r.operador || ""} onChange={(e) => updateRegisto(job.id, idx, "operador", e.target.value)} className={inputCls} placeholder="Nome do colaborador" />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-[10px] font-semibold text-muted-foreground">Início</label>
+                        <label className="text-xs font-semibold text-muted-foreground">Início</label>
                         <input type="time" value={r.horaInicio || ""} onChange={(e) => updateRegisto(job.id, idx, "horaInicio", e.target.value)} className={inputCls} />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-[10px] font-semibold text-muted-foreground">Fim</label>
+                        <label className="text-xs font-semibold text-muted-foreground">Fim</label>
                         <input type="time" value={r.horaFim || ""} onChange={(e) => updateRegisto(job.id, idx, "horaFim", e.target.value)} className={inputCls} />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-[10px] font-semibold text-muted-foreground">Produzido</label>
+                        <label className="text-xs font-semibold text-muted-foreground">Produzido</label>
                         <input type="number" min="0" value={r.quantidadeProduzida ?? ""} onChange={(e) => updateRegisto(job.id, idx, "quantidadeProduzida", Number(e.target.value))} className={inputCls} placeholder="0" />
                       </div>
                       <div className="flex items-end justify-between gap-2 lg:col-span-6">
                         <div className="flex flex-col gap-1 flex-1">
-                          <label className="text-[10px] font-semibold text-muted-foreground">Rejeitado</label>
+                          <label className="text-xs font-semibold text-muted-foreground">Rejeitado</label>
                           <input type="number" min="0" value={r.quantidadeRejeitada ?? ""} onChange={(e) => updateRegisto(job.id, idx, "quantidadeRejeitada", Number(e.target.value))} className={inputCls} placeholder="0" />
                         </div>
                         <Button variant="ghost" size="sm" onClick={() => removerRegisto(job.id, idx)} title="Remover esta máquina" className="text-error">
@@ -625,7 +624,7 @@ export default function ProcessosTab() {
                     <Icon name="add" className="text-[16px]" /> Adicionar máquina
                   </Button>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-semibold text-muted-foreground">Observações</label>
+                    <label className="text-xs font-semibold text-muted-foreground">Observações</label>
                     <textarea value={job.impressao.observacoes || ""} onChange={(e) => updateImpressao(job.id, "observacoes", e.target.value)} rows={2} className={`${inputCls} h-auto resize-none py-2`} placeholder="Notas sobre a impressão..." />
                   </div>
                   <div className="flex justify-end"><Button size="sm" onClick={() => handleSave(job.id)}>Guardar</Button></div>
@@ -639,14 +638,14 @@ export default function ProcessosTab() {
                       const val = job.acabamento[proc] || "pendente";
                       const icons = { corte: "content_cut", dobra: "flip", encadernacao: "menu_book", laminacao: "layers", verniz: "format_paint", hotStamping: "star" };
                       return (
-                        <button key={proc} onClick={() => toggleAcabamento(job.id, proc)} className={`p-3 rounded-lg border text-center transition-colors ${
+                        <button key={proc} onClick={() => toggleAcabamento(job.id, proc)} className={`p-3 rounded-[14px] border border-border text-center transition-colors shadow-sm ${
                           val === "pendente" ? "border-border bg-muted/40 text-muted-foreground" :
                           val === "em_execucao" ? "border-warning/30 bg-warning/10 text-warning" :
                           "border-success/30 bg-success/10 text-success"
                         }`}>
                           <Icon name={icons[proc]} className="text-[20px] block mb-1" />
                           <p className="text-xs font-medium capitalize">{proc === "hotStamping" ? "Hot Stamping" : proc}</p>
-                          <p className="text-[10px] mt-1">{processoStatusLabels[val]}</p>
+                          <p className="text-xs mt-1">{processoStatusLabels[val]}</p>
                         </button>
                       );
                     })}
@@ -655,9 +654,9 @@ export default function ProcessosTab() {
                     Registe as máquinas usadas no acabamento, com o colaborador e o tempo de trabalho de cada uma.
                   </p>
                   {(job.acabamento.maquinas?.length ? job.acabamento.maquinas : [maquinaAcabamentoVazia]).map((m, idx) => (
-                    <div key={idx} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 rounded-lg border border-border bg-muted/30 p-3">
+                    <div key={idx} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 rounded-[14px] border border-border bg-muted/30 p-3 shadow-sm">
                       <div className="flex flex-col gap-1 lg:col-span-2">
-                        <label className="text-[10px] font-semibold text-muted-foreground">Máquina {idx + 1}</label>
+                        <label className="text-xs font-semibold text-muted-foreground">Máquina {idx + 1}</label>
                         <select value={m.maquina || ""} onChange={(e) => updateMaquinaAcabamento(job.id, idx, "maquina", e.target.value)} className={inputCls}>
                           <option value="">Seleccionar máquina...</option>
                           {maquinas.map((mm) => (
@@ -666,20 +665,20 @@ export default function ProcessosTab() {
                         </select>
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-[10px] font-semibold text-muted-foreground">Colaborador</label>
+                        <label className="text-xs font-semibold text-muted-foreground">Colaborador</label>
                         <input type="text" value={m.operador || ""} onChange={(e) => updateMaquinaAcabamento(job.id, idx, "operador", e.target.value)} className={inputCls} placeholder="Nome do colaborador" />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-[10px] font-semibold text-muted-foreground">Tempo</label>
+                        <label className="text-xs font-semibold text-muted-foreground">Tempo</label>
                         <input type="text" value={m.tempoEstimado || ""} onChange={(e) => updateMaquinaAcabamento(job.id, idx, "tempoEstimado", e.target.value)} className={inputCls} placeholder="ex: 1h30" />
                       </div>
                       <div className="flex flex-col gap-1">
-                        <label className="text-[10px] font-semibold text-muted-foreground">Erros</label>
+                        <label className="text-xs font-semibold text-muted-foreground">Erros</label>
                         <input type="number" min="0" value={m.erros ?? ""} onChange={(e) => updateMaquinaAcabamento(job.id, idx, "erros", Number(e.target.value))} className={inputCls} placeholder="0" />
                       </div>
                       <div className="flex items-end justify-between gap-2">
                         <div className="flex flex-col gap-1 flex-1">
-                          <label className="text-[10px] font-semibold text-muted-foreground">Perdas</label>
+                          <label className="text-xs font-semibold text-muted-foreground">Perdas</label>
                           <input type="number" min="0" value={m.perdas ?? ""} onChange={(e) => updateMaquinaAcabamento(job.id, idx, "perdas", Number(e.target.value))} className={inputCls} placeholder="0" />
                         </div>
                         <Button variant="ghost" size="sm" onClick={() => removerMaquinaAcabamento(job.id, idx)} title="Remover esta máquina" className="text-error">
@@ -692,7 +691,7 @@ export default function ProcessosTab() {
                     <Icon name="add" className="text-[16px]" /> Adicionar máquina
                   </Button>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-semibold text-muted-foreground">Observações</label>
+                    <label className="text-xs font-semibold text-muted-foreground">Observações</label>
                     <textarea rows={1} value={job.acabamento.observacoes || ""} onChange={(e) => updateJob(job.id, "acabamento", "observacoes", e.target.value)} className={`${inputCls} h-auto resize-none py-2`} placeholder="Notas..." />
                   </div>
                   <div className="flex justify-end"><Button size="sm" onClick={() => handleSave(job.id)}>Guardar</Button></div>
@@ -704,7 +703,7 @@ export default function ProcessosTab() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {["cor", "corte", "quantidade", "acabamento", "embalagem"].map((campo) => (
                       <div key={campo} className="flex flex-col gap-1">
-                        <label className="text-[10px] font-semibold text-muted-foreground capitalize">{campo}</label>
+                        <label className="text-xs font-semibold text-muted-foreground capitalize">{campo}</label>
                         <select value={job.qualidade[campo] || ""} onChange={(e) => updateQualidade(job.id, campo, e.target.value)} className={inputCls}>
                           <option value="">Seleccionar...</option>
                           <option value="aprovado">Aprovado</option>
@@ -713,7 +712,7 @@ export default function ProcessosTab() {
                       </div>
                     ))}
                     <div className="flex flex-col gap-1">
-                      <label className="text-[10px] font-semibold text-muted-foreground">Resultado Final</label>
+                      <label className="text-xs font-semibold text-muted-foreground">Resultado Final</label>
                       <select value={job.qualidade.resultado || ""} onChange={(e) => updateQualidade(job.id, "resultado", e.target.value)} className={`${inputCls} font-medium`}>
                         <option value="">Seleccionar...</option>
                         <option value="aprovado">Aprovado</option>
@@ -727,7 +726,7 @@ export default function ProcessosTab() {
 
               {activeProcesso === "entrega" && (
                 <div className="space-y-4">
-                  <div className="rounded-lg border border-border bg-muted/40 p-6 text-center">
+                  <div className="rounded-[14px] border border-border bg-muted/40 p-6 text-center shadow-sm">
                     <Icon name="local_shipping" className="text-4xl text-muted-foreground/30 block mb-2" />
                     <p className="text-sm text-muted-foreground">Estado da entrega: <strong className="text-foreground">{job.status === "entregue" ? "Concluído" : "Pendente"}</strong></p>
                   </div>

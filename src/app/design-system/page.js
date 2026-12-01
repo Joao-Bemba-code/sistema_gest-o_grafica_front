@@ -396,7 +396,7 @@ export default function DesignSystemPage() {
             ].map((p) => (
               <span
                 key={p}
-                className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-[11px] font-semibold text-muted-foreground"
+                className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground"
               >
                 <Icon name="bolt" className="text-xs text-primary" />
                 {p}
@@ -888,7 +888,7 @@ export default function DesignSystemPage() {
                 role="status"
                 className="flex items-center gap-3 rounded-2xl border border-primary/25 bg-primary/5 p-4 text-sm"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
                   <Icon name="add_shopping_cart" className="text-base" />
                 </span>
                 <p className="text-foreground">

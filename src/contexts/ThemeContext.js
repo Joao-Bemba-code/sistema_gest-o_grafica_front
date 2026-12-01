@@ -15,7 +15,7 @@ export function ThemeProvider({ children }) {
     // tem de ser determinista (false) para bater certo com o HTML do servidor.
     (async () => {
       const stored = localStorage.getItem("sigraf-theme");
-      const inicial = stored !== "light"; // sem preferência guardada, assume escuro
+      const inicial = stored === "dark";
       setDark(inicial);
       document.documentElement.classList.toggle("dark", inicial);
     })();

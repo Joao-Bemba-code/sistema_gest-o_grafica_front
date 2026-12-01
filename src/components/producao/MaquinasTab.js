@@ -47,7 +47,7 @@ const ehStock = (m) => m?.origem === "stock";
 
 function LinhaTempo({ itens, vazio }) {
   if (!itens || itens.length === 0) {
-    return <p className="text-[11px] text-muted-foreground">{vazio || "Sem registos."}</p>;
+    return <p className="text-xs text-muted-foreground">{vazio || "Sem registos."}</p>;
   }
   return (
     <div className="relative pl-7">
@@ -56,22 +56,22 @@ function LinhaTempo({ itens, vazio }) {
         {itens.map((it, i) => (
           <div key={i} className="relative">
             <span className={`absolute -left-7 top-0.5 w-[18px] h-[18px] rounded-full flex items-center justify-center ${it.cor || "bg-primary/15 text-primary"}`}>
-              <Icon name={it.icon} className="text-[11px]" />
+              <Icon name={it.icon} className="text-xs" />
             </span>
             <div className="text-xs">
               <div className="flex flex-wrap items-center gap-1.5">
                 <p className="font-bold text-foreground">{it.titulo}</p>
-                {it.data && it.data !== "—" && <span className="font-mono text-[10px] text-muted-foreground">{it.data}</span>}
+                {it.data && it.data !== "—" && <span className="font-mono text-xs text-muted-foreground">{it.data}</span>}
               </div>
-              {it.sub && <p className="text-[11px] text-muted-foreground mt-0.5">{it.sub}</p>}
+              {it.sub && <p className="text-xs text-muted-foreground mt-0.5">{it.sub}</p>}
               {it.detalhes && it.detalhes.length > 0 && (
-                <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[10px] text-muted-foreground">
+                <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-xs text-muted-foreground">
                   {it.detalhes.map((d, j) => (
                     <span key={j}>{d}</span>
                   ))}
                 </div>
               )}
-              {it.obs && <p className="text-[11px] text-muted-foreground italic mt-0.5">{it.obs}</p>}
+              {it.obs && <p className="text-xs text-muted-foreground italic mt-0.5">{it.obs}</p>}
             </div>
           </div>
         ))}
@@ -82,9 +82,9 @@ function LinhaTempo({ itens, vazio }) {
 
 function SecaoLinha({ icon, cor, titulo }) {
   return (
-    <p className="flex items-center gap-1.5 mb-2 text-[11px] font-semibold text-muted-foreground">
+    <p className="flex items-center gap-1.5 mb-2 text-xs font-medium text-muted-foreground">
       <span className={`w-5 h-5 rounded-md flex items-center justify-center ${cor || "bg-primary/10 text-primary"}`}>
-        <Icon name={icon} className="text-[12px]" />
+        <Icon name={icon} className="text-xs" />
       </span>
       {titulo}
     </p>
@@ -178,8 +178,8 @@ const CAMPOS = [
 const ESTADOS_FILTRO = ["todos", "operacional", "manutencao", "avariada", "desativada"];
 
 const pillBase = "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors";
-const pillAtiva = "bg-primary/10 font-semibold text-primary";
-const pillInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
+const pillAtiva = "bg-accent text-foreground";
+const pillInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 
 export default function MaquinasTab({ showHeader = false, registarEstado = false }) {
   const { addToast } = useToast();
@@ -308,7 +308,7 @@ export default function MaquinasTab({ showHeader = false, registarEstado = false
               className={`${pillBase} ${filtroEstado === e ? pillAtiva : pillInativa}`}
             >
               {e === "todos" ? "Todos" : estadoMaquinaCfg[e]?.label || e}
-              <span className="text-[11px] text-muted-foreground">{contagensEstado[e] ?? 0}</span>
+              <span className="text-xs text-muted-foreground">{contagensEstado[e] ?? 0}</span>
             </button>
           ))}
           <button

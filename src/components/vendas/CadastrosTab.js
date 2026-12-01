@@ -39,7 +39,7 @@ import { listarFaturas } from "@/services/faturacao";
 import { listar as listarOrcamentos } from "@/services/orcamentos";
 import { listar as listarPropostas } from "@/services/propostas";
 import { listarOrdens } from "@/services/producao";
-import { buscarOrganizacao } from "@/services/configuracoes";
+import { buscarOrganizacao, buscarSistema } from "@/services/configuracoes";
 import gerarFichaClientePdf from "@/lib/fichaClientePdf";
 import {
   CATEGORIAS,
@@ -80,8 +80,7 @@ const ESTADOS = [
   { value: "inativo", label: "Inativo" },
 ];
 
-const campoCls =
-  "h-9 w-full rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/25";
+const campoCls = inputCls;
 
 function formatBytes(n) {
   const v = Number(n || 0);
@@ -137,6 +136,8 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
   const [anulando, setAnulando] = useState(false);
   const [gerandoPdf, setGerandoPdf] = useState(false);
   const [empresa, setEmpresa] = useState(null);
+  // Teto de crédito configurado em Tesouraria › Dívidas / Limites de crédito.
+  const [limiteCredito, setLimiteCredito] = useState(0);
   const { addToast } = useToast();
 
   const carregar = useCallback(async () => {
@@ -161,6 +162,15 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
       .finally(() => { if (ativo) setCarregando(false); });
     return () => { ativo = false; };
   }, [addToast]);
+
+  // Teto automático mostrado no cadastro do cliente.
+  useEffect(() => {
+    let ativo = true;
+    buscarSistema()
+      .then((d) => { if (ativo) setLimiteCredito(Math.max(0, Number(d?.limite_divida_cliente) || 0)); })
+      .catch(() => { if (ativo) setLimiteCredito(0); });
+    return () => { ativo = false; };
+  }, []);
 
   // Na página Clientes (fora do Comercial) ainda não há faturas carregadas:
   // busca-as aqui para calcular as pendências. No Comercial chegam por prop.
@@ -539,14 +549,14 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
             { label: "COM PENDÊNCIAS", valor: clientesComPendencia, icone: "pending_actions", tom: "bg-warning/10 text-warning" },
             { label: "CLIENTES INACTIVOS", valor: totalInativos, icone: "person_off", tom: "bg-muted text-muted-foreground" },
           ].map((k) => (
-            <div key={k.label} className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+            <div key={k.label} className="flex items-center gap-4 rounded-[14px] border border-border bg-card p-4 shadow-sm">
               <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${k.tom}`}>
                 <Icon name={k.icone} className="text-xl" />
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-muted-foreground">{k.label}</p>
                 <p className="text-2xl font-semibold leading-tight text-foreground tabular-nums">{k.valor}</p>
-                {k.legenda && <p className="text-[10px] font-medium text-muted-foreground">{k.legenda}</p>}
+                {k.legenda && <p className="text-xs font-medium text-muted-foreground">{k.legenda}</p>}
               </div>
             </div>
           ))}
@@ -562,7 +572,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
             {ehCliente ? (
               <>
                 <label className="flex min-w-40 flex-1 flex-col gap-1 sm:flex-none">
-                  <span className="text-[11px] font-medium text-muted-foreground">Unidade de Negócio</span>
+                  <span className="text-xs font-medium text-muted-foreground">Unidade de Negócio</span>
                   <select
                     value={filtro.unidade}
                     onChange={(e) => setFiltro((f) => ({ ...f, unidade: e.target.value }))}
@@ -576,7 +586,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                 </label>
 
                 <div className="flex flex-col gap-1">
-                  <span className="text-[11px] font-medium text-muted-foreground">Período de Referência</span>
+                  <span className="text-xs font-medium text-muted-foreground">Período de Referência</span>
                   <div className="flex items-center gap-1.5">
                     <input
                       type="date"
@@ -597,7 +607,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                 </div>
 
                 <label className="flex min-w-36 flex-1 flex-col gap-1 sm:flex-none">
-                  <span className="text-[11px] font-medium text-muted-foreground">Situação Cadastral</span>
+                  <span className="text-xs font-medium text-muted-foreground">Situação Cadastral</span>
                   <select
                     value={filtro.situacao}
                     onChange={(e) => setFiltro((f) => ({ ...f, situacao: e.target.value }))}
@@ -611,7 +621,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                 </label>
 
                 <label className="flex min-w-36 flex-1 flex-col gap-1 sm:flex-none">
-                  <span className="text-[11px] font-medium text-muted-foreground">Categoria</span>
+                  <span className="text-xs font-medium text-muted-foreground">Categoria</span>
                   <select
                     value={filtro.categoria}
                     onChange={(e) => setFiltro((f) => ({ ...f, categoria: e.target.value }))}
@@ -625,7 +635,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                 </label>
 
                 <label className="flex min-w-36 flex-1 flex-col gap-1 sm:flex-none">
-                  <span className="text-[11px] font-medium text-muted-foreground">Sector</span>
+                  <span className="text-xs font-medium text-muted-foreground">Sector</span>
                   <select
                     value={filtro.setor}
                     onChange={(e) => setFiltro((f) => ({ ...f, setor: e.target.value }))}
@@ -639,7 +649,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                 </label>
 
                 <label className="flex min-w-36 flex-1 flex-col gap-1 sm:flex-none">
-                  <span className="text-[11px] font-medium text-muted-foreground">Província</span>
+                  <span className="text-xs font-medium text-muted-foreground">Província</span>
                   <select
                     value={filtro.provincia}
                     onChange={(e) => setFiltro((f) => ({ ...f, provincia: e.target.value, municipio: "" }))}
@@ -653,7 +663,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                 </label>
 
                 <label className="flex min-w-36 flex-1 flex-col gap-1 sm:flex-none">
-                  <span className="text-[11px] font-medium text-muted-foreground">Município</span>
+                  <span className="text-xs font-medium text-muted-foreground">Município</span>
                   <select
                     value={filtro.municipio}
                     onChange={(e) => setFiltro((f) => ({ ...f, municipio: e.target.value }))}
@@ -671,7 +681,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
             ) : (
               <>
                 <label className="flex min-w-44 flex-1 flex-col gap-1 sm:max-w-64 sm:flex-none">
-                  <span className="text-[11px] font-medium text-muted-foreground">Nome / NIF</span>
+                  <span className="text-xs font-medium text-muted-foreground">Nome / NIF</span>
                   <input
                     value={filtro.termo}
                     onChange={(e) => setFiltro((f) => ({ ...f, termo: e.target.value }))}
@@ -682,7 +692,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                 </label>
 
                 <label className="flex min-w-36 flex-1 flex-col gap-1 sm:flex-none">
-                  <span className="text-[11px] font-medium text-muted-foreground">Segmento</span>
+                  <span className="text-xs font-medium text-muted-foreground">Segmento</span>
                   <select
                     value={filtro.tipo}
                     onChange={(e) => setFiltro((f) => ({ ...f, tipo: e.target.value }))}
@@ -696,7 +706,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                 </label>
 
                 <label className="flex min-w-32 flex-1 flex-col gap-1 sm:flex-none">
-                  <span className="text-[11px] font-medium text-muted-foreground">Estado</span>
+                  <span className="text-xs font-medium text-muted-foreground">Estado</span>
                   <select
                     value={filtro.estado}
                     onChange={(e) => setFiltro((f) => ({ ...f, estado: e.target.value }))}
@@ -715,7 +725,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
               <button
                 type="button"
                 onClick={limpar}
-                className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60"
+                className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60"
               >
                 Limpar
               </button>
@@ -824,29 +834,30 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
               existentes={clientes}
               ficheiros={ficheirosForm}
               onFicheiros={setFicheirosForm}
+              limiteCredito={limiteCredito}
             />
           ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="space-y-4">
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-4">
               {!apenas && (
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Tipo de Cadastro *</label>
+                <span className="text-sm font-medium leading-5 text-foreground">Tipo de Cadastro <span className="text-destructive">*</span></span>
                 <div className="flex gap-2">
                   {["cliente", "fornecedor"].map((t) => (
                     <button key={t} type="button" onClick={() => setForm({ ...form, tipo: t })}
-                      className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-lg border-2 transition-all text-xs font-bold ${
+                      className={`flex h-9 flex-1 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
                         form.tipo === t
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-input bg-muted/50 text-muted-foreground"
+                          ? "border-border bg-card text-foreground shadow-sm"
+                          : "border-input bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
                       }`}>
-                      <Icon name={t === "cliente" ? "person" : "local_shipping"} className="text-lg" />
+                      <Icon name={t === "cliente" ? "person" : "local_shipping"} className="text-base" />
                       {t === "cliente" ? "Cliente" : "Fornecedor"}
                     </button>
                   ))}
                 </div>
               </div>
               )}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-3">
                 {[
                   { name: "nome", label: "Nome Completo / Razão Social *", placeholder: form.tipo === "cliente" ? "Ex: João Matos" : "Ex: Papelaria Angola Lda", required: true },
                   { name: "empresa", label: "Empresa", placeholder: "Ex: Gráfica Expresso" },
@@ -855,33 +866,35 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                   { name: "whatsapp", label: "WhatsApp", placeholder: "Ex: +244 923 456 789" },
                   { name: "email", label: "Email", placeholder: "Ex: contato@email.com", type: "email" },
                 ].map((f) => (
-                  <div key={f.name} className={f.name === "email" ? "sm:col-span-2 flex flex-col gap-1.5" : "flex flex-col gap-1.5"}>
-                    <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{f.label}</label>
+                  <div key={f.name} className="flex flex-col gap-1.5">
+                    <label className="text-sm font-medium leading-5 text-foreground">
+                      {f.label.replace(/ \*$/, "")} {f.required && <span className="text-destructive">*</span>}
+                    </label>
                     <input required={f.required} name={f.name} type={f.type || "text"} value={form[f.name]} onChange={handleChange}
                       className={inputCls}
                       placeholder={f.placeholder} />
                   </div>
                 ))}
-                <div className="sm:col-span-2 flex flex-col gap-1.5">
-                  <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Endereço</label>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-sm font-medium leading-5 text-foreground">Endereço</label>
                   <input name="endereco" value={form.endereco} onChange={handleChange}
                     className={inputCls}
                     placeholder="Ex: Rua Major Kanhangulo, 145 - Luanda" />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Data de Cadastro</label>
+                  <label className="text-sm font-medium leading-5 text-foreground">Data de Cadastro</label>
                   <input name="dataCadastro" type="date" value={form.dataCadastro} onChange={handleChange}
                     className={inputCls} />
                 </div>
               </div>
             </div>
 
-            <div className="space-y-4 border-t border-border pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+            <div className="flex flex-col gap-4">
               <div>
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-sm font-medium leading-5 text-foreground">
                   Pessoa de contacto
                 </p>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-3">
                   {[
                     { name: "pessoa_contacto", label: "Nome da pessoa", placeholder: "Ex: Ana Domingos" },
                     { name: "pessoa_funcao", label: "Função / Cargo", placeholder: "Ex: Directora financeira" },
@@ -889,7 +902,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                     { name: "pessoa_email", label: "Email da pessoa", placeholder: "Ex: ana@empresa.ao", type: "email" },
                   ].map((f) => (
                     <div key={f.name} className="flex flex-col gap-1.5">
-                      <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{f.label}</label>
+                      <label className="text-sm font-medium leading-5 text-foreground">{f.label}</label>
                       <input name={f.name} type={f.type || "text"} value={form[f.name]} onChange={handleChange}
                         className={inputCls} placeholder={f.placeholder} />
                     </div>
@@ -897,8 +910,8 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                 </div>
               </div>
 
-              <div className="border-t border-border pt-4">
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="flex flex-col gap-1.5">
+                <p className="text-sm font-medium leading-5 text-foreground">
                   Documentos do cadastro
                 </p>
                 <input
@@ -908,15 +921,15 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                   onChange={(e) => setFicheirosForm(Array.from(e.target.files || []))}
                   className={inputCls}
                 />
-                <p className="mt-1 text-[10px] text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   PDF ou imagem (JPG, PNG, WEBP), até 10 MB cada. Os documentos não podem ser eliminados — só anulados, ficando no histórico.
                 </p>
                 {ficheirosForm.length > 0 && (
                   <div className="mt-2 space-y-1">
                     {ficheirosForm.map((f, i) => (
-                      <p key={i} className="truncate text-[11px] text-foreground">{f.name} · {formatBytes(f.size)}</p>
+                      <p key={i} className="truncate text-xs text-foreground">{f.name} · {formatBytes(f.size)}</p>
                     ))}
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Serão anexados ao guardar o {rotuloSingular.toLowerCase()}.
                     </p>
                   </div>
@@ -1028,7 +1041,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                 { label: "Data de cadastro", value: detalhes.dataCadastro ? new Date(detalhes.dataCadastro).toLocaleDateString("pt-BR") : "—" },
               ].map((linha) => (
                 <div key={linha.label} className="flex items-center justify-between gap-4 py-2.5">
-                  <dt className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <dt className="shrink-0 text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     {linha.label}
                   </dt>
                   <dd className="min-w-0 truncate text-right font-medium text-foreground">
@@ -1053,11 +1066,11 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
             {detalhes.id && (
               <div className="mt-5 border-t border-border pt-4">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Documentos
                   </p>
                   {carregandoDocs && (
-                    <span className="text-[10px] text-muted-foreground">a carregar…</span>
+                    <span className="text-xs text-muted-foreground">a carregar…</span>
                   )}
                 </div>
 
@@ -1071,7 +1084,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                       <div
                         key={doc.id}
                         className={cn(
-                          "flex items-center gap-2.5 rounded-lg border border-border/60 p-2.5",
+                          "flex items-center gap-2.5 rounded-[14px] border border-border/60 p-2.5 shadow-sm",
                           doc.anulado && "bg-muted/40"
                         )}
                       >
@@ -1085,7 +1098,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                           )}>
                             {doc.nome_original}
                           </p>
-                          <p className="text-[10px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             {formatBytes(doc.tamanho)} · {formatData(doc.createdAt)}
                             {doc.anulado
                               ? ` · Anulado em ${formatData(doc.anulado_em)}${doc.anulado_por ? ` por ${doc.anulado_por}` : ""}`
@@ -1126,11 +1139,11 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                   />
                   {ficheirosDetalhe.length > 0 && (
                     <Button size="sm" onClick={anexarNoDetalhe} loading={enviandoDocs} className="mt-2">
-                      <Icon name="upload" className="text-[14px]" />
+                      <Icon name="upload" className="text-sm" />
                       Anexar {ficheirosDetalhe.length > 1 ? `${ficheirosDetalhe.length} ficheiros` : "ficheiro"}
                     </Button>
                   )}
-                  <p className="mt-1.5 text-[10px] text-muted-foreground">
+                  <p className="mt-1.5 text-xs text-muted-foreground">
                     PDF ou imagem, até 10 MB cada. Os documentos não podem ser eliminados; podem ser anulados e ficam no histórico.
                   </p>
                 </div>
@@ -1164,7 +1177,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
         }
       >
         <label className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
             Motivo da anulação *
           </span>
           <textarea
@@ -1172,7 +1185,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
             onChange={(e) => setMotivoCadastroAnular(e.target.value)}
             rows={3}
             placeholder="Indique o motivo da anulação"
-            className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/25"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50"
           />
         </label>
       </ConfirmDialog>

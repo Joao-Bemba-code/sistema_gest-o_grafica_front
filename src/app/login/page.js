@@ -3,33 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Icon from "@/components/Icon";
+import { LuLock, LuMail, LuEye, LuEyeOff, LuLogIn, LuMoon, LuSun, LuCircleAlert, LuClock } from "react-icons/lu";
 import { login } from "@/services/auth";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { inputCls as inputBaseCls, labelCls } from "@/lib/formClasses";
 
-const DESTAQUES = [
-  { icone: "request_quote", titulo: "Orçamentos e facturação", descricao: "Do pedido do cliente à factura, sem duplicar dados." },
-  { icone: "factory", titulo: "Produção e ordens", descricao: "Ordens com requisição e saída de materiais controlada." },
-  { icone: "inventory_2", titulo: "Stock em tempo real", descricao: "Reservas, consumos e reposição sempre actualizados." },
-  { icone: "insights", titulo: "Indicadores e relatórios", descricao: "Decisões suportadas em dados do dia-a-dia." },
-];
-
-// Símbolo da marca KAMGEST (mesmo SVG usado na consola de suporte).
-function Marca({ className }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 40 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M0 0H20V32H0V0Z" fill="#EE2A24" />
-      <path d="M20 0H40V32H20V0Z" fill="#0066FF" />
-      <path d="M0 16L20 0V32L0 16Z" fill="#FFB800" />
-      <path d="M20 0C25 10 35 15 40 16C35 20 25 22 20 32V0Z" fill="#0047AB" opacity="0.75" />
-    </svg>
-  );
-}
-
-// O backend responde com 429 quando a conta ou o IP esgotam as tentativas.
-// Distinguir os casos evita mostrar "credenciais inválidas" quando o problema
-// é outro — era a maior fonte de confusão no ecrã de entrada.
 function mensagemDeErro(err) {
   const status = err?.response?.status;
   const doBackend = err?.response?.data?.erro;
@@ -39,16 +18,6 @@ function mensagemDeErro(err) {
   if (!err?.response) return { texto: "Não foi possível falar com o servidor. Verifique a ligação e tente novamente.", tom: "erro" };
   return { texto: doBackend || "Não foi possível iniciar sessão. Tente novamente.", tom: "erro" };
 }
-
-// Só utilitárias do Tailwind, à partida de `Input.js`. Não usar `.form-input`
-// aqui: a regra define `padding` no globals.css e, por estar declarada depois
-// das utilitárias com a mesma especificidade, anula o `pl-10` — o texto do input
-// encosta ao ícone.
-const campoCls =
-  "flex h-11 w-full rounded-lg border border-input bg-background py-2 pr-3.5 pl-10 text-sm text-foreground " +
-  "placeholder:text-muted-foreground/60 transition-all duration-200 ease-in-out " +
-  "focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 " +
-  "disabled:cursor-not-allowed disabled:opacity-60";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -67,12 +36,10 @@ export default function LoginPage() {
     e.preventDefault();
     if (loading) return;
     setErro(null);
-
     if (!email.trim() || !senha) {
       setErro({ texto: "Preencha o email e a senha para continuar.", tom: "erro" });
       return;
     }
-
     setLoading(true);
     try {
       const data = await login(email.trim(), senha);
@@ -86,178 +53,137 @@ export default function LoginPage() {
     }
   };
 
-  const tomDoErro =
-    erro?.tom === "aviso"
-      ? "bg-warning/10 border-warning/30 text-warning"
-      : "bg-error/10 border-error/30 text-error";
-
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[1.05fr_1fr]">
-      {/* Painel de marca */}
-      <aside className="relative hidden lg:flex flex-col overflow-hidden bg-muted/40 border-r border-border p-10 xl:p-14">
-        <div className="relative flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-card p-1.5 shadow-sm">
-            <Marca className="h-full w-full" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[15px] font-semibold leading-none tracking-tight text-foreground">KAMGEST</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">Gestão de Gráfica</p>
-          </div>
-        </div>
-
-        <div className="relative my-auto max-w-md py-10">
-          <p className="text-xs font-medium text-primary">Sistema integrado de gestão</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-foreground leading-tight">
-            Toda a sua gráfica,
-            <br />
-            num só sistema.
-          </h2>
-          <p className="mt-4 text-body text-muted-foreground">
-            Orçamentos, produção, stock e facturação ligados em tempo real — do pedido à entrega final.
-          </p>
-
-          <ul className="mt-8 space-y-2.5">
-            {DESTAQUES.map((d) => (
-              <li key={d.titulo} className="flex items-start gap-3 rounded-xl border border-border bg-card p-3.5">
-                <span className="inline-flex items-center justify-center rounded-lg bg-muted border border-border text-primary h-9 w-9 shrink-0">
-                  <Icon name={d.icone} className="text-lg" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-foreground">{d.titulo}</span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{d.descricao}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <p className="relative text-[11px] text-muted-foreground">
-          © {new Date().getFullYear()} KAMGEST — Sistema de Gestão para Indústria Gráfica
-        </p>
-      </aside>
-
-      {/* Formulário */}
-      <main className="relative flex min-h-screen lg:min-h-0 items-center justify-center bg-background px-4 py-10 sm:px-8">
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={dark ? "Mudar para tema claro" : "Mudar para tema escuro"}
-          title={dark ? "Tema claro" : "Tema escuro"}
-          className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:text-foreground focus-ring-soft"
-        >
-          <Icon name={dark ? "light_mode" : "dark_mode"} className="text-lg" />
-        </button>
-
-        <div className="w-full max-w-sm">
-          <div className="mb-8 flex flex-col items-center lg:hidden">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-border bg-card p-1.5 shadow-sm">
-              <Marca className="h-full w-full" />
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="grid min-h-screen lg:grid-cols-2">
+        <div className="hidden border-r border-border bg-muted/30 lg:flex lg:flex-col lg:justify-between lg:p-10">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-semibold">K</div>
+            <div>
+              <p className="text-sm font-semibold tracking-tight">KAMGEST</p>
+              <p className="text-xs text-muted-foreground">Sistema de gestão gráfica</p>
             </div>
-            <p className="text-xl font-bold tracking-tight text-foreground">KAMGEST</p>
-            <p className="mt-1 text-xs text-muted-foreground">Sistema de Gestão para Indústria Gráfica</p>
           </div>
 
-          <div className="mb-7">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Bem-vindo de volta</h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Entre com as suas credenciais para aceder ao sistema.
+          <div className="max-w-md">
+            <p className="text-sm font-medium text-muted-foreground">Plataforma integrada</p>
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
+              Gestão clara, do orçamento à entrega.
+            </h1>
+            <p className="mt-4 text-sm leading-6 text-muted-foreground">
+              Acompanhe comercial, produção, stock, faturação e tesouraria num único sistema, com uma experiência simples e consistente.
             </p>
+            <div className="mt-8 grid gap-3">
+              {[
+                ["Comercial e faturação", "Propostas, pedidos, faturas e recebimentos ligados."],
+                ["Produção e operações", "Ordens, estados e execução com visibilidade."],
+                ["Controlo e relatórios", "Indicadores e dados para decidir com confiança."],
+              ].map(([titulo, desc]) => (
+                <div key={titulo} className="rounded-xl border border-border bg-background/70 p-4">
+                  <p className="text-xs font-semibold text-muted-foreground">{titulo}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-4" noValidate>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="login-email" className="form-label">
-                Email
-              </label>
-              <div className="relative">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">
-                  <Icon name="person" className="text-lg" />
-                </span>
-                <input
-                  id="login-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => { setEmail(e.target.value); setErro(null); }}
-                  className={campoCls}
-                  placeholder="seu.email@exemplo.com"
-                  autoComplete="email"
-                  autoFocus
-                  aria-invalid={!!erro}
-                  disabled={loading}
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label htmlFor="login-senha" className="form-label">
-                Senha
-              </label>
-              <div className="relative">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">
-                  <Icon name="lock" className="text-lg" />
-                </span>
-                <input
-                  id="login-senha"
-                  type={mostrarSenha ? "text" : "password"}
-                  value={senha}
-                  onChange={(e) => { setSenha(e.target.value); setErro(null); }}
-                  className={`${campoCls} pr-12`}
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                  aria-invalid={!!erro}
-                  disabled={loading}
-                />
-                <button
-                  type="button"
-                  onClick={() => setMostrarSenha((v) => !v)}
-                  aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
-                  aria-pressed={mostrarSenha}
-                  title={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
-                  className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground focus-ring-soft"
-                >
-                  <Icon name={mostrarSenha ? "visibility_off" : "visibility"} className="text-lg" />
-                </button>
-              </div>
-            </div>
-
-            {erro && (
-              <div role="alert" aria-live="assertive" className={`flex items-start gap-2 rounded-xl border px-4 py-3 ${tomDoErro}`}>
-                <Icon name={erro.tom === "aviso" ? "schedule" : "error"} className="text-base shrink-0 mt-px" />
-                <p className="text-xs font-medium leading-relaxed">{erro.texto}</p>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full h-11 bg-primary hover:bg-primary/90 disabled:opacity-60 text-primary-foreground text-sm font-medium rounded-lg flex items-center justify-center gap-2 focus-ring-soft transition-colors"
-            >
-              {loading ? (
-                <>
-                  <span className="spinner" aria-hidden="true" />
-                  A entrar…
-                </>
-              ) : (
-                <>
-                  <Icon name="login" className="text-base" />
-                  Entrar
-                </>
-              )}
-            </button>
-          </form>
-
-          <p className="mt-6 text-center text-xs text-muted-foreground">
-            Ainda não tem conta?{" "}
-            <Link href="/registro" className="font-medium text-primary hover:underline">
-              Criar empresa
-            </Link>
-          </p>
-
-          <p className="mt-8 text-center text-[11px] text-muted-foreground lg:hidden">
-            © {new Date().getFullYear()} KAMGEST — Sistema de Gestão para Indústria Gráfica
-          </p>
+          <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} KAMGEST</p>
         </div>
-      </main>
+
+        <div className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
+          <div className="w-full max-w-sm">
+            <div className="mb-8 flex items-center justify-between">
+              <div className="flex items-center gap-3 lg:hidden">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-semibold">K</div>
+                <span className="text-sm font-semibold">KAMGEST</span>
+              </div>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={dark ? "Mudar para tema claro" : "Mudar para tema escuro"}
+                className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-lg border border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+              >
+                {dark ? <LuSun className="h-4 w-4" /> : <LuMoon className="h-4 w-4" />}
+              </button>
+            </div>
+
+            <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+              <div className="mb-6">
+                <h2 className="text-2xl font-semibold tracking-tight text-foreground">Entrar</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Use as suas credenciais para aceder ao sistema.</p>
+              </div>
+
+              <form onSubmit={handleLogin} className="space-y-4" noValidate>
+              <div className="space-y-1.5">
+                <label htmlFor="login-email" className={labelCls}>Email</label>
+                <div className="relative">
+                  <LuMail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    id="login-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => { setEmail(e.target.value); setErro(null); }}
+                    className={`${inputBaseCls} flex pl-9`}
+                    placeholder="nome@empresa.com"
+                    autoComplete="email"
+                    autoFocus
+                    disabled={loading}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="login-senha" className={labelCls}>Senha</label>
+                <div className="relative">
+                  <LuLock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    id="login-senha"
+                    type={mostrarSenha ? "text" : "password"}
+                    value={senha}
+                    onChange={(e) => { setSenha(e.target.value); setErro(null); }}
+                    className={`${inputBaseCls} flex pl-9 pr-10`}
+                    placeholder="••••••••"
+                    autoComplete="current-password"
+                    disabled={loading}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setMostrarSenha((v) => !v)}
+                    aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                    className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                  >
+                    {mostrarSenha ? <LuEyeOff className="h-4 w-4" /> : <LuEye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {erro && (
+                <div role="alert" aria-live="assertive" className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm ${erro.tom === "aviso" ? "border-warning/30 bg-warning/10 text-warning-ink" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>
+                  {erro.tom === "aviso" ? <LuClock className="mt-0.5 h-4 w-4 shrink-0" /> : <LuCircleAlert className="mt-0.5 h-4 w-4 shrink-0" />}
+                  <p>{erro.texto}</p>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 disabled:opacity-60"
+              >
+                {loading ? <span className="spinner" aria-hidden="true" /> : <LuLogIn className="h-4 w-4" />}
+                {loading ? "A entrar..." : "Entrar"}
+              </button>
+            </form>
+
+              <p className="mt-6 text-center text-sm text-muted-foreground">
+                Ainda não tem conta?{" "}
+                <Link href="/registro" className="font-medium text-foreground underline underline-offset-4 hover:text-primary">
+                  Criar empresa
+                </Link>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

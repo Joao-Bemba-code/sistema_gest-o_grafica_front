@@ -132,7 +132,7 @@ function PainelNotificacoes({ aberto, onFechar }) {
                     <LuTriangleAlert className="size-4" />
                   </span>
                   <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="truncate text-sm font-medium text-foreground">Login falhou — {a.email}</span>
+                    <span className="truncate text-xs font-semibold text-muted-foreground">Login falhou — {a.email}</span>
                     <span className="text-xs tabular-nums text-muted-foreground">
                       {a.createdAt ? new Date(a.createdAt).toLocaleString("pt-PT") : "—"}
                       {a.ip ? ` · ${a.ip}` : ""}
@@ -147,7 +147,7 @@ function PainelNotificacoes({ aberto, onFechar }) {
           <Link
             href="/suporte/acessos"
             onClick={onFechar}
-            className="flex h-8 w-full items-center justify-center rounded-lg border border-border bg-background text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            className="flex h-8 w-full items-center justify-center rounded-lg border border-border bg-background text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted"
           >
             Ver todos os acessos
           </Link>
@@ -252,7 +252,7 @@ export default function SuporteLayout({ children }) {
     setRecolhida(guardado);
   }, []);
 
-  // Não pedir dados protegidos no ecrã de login: a chamada ia sem token,
+  // Não pedir dados protegidos no ecrã de login: a requisição seguia sem token,
   // recebia 401 e o interceptor do axios apagava a sessão de suporte
   // (impedindo o técnico de voltar a entrar).
   useEffect(() => {
@@ -352,7 +352,7 @@ export default function SuporteLayout({ children }) {
                   <button
                     type="button"
                     aria-label="Pesquisar"
-                    className="hidden h-9 w-64 items-center rounded-lg border border-border bg-muted/50 pl-9 pr-3 text-left text-xs text-muted-foreground transition-colors hover:border-outline-variant hover:bg-card md:flex lg:w-80"
+                    className="hidden h-9 w-64 items-center rounded-lg border border-border bg-muted/50 pl-9 pr-3 text-left text-xs text-muted-foreground transition-colors hover:border-border hover:bg-card md:flex lg:w-80"
                   >
                     <LuSearch className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     Pesquisar na consola...

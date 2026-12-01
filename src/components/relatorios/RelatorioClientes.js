@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Icon from "@/components/Icon";
 import KpiCard from "@/components/ui/KpiCard";
+import { Card } from "@/components/ui/Card";
 import { Ledger, LedgerHeader, LedgerTable, LedgerTh, LedgerTr, LedgerTd, StatusBadge, LedgerEmpty } from "@/components/ui/Ledger";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { exportarRelatorioExcel, exportarRelatorioPDF } from "@/lib/relatoriosExport";
@@ -56,7 +57,7 @@ const ROTULOS_PERIODO = {
 const nomesMeses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 /* Paleta categórica de séries (1 por cliente). Cores com equivalente no tema
    usam tokens; os matizes sem token (sky, teal, purple, lime) ficam fixos. */
-const CORES = ["var(--data-1)", "#0ea5e9", "#14b8a6", "var(--data-3)", "#a855f7", "var(--data-6)", "var(--data-2)", "#84cc16"];
+const CORES = ["var(--data-1)", "var(--data-2)", "var(--data-3)", "var(--data-4)", "var(--data-5)", "var(--data-6)", "var(--data-1)", "var(--data-2)"];
 const COR_RELATORIO = "var(--data-1)";
 
 const FILTROS_INICIAIS = {
@@ -76,7 +77,7 @@ const FILTROS_INICIAIS = {
 };
 
 const selectCls =
-  "h-9 w-full rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/25";
+  "h-8 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
 export const preenchido = (v) => String(v ?? "").trim() !== "";
 
@@ -119,7 +120,7 @@ function opcoesDe(listaBase, clientes, campo) {
 function CampoFiltro({ label, children }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
       {children}
     </label>
   );
@@ -127,32 +128,32 @@ function CampoFiltro({ label, children }) {
 
 function CartaoGrafico({ icon, titulo, sub, children }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-card">
+    <Card>
       <div className="flex items-center gap-3 px-4 py-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted">
           <Icon name={icon} className="text-lg text-muted-foreground" />
         </span>
         <div className="min-w-0">
           <h3 className="truncate text-sm font-semibold text-foreground">{titulo}</h3>
-          {sub && <p className="truncate text-[11px] text-muted-foreground">{sub}</p>}
+          {sub && <p className="truncate text-xs text-muted-foreground">{sub}</p>}
         </div>
       </div>
       <div className="p-4">{children}</div>
-    </section>
+    </Card>
   );
 }
 
 function CartaoDistribuicao({ icon, titulo, sub, dados, total }) {
   const max = Math.max(...dados.map((d) => d.valor), 1);
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-card">
+    <Card>
       <div className="flex items-center gap-3 px-4 py-3">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted">
           <Icon name={icon} className="text-lg text-muted-foreground" />
         </span>
         <div className="min-w-0">
           <h3 className="truncate text-sm font-semibold text-foreground">{titulo}</h3>
-          {sub && <p className="truncate text-[11px] text-muted-foreground">{sub}</p>}
+          {sub && <p className="truncate text-xs text-muted-foreground">{sub}</p>}
         </div>
       </div>
       <div className="max-h-64 space-y-2.5 overflow-y-auto p-4 pr-2">
@@ -178,14 +179,14 @@ function CartaoDistribuicao({ icon, titulo, sub, dados, total }) {
           })
         )}
       </div>
-    </section>
+    </Card>
   );
 }
 
 function DicaTooltip({ active, payload, label }) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs">
+    <div className="rounded-[14px] border border-border bg-card px-3 py-2 text-xs shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
       <p className="font-semibold text-foreground">{label}</p>
       <p className="text-muted-foreground">
         Clientes registados: <span className="font-bold text-foreground">{payload[0].value}</span>
@@ -404,7 +405,7 @@ export default function RelatorioClientes({ clientes = [], org = {} }) {
   return (
     <section className="space-y-4">
       {/* ─────────── FILTROS ─────────── */}
-      <div className="rounded-xl border border-border bg-card p-4">
+      <div className="rounded-[14px] border border-border bg-card p-4 shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border bg-muted">
@@ -416,14 +417,14 @@ export default function RelatorioClientes({ clientes = [], org = {} }) {
             <button
               type="button"
               onClick={exportarPdf}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/30 hover:text-foreground"
             >
               <Icon name="picture_as_pdf" className="text-sm" /> Exportar PDF
             </button>
             <button
               type="button"
               onClick={exportarExcel}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/30 hover:text-foreground"
             >
               <Icon name="download" className="text-sm" /> Exportar Excel
             </button>
@@ -540,13 +541,13 @@ export default function RelatorioClientes({ clientes = [], org = {} }) {
         </div>
 
         {erroDatas && (
-          <p className="mt-2 text-[11px] font-medium text-destructive">
+          <p className="mt-2 text-xs font-medium text-destructive">
             A data inicial não pode ser posterior à data final.
           </p>
         )}
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             A mostrar <span className="font-medium text-foreground">{total}</span> de {clientesBase.length} clientes
             {filtros.unidade !== "todas" && (
               <> · Unidade {filtros.unidade} ({filtros.associacao === "todas" ? "principal ou secundária" : filtros.associacao})</>
@@ -556,7 +557,7 @@ export default function RelatorioClientes({ clientes = [], org = {} }) {
             <button
               type="button"
               onClick={limpar}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/30 hover:text-foreground"
             >
               <Icon name="close" className="text-sm text-primary" /> Limpar filtros
             </button>

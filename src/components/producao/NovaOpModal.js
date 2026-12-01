@@ -245,13 +245,13 @@ export default function NovaOpModal({ open, onClose, onCriada, prefill = null })
 
         {orcamento && (
           <>
-            <div className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 rounded-[14px] border border-border bg-muted/30 p-3 sm:grid-cols-3 shadow-sm">
               <div>
-                <p className="text-[11px] font-semibold text-muted-foreground">Cliente</p>
+                <p className="text-xs font-medium text-muted-foreground">Cliente</p>
                 <p className="text-sm text-foreground">{clienteLabel(orcamento.cliente)}</p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-muted-foreground">Artigo / Produto</p>
+                <p className="text-xs font-medium text-muted-foreground">Artigo / Produto</p>
                 {produtos.length > 0 ? (
                   <ul className="space-y-0.5">
                     {produtos.map((nome, i) => (
@@ -263,14 +263,14 @@ export default function NovaOpModal({ open, onClose, onCriada, prefill = null })
                 )}
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-muted-foreground">Tiragem</p>
+                <p className="text-xs font-medium text-muted-foreground">Tiragem</p>
                 <p className="text-sm text-foreground">{quantidade}</p>
               </div>
             </div>
 
             <div className="rounded-lg border border-border">
               <div className="flex items-center justify-between border-b border-border px-3 py-2">
-                <p className="text-[11px] font-semibold text-muted-foreground">Materiais da encomenda</p>
+                <p className="text-xs font-medium text-muted-foreground">Materiais da encomenda</p>
                 <span className="text-xs text-muted-foreground">{materiais.length} material(is)</span>
               </div>
               {materiais.length === 0 ? (
@@ -278,7 +278,7 @@ export default function NovaOpModal({ open, onClose, onCriada, prefill = null })
               ) : (
                 <div className="max-h-56 overflow-auto">
                   <table className="w-full text-sm">
-                    <thead className="sticky top-0 bg-muted/60 text-left text-[11px] text-muted-foreground">
+                    <thead className="h-8 sticky top-0 border-b border-border bg-muted/40 text-left text-xs text-muted-foreground">
                       <tr>
                         <th className="px-3 py-2 font-semibold">Material</th>
                         <th className="px-3 py-2 font-semibold">Quantidade</th>

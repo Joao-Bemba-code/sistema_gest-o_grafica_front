@@ -68,13 +68,13 @@ export default function SearchableSelect({ value, options, placeholder, required
         <span className={selecionado ? "text-foreground" : "text-muted-foreground"}>
           {selecionado ? (renderItem ? renderItem(selecionado) : selecionado.label || selecionado.nome) : (placeholder || "Seleccionar...")}
         </span>
-        <Icon name={aberto ? "expand_less" : "expand_more"} className="text-lg text-muted-foreground shrink-0" />
+        <Icon name={aberto ? "expand_less" : "expand_more"} className="text-base text-muted-foreground shrink-0" />
       </button>
 
       {aberto && (
-        <div className="absolute z-50 mt-1 w-full bg-card border border-border rounded-xl shadow-md overflow-hidden">
-          <div className="p-2 border-b border-border/60">
-            <div className="flex items-center gap-2 bg-muted/50 rounded-lg px-3 py-2">
+        <div className="absolute z-50 mt-1 w-full rounded-lg border border-border bg-popover shadow-[var(--shadow-dropdown)] overflow-hidden">
+          <div className="p-2 border-b border-border">
+            <div className="flex items-center gap-2 rounded-lg border border-input bg-background px-2.5 h-8">
               <Icon name="search" className="text-sm text-muted-foreground shrink-0" />
               <input
                 ref={inputRef}
@@ -82,7 +82,7 @@ export default function SearchableSelect({ value, options, placeholder, required
                 onChange={(e) => setBusca(e.target.value)}
                 onKeyDown={teclaDown}
                 placeholder="Pesquisar..."
-                className="flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
+                className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
                 autoFocus
               />
               {busca && (
@@ -105,8 +105,8 @@ export default function SearchableSelect({ value, options, placeholder, required
                   aria-selected={String(opt.id) === String(value)}
                   onMouseEnter={() => setIndice(i)}
                   onClick={() => selecionar(opt)}
-                  className={`w-full flex items-center gap-2 px-4 py-2.5 text-xs text-left transition-colors ${
-                    String(opt.id) === String(value) ? "bg-primary/10 text-primary font-semibold" : i === indice ? "bg-accent text-foreground" : "text-foreground hover:bg-accent"
+                  className={`w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors ${
+                    String(opt.id) === String(value) ? "bg-primary/5 text-foreground font-medium" : i === indice ? "bg-primary/5 text-foreground" : "text-foreground hover:bg-primary/5"
                   }`}
                 >
                   {renderItem ? renderItem(opt) : (

@@ -117,7 +117,7 @@ export default function BarraContexto({
             className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
               filtrosAbertos
                 ? "border-primary/40 bg-primary/10 text-primary"
-                : "border-border bg-card text-muted-foreground hover:text-foreground"
+                : "border-border bg-card text-muted-foreground hover:bg-muted/30 hover:text-foreground"
             }`}
           >
             <Icon name="filter_list" className="text-sm" /> Filtros
@@ -134,7 +134,7 @@ export default function BarraContexto({
             key={c.id}
             type="button"
             onClick={c.onRemove}
-            className="inline-flex h-7 max-w-[14rem] items-center gap-1 rounded-full border border-border bg-card px-2.5 text-[11px] text-foreground transition-colors hover:border-primary/40"
+            className="inline-flex h-7 max-w-[14rem] items-center gap-1 rounded-full border border-border bg-card px-2.5 text-xs text-foreground transition-colors hover:border-primary/40 hover:bg-muted/30"
             title={`Remover ${c.label}`}
           >
             <span className="truncate">{c.label}</span>
@@ -146,7 +146,7 @@ export default function BarraContexto({
           <button
             type="button"
             onClick={onLimpar}
-            className="inline-flex h-7 items-center px-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex h-7 items-center px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             Limpar
           </button>
@@ -158,7 +158,7 @@ export default function BarraContexto({
             data-vista-toggle
             onClick={onToggleVista}
             aria-expanded={vistaAberta}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/30 hover:text-foreground"
           >
             <Icon name="visibility" className="text-sm" /> Vista
             {nOcultos > 0 && <span className="font-mono text-[10px]">{nOcultos}</span>}
@@ -168,7 +168,7 @@ export default function BarraContexto({
       </div>
 
       {resumo && (
-        <p className="mt-1.5 text-[11px] text-muted-foreground">
+        <p className="mt-1.5 text-xs text-muted-foreground">
           A mostrar <span className="font-medium text-foreground">{resumo.mostrados}</span> de {resumo.total}{" "}
           {resumo.rotulo}
           {resumo.descricao && (

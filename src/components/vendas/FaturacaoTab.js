@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { inputCls } from "@/lib/formClasses";
 import Icon from "@/components/Icon";
 import {
   Ledger,
@@ -125,8 +126,7 @@ export default function FaturacaoTab({ faturas = [], todasFaturas = [], orcament
 
   const limpar = () => setFiltro(FILTRO_VAZIO);
 
-  const campoCls =
-    "h-9 w-full rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/25";
+  const campoCls = inputCls;
 
   return (
     <div className="space-y-4">
@@ -136,7 +136,7 @@ export default function FaturacaoTab({ faturas = [], todasFaturas = [], orcament
           { chave: "facturado", label: "Facturado", valor: formatKz(facturado), icone: "receipt_long", tom: "bg-primary/10 text-primary" },
           { chave: "pendencias", label: "Pendências", valor: formatKz(pendencias), icone: "schedule", tom: "bg-error/10 text-error" },
         ].map((k) => (
-          <div key={k.chave} className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+          <div key={k.chave} className="flex items-center gap-4 rounded-[14px] border border-border bg-card p-4 shadow-sm">
             <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${k.tom}`}>
               <Icon name={k.icone} className="text-xl" />
             </span>
@@ -153,7 +153,7 @@ export default function FaturacaoTab({ faturas = [], todasFaturas = [], orcament
           <p className="mb-2 text-xs font-semibold text-muted-foreground">Filtros</p>
           <div className="flex flex-wrap items-end gap-2.5">
             <label className="flex min-w-40 flex-1 flex-col gap-1 sm:flex-none">
-              <span className="text-[11px] font-medium text-muted-foreground">Cliente</span>
+              <span className="text-xs font-medium text-muted-foreground">Cliente</span>
               <select
                 value={filtro.cliente}
                 onChange={(e) => setFiltro((f) => ({ ...f, cliente: e.target.value }))}
@@ -167,7 +167,7 @@ export default function FaturacaoTab({ faturas = [], todasFaturas = [], orcament
             </label>
 
             <label className="flex min-w-36 flex-1 flex-col gap-1 sm:flex-none">
-              <span className="text-[11px] font-medium text-muted-foreground">Documento</span>
+              <span className="text-xs font-medium text-muted-foreground">Documento</span>
               <select
                 value={filtro.documento}
                 onChange={(e) => setFiltro((f) => ({ ...f, documento: e.target.value }))}
@@ -181,7 +181,7 @@ export default function FaturacaoTab({ faturas = [], todasFaturas = [], orcament
             </label>
 
             <label className="flex min-w-36 flex-1 flex-col gap-1 sm:flex-none">
-              <span className="text-[11px] font-medium text-muted-foreground">Estado</span>
+              <span className="text-xs font-medium text-muted-foreground">Estado</span>
               <select
                 value={filtro.estado}
                 onChange={(e) => setFiltro((f) => ({ ...f, estado: e.target.value }))}
@@ -198,7 +198,7 @@ export default function FaturacaoTab({ faturas = [], todasFaturas = [], orcament
               <button
                 type="button"
                 onClick={limpar}
-                className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60"
+                className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60"
               >
                 Limpar
               </button>

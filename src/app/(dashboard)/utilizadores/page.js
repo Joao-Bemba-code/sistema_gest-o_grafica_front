@@ -26,9 +26,7 @@ import { listar, criar, atualizar, listarPerfis, listarAcessos } from "@/service
 import ServicosExecutadosSection from "@/components/rh/ServicosExecutadosSection";
 import { getUsuario } from "@/services/auth";
 import { perfilLabel, MODULOS, ACOES, permissoesDoUsuario, podeAtual } from "@/lib/permissoes";
-
-const inputCls =
-  "w-full px-3 py-2.5 bg-background border border-input rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/30 transition-all";
+import { inputCls } from "@/lib/formClasses";
 
 const CAMPOS = [
   { value: "geral", label: "Todos os campos", obter: (u) => [u.nome, u.email, perfilLabel(u.perfil)].join(" ") },
@@ -38,7 +36,7 @@ const CAMPOS = [
 ];
 
 const tabClsBase = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
-const tabClsAtiva = "bg-primary font-semibold text-primary-foreground shadow-sm";
+const tabClsAtiva = "bg-accent text-foreground";
 const tabClsInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
 
 const perfilTom = (p) =>
@@ -324,7 +322,7 @@ export default function UtilizadoresPage() {
             {podeAtual("relatorios", "ver") && (
               <Link
                 href="/relatorios"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted/60"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-4 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60"
               >
                 <Icon name="description" className="text-base" /> Relatórios
               </Link>
@@ -332,7 +330,7 @@ export default function UtilizadoresPage() {
             <button
               type="button"
               onClick={abrirNovo}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
             >
               <Icon name="add" className="text-base" /> Novo Utilizador
             </button>
@@ -341,7 +339,7 @@ export default function UtilizadoresPage() {
       </div>
 
       {!admin ? (
-        <div className="rounded-xl border border-border bg-card p-10 text-center">
+        <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-10 text-center">
           <Icon name="lock" className="text-4xl text-muted-foreground/30 block mx-auto mb-3" />
           <p className="text-sm font-normal text-foreground">Acesso restrito</p>
           <p className="text-xs text-muted-foreground mt-1">
@@ -381,7 +379,7 @@ export default function UtilizadoresPage() {
                 value={estadoFiltro}
                 onChange={(e) => setEstadoFiltro(e.target.value)}
                 aria-label="Filtrar por estado"
-                className="h-8 rounded-lg border border-border bg-card px-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25 cursor-pointer"
+                className="h-8 rounded-lg border border-border bg-card px-2 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer"
               >
                 <option value="todos">Todos os estados</option>
                 <option value="ativo">Activos</option>
@@ -392,7 +390,7 @@ export default function UtilizadoresPage() {
                 onChange={(e) => setFiltro((f) => ({ ...f, termo: e.target.value }))}
                 placeholder="Pesquisar..."
                 aria-label="Pesquisar utilizadores"
-                className="h-8 min-w-0 ml-auto w-full basis-40 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-primary/25 transition-colors sm:w-64 sm:basis-auto"
+                className="h-8 min-w-0 ml-auto w-full basis-40 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 transition-colors sm:w-64 sm:basis-auto"
               />
               {(filtro.termo || estadoFiltro !== "todos" || perfilFiltro !== "todos") && (
                 <button
@@ -402,7 +400,7 @@ export default function UtilizadoresPage() {
                     setEstadoFiltro("todos");
                     setPerfilFiltro("todos");
                   }}
-                  className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-2.5 text-sm font-medium text-foreground whitespace-nowrap transition-colors hover:bg-muted/60"
+                  className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-muted-foreground whitespace-nowrap transition-colors hover:bg-muted/60"
                 >
                   Limpar
                 </button>
@@ -491,19 +489,19 @@ export default function UtilizadoresPage() {
           >
             <form id="form-usuario" onSubmit={aoSubmeter} className="space-y-4">
               <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Nome *</label>
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Nome *</label>
                 <input required className={inputCls} value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} placeholder="Nome completo" />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Email *</label>
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Email *</label>
                 <input type="email" required className={inputCls} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="email@empresa.angola" />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{modal.edicao ? "Senha (deixe vazio para manter)" : "Senha *"}</label>
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{modal.edicao ? "Senha (deixe vazio para manter)" : "Senha *"}</label>
                 <input type="password" className={inputCls} value={form.senha} onChange={(e) => setForm({ ...form, senha: e.target.value })} placeholder="••••••••" />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Perfil</label>
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Perfil</label>
                 <select className={inputCls} value={form.perfil} onChange={(e) => setForm({ ...form, perfil: e.target.value })}>
                   {perfis.map((p) => (
                     <option key={p.valor} value={p.valor}>{p.label}</option>
@@ -515,10 +513,10 @@ export default function UtilizadoresPage() {
               </div>
 
               {form.perfil !== "admin" && (
-                <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+                <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-4 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-sm font-normal text-foreground">Permissões personalizadas</p>
+                      <p className="text-sm font-semibold text-foreground">Permissões personalizadas</p>
                       <p className="text-[11px] text-muted-foreground mt-0.5">
                         Se ativadas, sobrepõem o perfil por defeito. Use as ações Ver, Criar, Editar, Eliminar e Aprovar por módulo.
                       </p>
@@ -534,7 +532,7 @@ export default function UtilizadoresPage() {
                       aria-pressed={permPersonalizadas}
                       aria-label="Ativar permissões personalizadas"
                     >
-                      <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${permPersonalizadas ? "left-[22px]" : "left-0.5"}`} />
+                      <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-card shadow-sm transition-all ${permPersonalizadas ? "left-[22px]" : "left-0.5"}`} />
                     </button>
                   </div>
 
@@ -544,15 +542,15 @@ export default function UtilizadoresPage() {
                     return (
                       <div className="space-y-1.5 max-h-64 overflow-y-auto custom-scrollbar pr-1">
                         <div className="grid grid-cols-[1fr_repeat(5,44px)] gap-2 items-center">
-                          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Módulo</span>
+                          <span className="text-xs font-medium text-muted-foreground tracking-wider">Módulo</span>
                           {acoesEditor.map((a) => (
-                            <span key={a.valor} className="text-center text-[10px] font-bold text-muted-foreground uppercase tracking-wider" title={a.label}>{a.valor.slice(0, 3)}</span>
+                            <span key={a.valor} className="text-center text-xs font-medium text-muted-foreground tracking-wider" title={a.label}>{a.valor.slice(0, 3)}</span>
                           ))}
                         </div>
                         {MODULOS.map((m) => {
                           const acessivel = !!perfilBase?.[m.valor]?.ver;
                           return (
-                            <div key={m.valor} className="grid grid-cols-[1fr_repeat(5,44px)] gap-2 items-center py-1 border-b border-border/10 last:border-0">
+                            <div key={m.valor} className="grid grid-cols-[1fr_repeat(5,44px)] gap-2 items-center py-1 border-b border-border hover:bg-muted/30 last:border-0">
                               <span className="text-[12px] font-medium text-foreground truncate flex items-center gap-1.5">
                                 <button
                                   type="button"
@@ -575,7 +573,7 @@ export default function UtilizadoresPage() {
                                 >
                                   <input
                                     type="checkbox"
-                                    className="h-4 w-4 accent-[var(--color-primary)] cursor-pointer"
+                                    className="h-4 w-4 accent-primary cursor-pointer"
                                     checked={!!permissoes?.[m.valor]?.[a.valor]}
                                     onChange={() => setPermissoes((p) => alternarPermissao(p, m.valor, a.valor))}
                                   />
@@ -610,13 +608,13 @@ export default function UtilizadoresPage() {
             ) : (
               <div className="max-h-[380px] overflow-y-auto space-y-2">
                 {acessos.map((a) => (
-                  <div key={a.id} className="p-3 border border-border/10 rounded-lg flex items-start gap-3">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${a.sucesso ? "bg-success/15 text-success" : "bg-[var(--color-error)]/15 text-[var(--color-error)]"}`}>
+                  <div key={a.id} className="p-3 border border-border rounded-[14px] flex items-start gap-3 transition-colors hover:bg-muted/30">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${a.sucesso ? "bg-success/15 text-success" : "bg-error/15 text-error"}`}>
                       <Icon name={a.sucesso ? "login" : "login_cancel"} className="text-[16px]" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-sm font-medium text-foreground break-words">{a.sucesso ? "Acesso com sucesso" : "Tentativa falhada"}</p>
+                        <p className="text-xs font-semibold text-muted-foreground break-words">{a.sucesso ? "Acesso com sucesso" : "Tentativa falhada"}</p>
                         <StatusBadge tom={a.sucesso ? "success" : "neutral"} className="shrink-0 whitespace-nowrap">{a.sucesso ? "OK" : "Falha"}</StatusBadge>
                       </div>
                       <p className="text-[11px] text-muted-foreground mt-0.5">{formatarDataHora(a.createdAt)}</p>

@@ -40,12 +40,12 @@ function BarChart({ dados }) {
     <div className="flex items-end gap-1.5 h-44 px-1">
       {dados.map((b, i) => (
         <div key={i} className="flex flex-col items-center justify-end flex-1 h-full gap-1.5" title={`${b.label}: ${b.value}`}>
-          <span className="text-[9px] font-bold text-foreground">{b.value || ""}</span>
+          <span className="text-xs font-bold text-foreground">{b.value || ""}</span>
           <div
             className="w-full max-w-[30px] rounded-t-md bg-primary transition-colors duration-500"
             style={{ height: `${Math.max((b.value / max) * 100, 3)}%` }}
           />
-          <span className="text-[9px] font-semibold text-muted-foreground uppercase">{b.label}</span>
+          <span className="text-xs font-semibold text-muted-foreground uppercase">{b.label}</span>
         </div>
       ))}
     </div>
@@ -243,7 +243,7 @@ export default function OrcamentosPage() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/orcamentos/novo">
-              <button className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium shadow-sm hover:bg-primary/90 transition-colors">
+              <button className="inline-flex h-8 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
                 <Icon name="add" className="text-[16px]" /> Novo Orçamento
               </button>
             </Link>
@@ -294,7 +294,7 @@ export default function OrcamentosPage() {
               const pct = orcamentos.length ? Math.round((qtd / orcamentos.length) * 100) : 0;
               return (
                 <div key={estado} className="space-y-1">
-                  <div className="flex justify-between items-center text-[11px]">
+                  <div className="flex justify-between items-center text-xs">
                     <span className="font-semibold text-muted-foreground capitalize flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full" style={{ backgroundColor: estadoCor[estado] }} />
                       {estado}
@@ -331,13 +331,13 @@ export default function OrcamentosPage() {
           <table className="w-full text-sm hidden md:table">
             <thead>
               <tr className="border-b bg-muted/50">
-                <th className="text-left px-4 py-3 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Nº</th>
-                <th className="text-left px-4 py-3 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Data</th>
-                <th className="text-left px-4 py-3 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Cliente</th>
-                <th className="text-left px-4 py-3 text-[10px] font-bold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">Produto</th>
-                <th className="text-right px-4 py-3 text-[10px] font-bold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">Total</th>
-                <th className="text-center px-4 py-3 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Estado</th>
-                <th className="text-right px-4 py-3 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Ações</th>
+                <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wider">Nº</th>
+                <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wider">Data</th>
+                <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wider">Cliente</th>
+                <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground tracking-wider hidden lg:table-cell">Produto</th>
+                <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground tracking-wider hidden lg:table-cell">Total</th>
+                <th className="text-center px-4 py-3 text-xs font-medium text-muted-foreground tracking-wider">Estado</th>
+                <th className="text-right px-4 py-3 text-xs font-medium text-muted-foreground tracking-wider">Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -349,7 +349,7 @@ export default function OrcamentosPage() {
                   <td className="px-4 py-3 text-muted-foreground hidden lg:table-cell">{o.especificacao?.produto || "—"}</td>
                   <td className="px-4 py-3 font-bold hidden lg:table-cell text-foreground text-right">{formatKz(o.total || o.subtotal + o.valorIva)}</td>
                   <td className="px-4 py-3 text-center">
-                    <Badge variant={estadoColors[o.estado] || "secondary"} className="text-[10px]">{o.estado}</Badge>
+                    <Badge variant={estadoColors[o.estado] || "secondary"} className="text-xs">{o.estado}</Badge>
                   </td>
                   <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-end gap-1">
@@ -357,7 +357,7 @@ export default function OrcamentosPage() {
                         value={o.estado}
                         onChange={(e) => handleMudarEstado(o, e.target.value)}
                         title="Mudar estado"
-                        className="px-2 py-1.5 bg-background border border-input rounded-lg text-[11px] font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer"
+                        className="px-2 py-1.5 bg-background border-input rounded-lg text-xs font-medium text-foreground outline-none focus:ring-[3px] focus:ring-ring/50 cursor-pointer"
                       >
                         {ESTADOS_SELECIONAVEIS.map((s) => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
                       </select>
@@ -381,11 +381,11 @@ export default function OrcamentosPage() {
                   <div className="flex justify-between items-start">
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-foreground">{o.numero || o.id}</p>
-                      <p className="text-[10px] text-muted-foreground">{o.cliente?.nome || "—"} · {o.especificacao?.produto || "—"}</p>
-                      <p className="text-[10px] text-muted-foreground">{new Date(o.data).toLocaleDateString("pt-BR")}</p>
+                      <p className="text-xs text-muted-foreground">{o.cliente?.nome || "—"} · {o.especificacao?.produto || "—"}</p>
+                      <p className="text-xs text-muted-foreground">{new Date(o.data).toLocaleDateString("pt-BR")}</p>
                     </div>
                     <div className="text-right shrink-0">
-                      <Badge variant={estadoColors[o.estado] || "secondary"} className="text-[10px]">{o.estado}</Badge>
+                      <Badge variant={estadoColors[o.estado] || "secondary"} className="text-xs">{o.estado}</Badge>
                       <p className="text-xs font-bold text-foreground mt-1">{formatKz(o.total || o.subtotal + o.valorIva)}</p>
                     </div>
                   </div>
@@ -394,7 +394,7 @@ export default function OrcamentosPage() {
                       value={o.estado}
                       onChange={(e) => handleMudarEstado(o, e.target.value)}
                       title="Mudar estado"
-                      className="px-2 py-1.5 bg-background border border-input rounded-lg text-[11px] font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer"
+                      className="px-2 py-1.5 bg-background border-input rounded-lg text-xs font-medium text-foreground outline-none focus:ring-[3px] focus:ring-ring/50 cursor-pointer"
                     >
                       {ESTADOS_SELECIONAVEIS.map((s) => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
                     </select>
@@ -426,7 +426,7 @@ export default function OrcamentosPage() {
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-3">
-                  <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Dados do Cliente</h3>
+                  <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Dados do Cliente</h3>
                   <div className="space-y-1.5 text-sm">
                     {["Nome", "Empresa", "NIF", "Telefone", "Email"].map((campo) => (
                       <div key={campo} className="flex justify-between">
@@ -437,7 +437,7 @@ export default function OrcamentosPage() {
                   </div>
                 </div>
                 <div className="space-y-3">
-                  <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Especificação Técnica</h3>
+                  <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Especificação Técnica</h3>
                   {entradasEspecificacao(o.especificacao).length > 0 ? (
                     <div className="space-y-1.5 text-sm">
                       {entradasEspecificacao(o.especificacao).map((e) => (
@@ -454,15 +454,15 @@ export default function OrcamentosPage() {
               </div>
 
               <div>
-                <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Descrição dos Serviços</h3>
-                <div className="overflow-x-auto rounded-xl border">
+                <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Descrição dos Serviços</h3>
+                <div className="overflow-x-auto rounded-[14px] border border-border">
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b bg-muted/50">
-                        <th className="text-left px-3 py-2 font-bold text-muted-foreground uppercase">Descrição</th>
-                        <th className="text-center px-3 py-2 font-bold text-muted-foreground uppercase">Qtd</th>
-                        <th className="text-right px-3 py-2 font-bold text-muted-foreground uppercase">Valor Unit.</th>
-                        <th className="text-right px-3 py-2 font-bold text-muted-foreground uppercase">Total</th>
+                        <th className="text-left px-3 py-2 font-medium text-muted-foreground uppercase">Descrição</th>
+                        <th className="text-center px-3 py-2 font-medium text-muted-foreground uppercase">Qtd</th>
+                        <th className="text-right px-3 py-2 font-medium text-muted-foreground uppercase">Valor Unit.</th>
+                        <th className="text-right px-3 py-2 font-medium text-muted-foreground uppercase">Total</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -487,14 +487,14 @@ export default function OrcamentosPage() {
 
                 {(o.itens || []).filter((it) => (it.materiais || []).length).length > 0 && (
                   <div className="mt-4 space-y-3">
-                    <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Materiais por item</h4>
+                    <h4 className="text-xs font-medium text-muted-foreground tracking-wider">Materiais por item</h4>
                     {(o.itens || []).filter((it) => (it.materiais || []).length).map((it) => {
                       const custoUn = (it.materiais || []).reduce((s, m) => s + (Number(m.quantidade) || 0) * (Number(m.custo_unit) || 0), 0);
                       return (
-                        <div key={it.id || it.descricao} className="rounded-xl border p-3">
+                        <div key={it.id || it.descricao} className="rounded-[14px] border border-border p-3 shadow-sm">
                           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <p className="text-xs font-bold text-foreground">{it.descricao}</p>
-                            <p className="text-[10px] text-muted-foreground">
+                            <p className="text-xs text-muted-foreground">
                               Custo materiais/un.: <span className="font-bold text-foreground">{formatKz(custoUn)}</span>
                             </p>
                           </div>
@@ -502,11 +502,11 @@ export default function OrcamentosPage() {
                             <table className="w-full text-xs">
                               <thead>
                                 <tr className="border-b bg-muted/50">
-                                  <th className="text-left px-2 py-1.5 font-bold text-muted-foreground uppercase">Material</th>
-                                  <th className="text-center px-2 py-1.5 font-bold text-muted-foreground uppercase">Qtd/un.</th>
-                                  <th className="text-right px-2 py-1.5 font-bold text-muted-foreground uppercase">Preço Venda</th>
-                                  <th className="text-right px-2 py-1.5 font-bold text-muted-foreground uppercase">Total</th>
-                                  <th className="text-center px-2 py-1.5 font-bold text-muted-foreground uppercase">Estoque</th>
+                                  <th className="text-left px-2 py-1.5 font-medium text-muted-foreground uppercase">Material</th>
+                                  <th className="text-center px-2 py-1.5 font-medium text-muted-foreground uppercase">Qtd/un.</th>
+                                  <th className="text-right px-2 py-1.5 font-medium text-muted-foreground uppercase">Preço Venda</th>
+                                  <th className="text-right px-2 py-1.5 font-medium text-muted-foreground uppercase">Total</th>
+                                  <th className="text-center px-2 py-1.5 font-medium text-muted-foreground uppercase">Estoque</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -518,8 +518,8 @@ export default function OrcamentosPage() {
                                     <td className="px-2 py-1.5 text-right font-semibold text-foreground">{formatKz(m.custo_total || (Number(m.quantidade) * Number(m.custo_unit)))}</td>
                                     <td className="px-2 py-1.5 text-center">
                                       {m.mover_estoque
-                                        ? <Badge variant="success" className="text-[9px]">Move estoque</Badge>
-                                        : <Badge variant="outline" className="text-[9px]">Não move</Badge>}
+                                        ? <Badge variant="success" className="text-xs">Move estoque</Badge>
+                                        : <Badge variant="outline" className="text-xs">Não move</Badge>}
                                     </td>
                                   </tr>
                                 ))}
@@ -534,17 +534,17 @@ export default function OrcamentosPage() {
 
                 {(o.servicos || []).length > 0 && (
                   <div className="mt-4 space-y-3">
-                    <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Serviços (Mão de Obra)</h4>
-                    <div className="overflow-x-auto rounded-xl border">
+                    <h4 className="text-xs font-medium text-muted-foreground tracking-wider">Serviços (Mão de Obra)</h4>
+                    <div className="overflow-x-auto rounded-[14px] border border-border">
                       <table className="w-full text-xs min-w-[500px]">
                         <thead>
                           <tr className="border-b bg-muted/50">
-                            <th className="text-left px-3 py-2 font-bold text-muted-foreground uppercase">Descrição</th>
-                            <th className="text-center px-3 py-2 font-bold text-muted-foreground uppercase">MOB</th>
-                            <th className="text-center px-3 py-2 font-bold text-muted-foreground uppercase">Prazo</th>
-                            <th className="text-center px-3 py-2 font-bold text-muted-foreground uppercase">Duração</th>
-                            <th className="text-right px-3 py-2 font-bold text-muted-foreground uppercase">Val./Hora</th>
-                            <th className="text-right px-3 py-2 font-bold text-muted-foreground uppercase">Total</th>
+                            <th className="text-left px-3 py-2 font-medium text-muted-foreground uppercase">Descrição</th>
+                            <th className="text-center px-3 py-2 font-medium text-muted-foreground uppercase">MOB</th>
+                            <th className="text-center px-3 py-2 font-medium text-muted-foreground uppercase">Prazo</th>
+                            <th className="text-center px-3 py-2 font-medium text-muted-foreground uppercase">Duração</th>
+                            <th className="text-right px-3 py-2 font-medium text-muted-foreground uppercase">Val./Hora</th>
+                            <th className="text-right px-3 py-2 font-medium text-muted-foreground uppercase">Total</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -575,17 +575,17 @@ export default function OrcamentosPage() {
                   { label: "Prazo de Execução", value: o.prazoExecucao },
                   { label: "Condições de Pagamento", value: o.condicoesPagamento },
                 ].map((item) => (
-                  <div key={item.label} className="bg-muted/50 rounded-xl p-3">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">{item.label}</p>
+                  <div key={item.label} className="bg-muted/50 rounded-[14px] p-3 shadow-sm">
+                    <p className="text-xs font-medium text-muted-foreground mb-1">{item.label}</p>
                     <p className="font-medium text-foreground">{item.value}</p>
                   </div>
                 ))}
-                <div className="bg-muted/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Estado</p>
+                <div className="bg-muted/50 rounded-[14px] p-3 shadow-sm">
+                  <p className="text-xs font-medium text-muted-foreground mb-1">Estado</p>
                   <select
                     value={o.estado}
                     onChange={(e) => handleMudarEstado(o, e.target.value)}
-                    className="w-full px-2 py-1.5 bg-background border border-input rounded-lg text-xs font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer"
+                    className="w-full px-2 py-1.5 bg-background border-input rounded-lg text-xs font-medium text-foreground outline-none focus:ring-[3px] focus:ring-ring/50 cursor-pointer"
                   >
                     {ESTADOS_SELECIONAVEIS.map((s) => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
                   </select>
@@ -593,8 +593,8 @@ export default function OrcamentosPage() {
               </div>
 
               {o.observacoes && (
-                <div className="bg-muted/50 rounded-xl p-3">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Observações</p>
+                <div className="bg-muted/50 rounded-[14px] p-3 shadow-sm">
+                  <p className="text-xs font-medium text-muted-foreground mb-1">Observações</p>
                   <p className="text-foreground text-sm">{o.observacoes}</p>
                 </div>
               )}
@@ -627,7 +627,7 @@ export default function OrcamentosPage() {
         }
       >
         <label className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
             Motivo da anulação *
           </span>
           <textarea
@@ -635,7 +635,7 @@ export default function OrcamentosPage() {
             onChange={(e) => setMotivoAnulacao(e.target.value)}
             rows={3}
             placeholder="Indique o motivo da anulação"
-            className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/25"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50"
           />
         </label>
       </ConfirmDialog>

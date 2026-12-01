@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { inputCls } from "@/lib/formClasses";
 import Icon from "@/components/Icon";
 import {
   Ledger,
@@ -135,35 +136,34 @@ export default function OrcamentosTab({ orcamentos = [], onAbrir, onEditar, onAn
 
   const limpar = () => setFiltro(FILTRO_VAZIO);
 
-  const campoCls =
-    "h-9 w-full rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/25";
+  const campoCls = inputCls;
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+      <div className="flex flex-wrap gap-3">
         {[
           { chave: "calculo", icone: "calculate", tom: "bg-primary/10 text-primary" },
           { chave: "aprovado", icone: "task_alt", tom: "bg-success/10 text-success" },
           { chave: "expirado", icone: "hourglass_top", tom: "bg-warning/10 text-warning" },
         ].map((k) => (
-          <div key={k.chave} className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
-            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${k.tom}`}>
-              <Icon name={k.icone} className="text-xl" />
+          <div key={k.chave} className="flex w-full items-center gap-3 rounded-[14px] border border-border bg-card p-3 shadow-sm sm:w-72">
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${k.tom}`}>
+              <Icon name={k.icone} className="text-lg" />
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-muted-foreground">{META_ESTADO[k.chave].rotulo}</p>
-              <p className="text-2xl font-black leading-tight tracking-tight text-foreground tabular-nums">{contagem[k.chave]}</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{META_ESTADO[k.chave].rotulo}</p>
+              <p className="text-xl font-black leading-tight tracking-tight text-foreground tabular-nums">{contagem[k.chave]}</p>
             </div>
           </div>
         ))}
       </div>
 
       <Ledger rotulo="Orçamentos ledger">
-        <div className="border-b border-border bg-muted/30 px-4 py-3">
-          <p className="mb-2 text-xs font-semibold text-muted-foreground">Filtros</p>
+        <div className="border-b border-border bg-muted/40 px-4 py-3">
+          <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">Filtros</p>
           <div className="flex flex-wrap items-end gap-2.5">
             <label className="flex min-w-40 flex-1 flex-col gap-1 sm:flex-none">
-              <span className="text-[11px] font-medium text-muted-foreground">Cliente</span>
+              <span className="text-xs font-medium text-muted-foreground">Cliente</span>
               <select
                 value={filtro.cliente}
                 onChange={(e) => setFiltro((f) => ({ ...f, cliente: e.target.value }))}
@@ -177,7 +177,7 @@ export default function OrcamentosTab({ orcamentos = [], onAbrir, onEditar, onAn
             </label>
 
             <label className="flex min-w-40 flex-1 flex-col gap-1 sm:flex-none">
-              <span className="text-[11px] font-medium text-muted-foreground">Artigo</span>
+              <span className="text-xs font-medium text-muted-foreground">Artigo</span>
               <select
                 value={filtro.artigo}
                 onChange={(e) => setFiltro((f) => ({ ...f, artigo: e.target.value }))}
@@ -191,7 +191,7 @@ export default function OrcamentosTab({ orcamentos = [], onAbrir, onEditar, onAn
             </label>
 
             <label className="flex min-w-36 flex-1 flex-col gap-1 sm:flex-none">
-              <span className="text-[11px] font-medium text-muted-foreground">Estado</span>
+              <span className="text-xs font-medium text-muted-foreground">Estado</span>
               <select
                 value={filtro.estado}
                 onChange={(e) => setFiltro((f) => ({ ...f, estado: e.target.value }))}
@@ -208,7 +208,7 @@ export default function OrcamentosTab({ orcamentos = [], onAbrir, onEditar, onAn
               <button
                 type="button"
                 onClick={limpar}
-                className="inline-flex h-9 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60"
+                className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60"
               >
                 Limpar
               </button>

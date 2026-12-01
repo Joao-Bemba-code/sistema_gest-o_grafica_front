@@ -344,7 +344,7 @@ export default function OrdensTab() {
           <div
             key={k.label}
             className={cn(
-              "flex items-center gap-3 rounded-lg border border-border bg-card p-3.5 shadow-xs",
+              "flex items-center gap-3 rounded-[14px] border border-border bg-card p-3.5 shadow-xs",
               k.alerta && "border-error/25"
             )}
           >
@@ -352,7 +352,7 @@ export default function OrdensTab() {
               <Icon name={k.icone} className="text-lg" />
             </span>
             <div className="min-w-0">
-              <p className={cn("block text-[11px] font-medium leading-tight", k.alerta ? "text-error" : "text-muted-foreground")}>{k.label}</p>
+              <p className={cn("block text-xs font-medium leading-tight", k.alerta ? "text-error" : "text-muted-foreground")}>{k.label}</p>
               <p className={cn("text-xl font-bold leading-tight tabular-nums", k.alerta ? "text-error" : "text-foreground")}>{k.valor}</p>
             </div>
           </div>
@@ -369,7 +369,7 @@ export default function OrdensTab() {
               onClick={() => setStatusFiltro(s.value)}
               className={cn(
                 "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
-                ativo ? "bg-primary font-semibold text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                ativo ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
               )}
             >
               {s.label}
@@ -433,14 +433,14 @@ export default function OrdensTab() {
                       <LedgerTd>
                         <span className="flex flex-wrap items-center gap-1">
                           {atrasada ? (
-                            <StatusBadge tom="neutral" className="border-transparent bg-error/15 px-2.5 py-0.5 text-[11px] font-semibold text-error">
+                            <StatusBadge tom="neutral" className="border-transparent bg-error/15 px-2.5 py-0.5 text-xs font-semibold text-error">
                               Atrasada
                             </StatusBadge>
                           ) : (
-                            <StatusBadge tom="neutral" className={cn("px-2.5 py-0.5 text-[11px] font-semibold", sc.badge)}>{sc.label}</StatusBadge>
+                            <StatusBadge tom="neutral" className={cn("px-2.5 py-0.5 text-xs font-semibold", sc.badge)}>{sc.label}</StatusBadge>
                           )}
                           {matSit && matSit !== SITUACAO_MATERIAL.sem_material && matSit !== SITUACAO_MATERIAL.material_liberado && (
-                            <StatusBadge tom="neutral" className="border-transparent bg-error/15 px-2.5 py-0.5 text-[11px] font-semibold text-error">
+                            <StatusBadge tom="neutral" className="border-transparent bg-error/15 px-2.5 py-0.5 text-xs font-semibold text-error">
                               Material por libertar
                             </StatusBadge>
                           )}
@@ -491,11 +491,11 @@ export default function OrdensTab() {
           return (
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <StatusBadge tom="neutral" className={cn("px-2.5 py-0.5 text-[11px] font-semibold", statusConfig[opDetalhe.status]?.badge || "border-transparent bg-muted text-muted-foreground")}>
+                <StatusBadge tom="neutral" className={cn("px-2.5 py-0.5 text-xs font-semibold", statusConfig[opDetalhe.status]?.badge || "border-transparent bg-muted text-muted-foreground")}>
                   {sc?.label || opDetalhe.status}
                 </StatusBadge>
                 {matSit && matSit !== SITUACAO_MATERIAL.sem_material && matSit !== SITUACAO_MATERIAL.material_liberado && (
-                  <StatusBadge tom="neutral" className="border-transparent bg-error/15 px-2.5 py-0.5 text-[11px] font-semibold text-error">Material por libertar</StatusBadge>
+                  <StatusBadge tom="neutral" className="border-transparent bg-error/15 px-2.5 py-0.5 text-xs font-semibold text-error">Material por libertar</StatusBadge>
                 )}
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
@@ -518,7 +518,7 @@ export default function OrdensTab() {
 
               {Array.isArray(opDetalhe.reserva_estoques) && opDetalhe.reserva_estoques.length > 0 && (
                 <div>
-                  <p className="mb-2 text-[11px] font-semibold text-muted-foreground">Materiais reservados</p>
+                  <p className="mb-2 text-xs font-medium text-muted-foreground">Materiais reservados</p>
                   <div className="space-y-1.5">
                     {opDetalhe.reserva_estoques.map((r) => {
                       const rc = reservaEstado[r.estado] || { label: r.estado, tom: "neutral" };
@@ -552,7 +552,7 @@ export default function OrdensTab() {
                 </div>
               )}
               {matSit === SITUACAO_MATERIAL.sem_material && (
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 px-4 py-3">
+                <div className="flex items-center justify-between gap-3 rounded-[14px] border border-border bg-muted/30 px-4 py-3 shadow-sm">
                   <p className="text-xs text-foreground">
                     Nenhum material reservado nesta OP. Se o trabalho levar material do estoque,
                     submete já a requisição — o estoque aprova e regista a saída.
@@ -572,7 +572,7 @@ export default function OrdensTab() {
                       <strong>{opDetalhe.solicitado_por || "—"}</strong> — a saída de stock só é registada após aprovação no estoque.
                     </p>
                     {podeAprovar && (
-                      <p className="text-[11px] text-muted-foreground mt-0.5">Tem permissão para aprovar esta requisição.</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">Tem permissão para aprovar esta requisição.</p>
                     )}
                   </div>
                   {podeAprovar && (

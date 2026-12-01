@@ -66,7 +66,7 @@ function formatDataHora(v) {
 
 function SubTitulo({ children }) {
   return (
-    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+    <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-primary">
       {children}
     </p>
   );
@@ -141,7 +141,7 @@ export default function PropostaHistoricoModal({ proposta, eventos = [], carrega
                   value={tipoFiltro}
                   onChange={(e) => setTipoFiltro(e.target.value)}
                   aria-label="Tipo de registo"
-                  className="h-8 rounded-lg border border-border bg-card px-2 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+                  className="h-8 rounded-lg border-border bg-card px-2 text-xs text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   {GRUPOS.map((g) => (
                     <option key={g.value} value={g.value}>{g.rotulo}</option>
@@ -152,7 +152,7 @@ export default function PropostaHistoricoModal({ proposta, eventos = [], carrega
                   onChange={(e) => setTermoFiltro(e.target.value)}
                   placeholder="Pesquisar…"
                   aria-label="Pesquisar no histórico"
-                  className="h-8 w-36 rounded-lg border border-border bg-card px-2 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+                  className="h-8 w-36 rounded-lg border border-border bg-card px-2 text-xs text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 />
               </div>
             )}
@@ -173,7 +173,7 @@ export default function PropostaHistoricoModal({ proposta, eventos = [], carrega
               {visiveis.map((e) => {
                 const info = ROTULO_EVENTO[e.chave] || { icone: "info", tom: "info", texto: e.chave };
                 return (
-                  <div key={`${e.chave}-${e.id}-${e.data || ""}`} className="flex items-start gap-2.5 rounded-lg border border-border/60 p-2.5">
+                  <div key={`${e.chave}-${e.id}-${e.data || ""}`} className="flex items-start gap-2.5 rounded-[14px] border border-border/60 p-2.5 shadow-sm">
                     <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${TOM_FUNDO[info.tom]}`}>
                       <Icon name={info.icone} className={`text-[16px] ${TOM_TEXTO[info.tom]}`} />
                     </div>
@@ -183,10 +183,10 @@ export default function PropostaHistoricoModal({ proposta, eventos = [], carrega
                         {info.texto}
                       </p>
                       {e.observacao && (
-                        <p className="mt-0.5 break-words text-[10px] text-muted-foreground">{e.observacao}</p>
+                        <p className="mt-0.5 break-words text-xs text-muted-foreground">{e.observacao}</p>
                       )}
                     </div>
-                    <span className="shrink-0 whitespace-nowrap text-[10px] text-muted-foreground">
+                    <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
                       {formatDataHora(e.data)}
                     </span>
                   </div>

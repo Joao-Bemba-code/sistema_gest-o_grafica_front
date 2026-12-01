@@ -117,7 +117,7 @@ export default function MaquinaModal({ open, maquinaId, onClose, onSaved }) {
                   Mudança de estado: {estadoMaquinaCfg[estadoOriginal]?.label || estadoOriginal} → {estadoMaquinaCfg[form.estado]?.label || form.estado}
                 </p>
                 <input
-                  className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                  className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs outline-none focus:ring-[3px] focus:ring-ring/50 transition-all"
                   placeholder="Motivo da mudança de estado (opcional)"
                   value={motivoEstado}
                   onChange={(e) => setMotivoEstado(e.target.value)}

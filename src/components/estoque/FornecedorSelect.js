@@ -116,7 +116,7 @@ export default function FornecedorSelect({ value = "", onChange, fornecedores = 
                 type="button"
                 onClick={escolherNovo}
                 onMouseEnter={() => setAtivo(visiveis.length)}
-                className={`w-full text-left px-3 py-2 text-xs flex items-center gap-2 border-t border-outline-variant/20 transition-colors ${ativo === visiveis.length ? "bg-accent" : ""}`}
+                className={`w-full text-left px-3 py-2 text-xs flex items-center gap-2 border-t border-border/20 transition-colors ${ativo === visiveis.length ? "bg-accent" : ""}`}
               >
                 <Icon name="add_circle" className="text-sm text-primary shrink-0" />
                 <span className="truncate font-semibold text-primary">Usar &quot;{String(value || "").trim()}&quot; como novo fornecedor</span>

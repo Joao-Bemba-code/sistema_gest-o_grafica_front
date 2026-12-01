@@ -112,7 +112,7 @@ export default async function gerarFichaClientePdf(cliente, empresa = {}, docume
   y += linhaCampo(doc, "Morada", moradaDoCliente(cliente), MARGEM, y, pw - MARGEM * 2) + 3;
 
   y = secaoCampos(doc, "03 · Classificação e Controlo", [
-    [["Sector de Actividade", cliente.setor_atividade || "—"], ["Categoria", cliente.categoria || "—"]],
+    [["Sector de Actividade", cliente.setor_atividade || "—"], ["Categoria & Regime de Crédito", cliente.categoria || "—"]],
     [["Unidade de Negócio", cliente.unidade_negocio || "—"], ["Estado do Cadastro", estadoDoCliente(cliente)]],
   ], y);
   y += linhaCampo(doc, "Responsável Comercial", cliente.responsavel_comercial || "—", MARGEM, y, pw - MARGEM * 2) + 3;

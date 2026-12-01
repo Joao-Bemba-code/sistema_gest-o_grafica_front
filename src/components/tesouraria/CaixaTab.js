@@ -228,7 +228,7 @@ export default function CaixaTab() {
           <span className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-card text-muted-foreground">
             <Icon name="lock_open" className="text-xl" />
           </span>
-          <p className="text-sm font-medium text-foreground">Nenhum caixa aberto</p>
+          <p className="text-xs font-semibold text-muted-foreground">Nenhum caixa aberto</p>
           <p className="mt-0.5 text-xs text-muted-foreground">Abra o caixa no início do turno para controlar o dinheiro contado.</p>
         </div>
       )}
@@ -242,7 +242,7 @@ export default function CaixaTab() {
           <select
             value={filtroConta}
             onChange={(e) => setFiltroConta(e.target.value)}
-            className="h-9 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+            className="h-9 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             aria-label="Filtrar por conta ou caixa"
           >
             <option value="">Todas as contas e caixas</option>

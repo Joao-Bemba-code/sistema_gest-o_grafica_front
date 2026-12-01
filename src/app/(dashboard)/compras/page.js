@@ -56,8 +56,8 @@ const ESTADO_PEDIDO = {
 };
 
 const tabBase = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
-const tabAtiva = "bg-primary font-semibold text-primary-foreground shadow-sm";
-const tabInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
+const tabAtiva = "bg-accent text-foreground";
+const tabInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 
 function dataStr(v) {
   if (!v) return "—";
@@ -271,7 +271,7 @@ export default function ComprasPage() {
             <button
               type="button"
               onClick={abrirNovoPedido}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
             >
               <Icon name="add" className="text-base" /> Nova Encomenda
             </button>
@@ -283,7 +283,7 @@ export default function ComprasPage() {
         {kpis.map((k) => (
           <div
             key={k.key}
-            className={`flex items-center gap-3.5 rounded-xl border p-4 shadow-[0_2px_4px_rgba(0,0,0,0.02)] ${
+            className={`flex items-center gap-3.5 rounded-[14px] border p-4 shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] ${
               k.alerta ? "border-warning/30 bg-warning/10" : "border-border bg-card"
             }`}
           >

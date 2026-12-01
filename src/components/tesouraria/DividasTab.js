@@ -398,9 +398,8 @@ export default function DividasTab() {
     try {
       await guardarSistema({
         limite_divida_cliente: Math.max(0, Number(configForm.limite_divida_cliente) || 0),
-        prazo_divida_dias: Math.max(0, Math.floor(Number(configForm.prazo_divida_dias) || 0)),
       });
-      addToast?.("Limite global de dívida guardado", "success");
+      addToast?.("Limite de crédito guardado", "success");
       setConfigAberta(false);
     } catch (e) {
       addToast?.(e?.response?.data?.erro || "Erro ao guardar limite", "error");
@@ -417,9 +416,9 @@ export default function DividasTab() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">Limite global de dívida aplicado a todos os clientes.</p>
+        <p className="text-xs text-muted-foreground">Limite de crédito aplicado a todos os clientes.</p>
         <Button variant="outline" size="sm" onClick={abrirConfig}>
-          <Icon name="settings" className="text-sm" /> Configurar limite global
+          <Icon name="settings" className="text-sm" /> Configurar limite de crédito
         </Button>
       </div>
 
@@ -465,7 +464,7 @@ export default function DividasTab() {
               {resumo.topDevedores.slice(0, 5).map((c) => (
                 <div key={c.cliente_id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 px-3 py-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground truncate">{c.nome}</p>
+                    <p className="text-xs font-semibold text-muted-foreground truncate">{c.nome}</p>
                     <p className="text-[11px] text-muted-foreground">{c.qtd} dívida(s){c.vencida > 0.005 ? ` · ${formatKz(c.vencida)} vencido` : ""}</p>
                   </div>
                   <span className="text-sm font-medium text-primary shrink-0 tabular-nums">{formatKz(c.saldo)}</span>
@@ -832,7 +831,7 @@ export default function DividasTab() {
       <Modal
         open={configAberta}
         onClose={() => setConfigAberta(false)}
-        title="Limite global de dívida"
+        title="Limite de crédito"
         icon="settings"
         size="sm"
         footer={
@@ -846,13 +845,10 @@ export default function DividasTab() {
       >
         <div className="space-y-4">
           <p className="text-xs text-muted-foreground rounded-lg bg-muted/50 border border-border/60 px-3 py-2">
-            Limite único para todos os clientes. Ao atingi-lo, novos orçamentos ficam bloqueados (exceto para a Administração). 0 desactiva o bloqueio.
+            Limite único para todos os clientes. Ao atingi-lo, novos orçamentos ficam bloqueados (exceto para a Administração, que pode desloquear o cliente). 0 desactiva o bloqueio.
           </p>
-          <FormField label="Limite global (Kz)" hint="0 desactiva o bloqueio de orçamentos.">
+          <FormField label="Limite de crédito (Kz)" hint="0 desactiva o bloqueio de orçamentos.">
             <NumeroInput value={configForm.limite_divida_cliente} onChange={(e) => setConfigForm((p) => ({ ...p, limite_divida_cliente: e.target.value }))} className={inputCls} placeholder="0,00" />
-          </FormField>
-          <FormField label="Prazo global (dias)" hint="Contado a partir da emissão da fatura.">
-            <NumeroInput value={configForm.prazo_divida_dias} onChange={(e) => setConfigForm((p) => ({ ...p, prazo_divida_dias: e.target.value }))} className={inputCls} placeholder="30" />
           </FormField>
         </div>
       </Modal>
