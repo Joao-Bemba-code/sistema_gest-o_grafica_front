@@ -1,5 +1,6 @@
 import {
   LuHouse,
+  LuMegaphone,
   LuShoppingCart,
   LuCog,
   LuBox,
@@ -27,6 +28,7 @@ export const SUBITENS_COMERCIAL = [
 // Itens do menu lateral (com permissão associada)
 export const ITENS_NAVEGACAO = [
   { icone: LuHouse, nome: "Visão Geral", para: "/", perm: ["comercial", "ver"] },
+  { icone: LuMegaphone, nome: "Marketing", para: "/marketing", perm: ["marketing", "ver"] },
   {
     icone: LuShoppingCart,
     nome: "Comercial",
@@ -53,7 +55,6 @@ export const PAGINAS_BUSCA = [
   { icone: LuClipboardList, nome: "Orçamentos", para: "/orcamentos", perm: ["comercial", "ver"] },
   { icone: LuUser, nome: "Clientes", para: "/clientes", perm: ["comercial", "ver"], permOu: [["compras", "ver"]] },
   { icone: LuBox, nome: "Ordens de Produção", para: "/producao/ordens", perm: ["producao", "ver"] },
-  { icone: LuFileText, nome: "Design System", para: "/design-system", perm: ["configuracao", "ver"] },
 ];
 
 // Melhor correspondência para o caminho atual (breadcrumb / estado ativo do menu)

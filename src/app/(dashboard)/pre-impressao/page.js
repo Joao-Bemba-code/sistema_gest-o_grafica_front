@@ -160,7 +160,7 @@ export default function PreImpressaoPage() {
   ];
 
   if (loading) return <CardSkeleton lines={6} />;
-  if (error) return <div className="rounded-[14px] border border-error/25 bg-error/10 p-6 text-center text-sm font-medium text-error">{error}</div>;
+  if (error) return <div className="rounded-[14px] border border-error/25 bg-error/10 p-6 text-center text-sm font-medium text-error-ink">{error}</div>;
 
   return (
     <div className="space-y-4">
@@ -249,8 +249,8 @@ export default function PreImpressaoPage() {
                             const val = job[c.key] || "pendente";
                             return (
                               <div key={c.key} className={`flex items-center gap-2 p-2 rounded-[14px] border border-border text-xs shadow-sm ${
-                                val === "ok" ? "border-success/30 bg-success/10 text-success" :
-                                val === "nok" ? "border-error/30 bg-error/10 text-error" :
+                                val === "ok" ? "border-success/30 bg-success/10 text-success-ink" :
+                                val === "nok" ? "border-error/30 bg-error/10 text-error-ink" :
                                 "border-border bg-muted/50 text-muted-foreground"
                               }`}>
                                 <Icon name={c.icon} className="text-sm shrink-0" />
@@ -293,8 +293,8 @@ export default function PreImpressaoPage() {
             {checklistItems.map((c) => (
               <button key={c.key} type="button" onClick={() => toggleStatus(c.key)}
                 className={`flex items-center gap-2 p-3 rounded-[14px] border text-xs font-medium text-left transition-all ${
-                  form[c.key] === "ok" ? "border-success/30 bg-success/10 text-success" :
-                  form[c.key] === "nok" ? "border-error/30 bg-error/10 text-error" :
+                  form[c.key] === "ok" ? "border-success/30 bg-success/10 text-success-ink" :
+                  form[c.key] === "nok" ? "border-error/30 bg-error/10 text-error-ink" :
                   "border-border bg-background text-muted-foreground hover:border-muted-foreground/30"
                 }`}>
                 <Icon name={c.icon} className="text-lg shrink-0" />

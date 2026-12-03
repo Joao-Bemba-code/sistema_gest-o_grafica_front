@@ -155,7 +155,7 @@ export default function SuporteResumoPage() {
               descricao="Total de clientes na plataforma"
               valor={resumo.organizacoes.total}
               nota={`${resumo.organizacoes.ativas} activas · ${resumo.organizacoes.inativas} inactivas`}
-              notaCor="text-success"
+              notaCor="text-success-ink"
             >
               <BarraProgresso
                 className="mt-3"
@@ -171,7 +171,7 @@ export default function SuporteResumoPage() {
               descricao="Contas de acesso registadas"
               valor={resumo.utilizadores.total}
               nota={`${resumo.utilizadores.ativos} activos`}
-              notaCor="text-success"
+              notaCor="text-success-ink"
             >
               <BarraProgresso
                 className="mt-3"
@@ -187,7 +187,7 @@ export default function SuporteResumoPage() {
               descricao="Sessões iniciadas com sucesso"
               valor={resumo.acessos7d.sucesso}
               nota={`${resumo.organizacoes.comAcesso7d} organizações com acesso`}
-              notaCor={temFalhas ? "text-warning" : "text-success"}
+              notaCor={temFalhas ? "text-warning-ink" : "text-success-ink"}
             >
               <BarraProgresso
                 className="mt-3"
@@ -209,7 +209,7 @@ export default function SuporteResumoPage() {
         >
           <span
             className={`mt-px flex size-7 shrink-0 items-center justify-center rounded-lg border ${
-              temFalhas ? "border-warning/20 bg-warning/10 text-warning" : "border-success/20 bg-success/10 text-success"
+              temFalhas ? "border-warning/20 bg-warning/10 text-warning-ink" : "border-success/20 bg-success/10 text-success-ink"
             }`}
           >
             {temFalhas ? <LuShieldAlert className="size-4" /> : <LuCircleCheck className="size-4" />}

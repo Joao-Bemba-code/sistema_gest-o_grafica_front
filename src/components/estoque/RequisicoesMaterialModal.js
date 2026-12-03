@@ -275,7 +275,7 @@ export default function RequisicoesMaterialModal({
                     </div>
 
                     {bloqueada && (
-                      <p className="text-[11px] text-error bg-error/10 border border-error/30 rounded-lg px-3 py-2 flex items-start gap-2">
+                      <p className="text-[11px] text-error-ink bg-error/10 border border-error/30 rounded-lg px-3 py-2 flex items-start gap-2">
                         <Icon name="warning" className="text-sm shrink-0 mt-px" />
                         Há materiais com stock insuficiente. Aprovar seria recusado pelo servidor — reponha o stock ou
                         peça ao solicitante para ajustar as quantidades.
@@ -309,7 +309,7 @@ export default function RequisicoesMaterialModal({
                                 </td>
                                 <td
                                   className={`px-3 py-1.5 text-right font-mono ${
-                                    insuficiente ? "text-error font-bold" : "text-muted-foreground"
+                                    insuficiente ? "text-error-ink font-bold" : "text-muted-foreground"
                                   }`}
                                 >
                                   {disp == null ? "—" : `${disp} ${i.unidade}`}
@@ -323,7 +323,7 @@ export default function RequisicoesMaterialModal({
 
                     {r.observacoes && <p className="text-[11px] text-muted-foreground">Obs: {r.observacoes}</p>}
                     {r.motivo_rejeicao && (
-                      <p className="text-[11px] text-error font-semibold">Motivo: {r.motivo_rejeicao}</p>
+                      <p className="text-[11px] text-error-ink font-semibold">Motivo: {r.motivo_rejeicao}</p>
                     )}
                     {r.aprovado_por && r.estado !== "pendente" && (
                       <div className="text-[11px] text-muted-foreground space-y-0.5">

@@ -400,9 +400,9 @@ export default function FaturacaoPage() {
   const resultado = entradasMes - saidasMes;
   const margem = entradasMes > 0 ? (resultado / entradasMes) * 100 : 0;
   const kpis = [
-    { key: "receitas", icon: "trending_up", label: "Receitas", valor: Math.round(entradasMes).toLocaleString("pt-AO"), sufixo: "Kz", icone: "bg-primary/10 text-primary", cor: "text-foreground" },
+    { key: "receitas", icon: "trending_up", label: "Receitas", valor: Math.round(entradasMes).toLocaleString("pt-AO"), sufixo: "Kz", icone: "bg-muted/50 text-muted-foreground", cor: "text-foreground" },
     { key: "despesas", icon: "account_balance_wallet", label: "Despesas", valor: Math.round(saidasMes).toLocaleString("pt-AO"), sufixo: "Kz", icone: "bg-muted text-muted-foreground", cor: "text-foreground" },
-    { key: "resultado", icon: "bar_chart", label: "Resultado", valor: Math.round(resultado).toLocaleString("pt-AO"), sufixo: "Kz", icone: "bg-muted text-muted-foreground", cor: resultado < 0 ? "text-error" : "text-foreground" },
+    { key: "resultado", icon: "bar_chart", label: "Resultado", valor: Math.round(resultado).toLocaleString("pt-AO"), sufixo: "Kz", icone: "bg-muted text-muted-foreground", cor: resultado < 0 ? "text-error-ink" : "text-foreground" },
     { key: "margem", icon: "speed", label: "Margem", valor: `${margem.toFixed(1)}%`, icone: "bg-muted text-muted-foreground", cor: "text-foreground" },
   ];
   const podeNovaDespesa = podeAtual("tesouraria", "criar");
@@ -609,7 +609,7 @@ export default function FaturacaoPage() {
                   </LedgerTd>
                   <LedgerTd className="text-muted-foreground whitespace-nowrap">{m.data_movimento || m.data ? new Date(m.data_movimento || m.data).toLocaleDateString("pt-AO") : "—"}</LedgerTd>
                   <LedgerTd className="max-w-48"><span className="block truncate font-medium">{m.descricao || "—"}</span></LedgerTd>
-                  <LedgerTd className="whitespace-nowrap font-medium text-error">Despesa</LedgerTd>
+                  <LedgerTd className="whitespace-nowrap font-medium text-error-ink">Despesa</LedgerTd>
                   <LedgerTd className="text-right tabular-nums whitespace-nowrap font-semibold text-foreground">{toNum(m.valor).toLocaleString("pt-AO")}</LedgerTd>
                 </LedgerTr>
               ))}
@@ -648,7 +648,7 @@ export default function FaturacaoPage() {
               </LedgerTr>
               <LedgerTr>
                 <LedgerTd className="font-medium">Resultado</LedgerTd>
-                <LedgerTd className={`text-right tabular-nums font-semibold ${resultado < 0 ? "text-error" : "text-success"}`}>{toNum(resultado).toLocaleString("pt-AO")}</LedgerTd>
+                <LedgerTd className={`text-right tabular-nums font-semibold ${resultado < 0 ? "text-error-ink" : "text-success-ink"}`}>{toNum(resultado).toLocaleString("pt-AO")}</LedgerTd>
               </LedgerTr>
               <LedgerTr>
                 <LedgerTd className="font-medium">Margem</LedgerTd>
@@ -671,7 +671,7 @@ export default function FaturacaoPage() {
                 <option value="factura_recibo">Factura Recibo (já paga)</option>
               </select>
               {faturaForm.tipo === "factura_recibo" && (
-                <p className="text-[10px] text-warning">A Factura Recibo fica automaticamente marcada como paga pelo valor total.</p>
+                <p className="text-[10px] text-warning-ink">A Factura Recibo fica automaticamente marcada como paga pelo valor total.</p>
               )}
             </div>
             <div className="flex flex-col gap-1.5">
@@ -748,7 +748,7 @@ export default function FaturacaoPage() {
                 </div>
                 <div className="col-span-1 flex justify-center">
                   {faturaForm.itens.length > 1 && (
-                    <Button type="button" variant="ghost" size="icon" onClick={() => removeFaturaItem(idx)} title="Remover" className="text-error">
+                    <Button type="button" variant="ghost" size="icon" onClick={() => removeFaturaItem(idx)} title="Remover" className="text-error-ink">
                       <Icon name="close" className="text-sm" />
                     </Button>
                   )}
@@ -762,10 +762,10 @@ export default function FaturacaoPage() {
               <p>Subtotal: <strong className="text-foreground">{formatKz(faturaSubtotal)}</strong></p>
               {faturaIva > 0 && <p>IVA ({Number(faturaForm.iva) || 0}%): <strong className="text-foreground">{formatKz(faturaIva)}</strong></p>}
               {faturaForm.tipo !== "factura_recibo" && Number(faturaForm.valor_pago) > 0 && (
-                <p>Valor pago: <strong className="text-success">{formatKz(faturaForm.valor_pago)}</strong></p>
+                <p>Valor pago: <strong className="text-success-ink">{formatKz(faturaForm.valor_pago)}</strong></p>
               )}
               {faturaForm.tipo !== "factura_recibo" && faturaDivida > 0 && (
-                <p>Em dívida a liquidar: <strong className="text-warning">{formatKz(faturaDivida)}</strong></p>
+                <p>Em dívida a liquidar: <strong className="text-warning-ink">{formatKz(faturaDivida)}</strong></p>
               )}
             </div>
             <div className="text-right">
@@ -893,7 +893,7 @@ export default function FaturacaoPage() {
 
             {selectedFatura.estado === "cancelada" && (
               <div className="rounded-[14px] border border-error/20 bg-error/5 p-3 text-xs">
-                <p className="font-semibold text-error">Fatura anulada</p>
+                <p className="font-semibold text-error-ink">Fatura anulada</p>
                 <p className="mt-0.5 text-muted-foreground">
                   {selectedFatura.anulado_por ? `Por ${selectedFatura.anulado_por}` : "Anulada"}
                   {selectedFatura.data_anulacao ? ` em ${new Date(selectedFatura.data_anulacao).toLocaleString("pt-BR")}` : ""}
@@ -944,13 +944,13 @@ export default function FaturacaoPage() {
               </div>
 
               <div className="rounded-[14px] border border-success/20 bg-success/5 p-4 space-y-1.5 text-xs">
-                <p className="text-sm font-semibold text-success uppercase mb-2 tracking-wider">Pagamento</p>
-                <div className="flex justify-between"><span className="text-muted-foreground">Valor pago:</span><span className="font-semibold text-success">{formatKz(selectedFatura.valor_pago)}</span></div>
+                <p className="text-sm font-semibold text-success-ink uppercase mb-2 tracking-wider">Pagamento</p>
+                <div className="flex justify-between"><span className="text-muted-foreground">Valor pago:</span><span className="font-semibold text-success-ink">{formatKz(selectedFatura.valor_pago)}</span></div>
                 {Number(selectedFatura.total || selectedFatura.valor) > Number(selectedFatura.valor_pago || 0) && (
-                  <div className="flex justify-between"><span className="text-muted-foreground">Em dívida a liquidar:</span><span className="font-semibold text-warning">{formatKz(Number(selectedFatura.total || selectedFatura.valor) - Number(selectedFatura.valor_pago || 0))}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Em dívida a liquidar:</span><span className="font-semibold text-warning-ink">{formatKz(Number(selectedFatura.total || selectedFatura.valor) - Number(selectedFatura.valor_pago || 0))}</span></div>
                 )}
                 {Number(selectedFatura.total || selectedFatura.valor) <= Number(selectedFatura.valor_pago || 0) && (
-                  <p className="pt-1 text-[11px] text-success">Fatura integralmente paga.</p>
+                  <p className="pt-1 text-[11px] text-success-ink">Fatura integralmente paga.</p>
                 )}
               </div>
             </div>

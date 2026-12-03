@@ -132,9 +132,9 @@ export default function FaturacaoTab({ faturas = [], todasFaturas = [], orcament
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         {[
-          { chave: "porFacturar", label: "Por facturar", valor: formatKz(porFacturar), icone: "pending_actions", tom: "bg-warning/10 text-warning" },
-          { chave: "facturado", label: "Facturado", valor: formatKz(facturado), icone: "receipt_long", tom: "bg-primary/10 text-primary" },
-          { chave: "pendencias", label: "Pendências", valor: formatKz(pendencias), icone: "schedule", tom: "bg-error/10 text-error" },
+          { chave: "porFacturar", label: "Por facturar", valor: formatKz(porFacturar), icone: "pending_actions", tom: "bg-warning/10 text-warning-ink" },
+          { chave: "facturado", label: "Facturado", valor: formatKz(facturado), icone: "receipt_long", tom: "bg-muted/50 text-muted-foreground" },
+          { chave: "pendencias", label: "Pendências", valor: formatKz(pendencias), icone: "schedule", tom: "bg-error/10 text-error-ink" },
         ].map((k) => (
           <div key={k.chave} className="flex items-center gap-4 rounded-[14px] border border-border bg-card p-4 shadow-sm">
             <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${k.tom}`}>

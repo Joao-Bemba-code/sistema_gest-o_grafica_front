@@ -28,14 +28,15 @@ import {
   eliminarCategoria as eliminarCategoriaBem,
 } from "@/services/bens";
 import { formatKz, toNum, inputCls } from "@/lib/estoque";
+import { cn } from "@/lib/utils";
 import { podeAtual } from "@/lib/permissoes";
 import { gerarFichaBemPDF } from "@/lib/patrimonioPdf";
 import { buscarOrganizacao } from "@/services/configuracoes";
 
 const ESTADOS = {
-  ativo: { label: "Em uso", tom: "neutral", badge: "bg-success/10 text-success" },
-  manutencao: { label: "Em manutenção", tom: "neutral", badge: "bg-warning/10 text-warning" },
-  avariado: { label: "Avariado", tom: "neutral", badge: "bg-error/10 text-error" },
+  ativo: { label: "Em uso", tom: "neutral", badge: "bg-success/10 text-success-ink" },
+  manutencao: { label: "Em manutenção", tom: "neutral", badge: "bg-warning/10 text-warning-ink" },
+  avariado: { label: "Avariado", tom: "neutral", badge: "bg-error/10 text-error-ink" },
   abate: { label: "Abatido", tom: "neutral", badge: "bg-muted text-muted-foreground" },
 };
 
@@ -364,14 +365,49 @@ export default function PatrimonioPage() {
     ];
   }, [todasCategorias]);
 
+  const filtrarManutencao = useCallback(() => {
+    setCategoriaAtiva("");
+    setEstadoFiltro((v) => (v === "manutencao" ? "" : "manutencao"));
+  }, []);
+
   const kpis = useMemo(
     () => [
-      { key: "total", icon: "category", label: "Total de Bens", valor: String(bens.length), icone: "bg-muted text-muted-foreground", cor: "text-foreground" },
-      { key: "valor", icon: "apartment", label: "Valor de Aquisição", valor: Math.round(totalValor).toLocaleString("pt-AO"), sufixo: "Kz", icone: "bg-primary/10 text-primary", cor: "text-primary", sufixoCor: "text-primary" },
-      { key: "uso", icon: "verified", label: "Em Uso", valor: String(emUso), icone: "bg-success/10 text-success", cor: "text-success" },
-      { key: "manut", icon: "build", label: "Em Manutenção", valor: String(emManutencao), icone: "bg-warning/10 text-warning", cor: "text-warning" },
+      {
+        key: "total",
+        icon: "category",
+        label: "Total de Bens",
+        valor: String(bens.length),
+        onClick: () => setInfoTipo("historico"),
+      },
+      {
+        key: "valor",
+        icon: "apartment",
+        label: "Valor de Aquisição",
+        valor: Math.round(totalValor).toLocaleString("pt-AO"),
+        sufixo: "Kz",
+        onClick: () => setInfoTipo("depreciacao"),
+      },
+      {
+        key: "uso",
+        icon: "verified",
+        label: "Em Uso",
+        valor: String(emUso),
+        active: estadoFiltro === "ativo",
+        onClick: () => {
+          setCategoriaAtiva("");
+          setEstadoFiltro((v) => (v === "ativo" ? "" : "ativo"));
+        },
+      },
+      {
+        key: "manut",
+        icon: "build",
+        label: "Em Manutenção",
+        valor: String(emManutencao),
+        active: estadoFiltro === "manutencao",
+        onClick: filtrarManutencao,
+      },
     ],
-    [bens.length, totalValor, emUso, emManutencao]
+    [bens.length, totalValor, emUso, emManutencao, estadoFiltro, filtrarManutencao]
   );
 
   const historico = useMemo(() => {
@@ -469,58 +505,83 @@ export default function PatrimonioPage() {
     }
   }, [removerCategoria.categoria, recarregar, addToast]);
 
-  const filtrarManutencao = useCallback(() => {
-    setCategoriaAtiva("");
-    setEstadoFiltro("manutencao");
-  }, []);
-
   const carregandoInicial = carregando && bens.length === 0;
   const vazio = !carregandoInicial && visiveis.length === 0;
   const temFiltro = Boolean(termo || estadoFiltro || categoriaAtiva);
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto w-full max-w-7xl space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Gestão Patrimonial</h1>
           <p className="mt-1 text-xs font-medium text-muted-foreground">Equipamentos, mobiliário e manutenção.</p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-          {podeCriar && (
-            <button
-              type="button"
-              onClick={abrirNovo}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
-            >
-              <Icon name="add" className="text-base" /> Novo Bem
-            </button>
-          )}
-          <button
-            type="button"
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => setInfoTipo("historico")}>
+            <Icon name="history" className="text-base" /> Histórico
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setInfoTipo("depreciacao")}>
+            <Icon name="calculate" className="text-base" /> Depreciação
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
             onClick={filtrarManutencao}
-            title="Mostrar bens em manutenção"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-warning/25 bg-warning/10 px-4 text-sm font-semibold text-warning transition-colors hover:bg-warning/15"
+            aria-pressed={estadoFiltro === "manutencao"}
+            className={cn(
+              estadoFiltro === "manutencao" && "border-primary/40 bg-primary/5 text-foreground"
+            )}
           >
             <Icon name="build" className="text-base" /> Manutenção
-          </button>
+            {emManutencao > 0 && (
+              <span className="ml-0.5 rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">
+                {emManutencao}
+              </span>
+            )}
+          </Button>
+          {podeCriar && (
+            <Button size="sm" onClick={abrirNovo}>
+              <Icon name="add" className="text-base" /> Novo Bem
+            </Button>
+          )}
         </div>
       </div>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Indicadores do património">
-        {kpis.map((k) => (
-          <div key={k.key} className="flex items-center gap-3.5 rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-4">
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl ${k.icone}`}>
-              <Icon name={k.icon} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-[11px] font-medium text-muted-foreground">{k.label}</p>
-              <p className={`text-xl font-bold leading-tight tabular-nums tracking-tight ${k.cor}`}>
-                {k.valor}
-                {k.sufixo && <span className={`ml-1 text-xs font-semibold ${k.sufixoCor}`}>{k.sufixo}</span>}
-              </p>
-            </div>
-          </div>
-        ))}
+      <section
+        className="rounded-xl border border-border bg-muted/50 p-1.5"
+        aria-label="Indicadores do património"
+      >
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+          {kpis.map((k) => (
+            <button
+              key={k.key}
+              type="button"
+              onClick={k.onClick}
+              aria-pressed={k.active || undefined}
+              className={cn(
+                "group flex items-center gap-3 rounded-lg border bg-card p-3.5 text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                k.active
+                  ? "border-primary/40 ring-1 ring-primary/20"
+                  : "border-border hover:bg-muted/40"
+              )}
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border-2 border-background bg-muted text-lg text-muted-foreground shadow-[0_1px_3px_0_rgba(0,0,0,0.14)]">
+                <Icon name={k.icon} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-muted-foreground">{k.label}</p>
+                <p className="text-xl font-bold leading-tight tabular-nums tracking-tight text-foreground">
+                  {k.valor}
+                  {k.sufixo && <span className="ml-1 text-xs font-semibold text-muted-foreground">{k.sufixo}</span>}
+                </p>
+              </div>
+              <Icon
+                name="arrow_forward"
+                className="ml-auto hidden text-sm text-muted-foreground/70 transition-transform group-hover:translate-x-0.5 sm:block"
+              />
+            </button>
+          ))}
+        </div>
       </section>
 
       <Ledger rotulo="Património ledger">
@@ -545,7 +606,7 @@ export default function PatrimonioPage() {
                     e.stopPropagation();
                     setRemoverCategoria({ open: true, categoria: t.id, aRemover: false });
                   }}
-                  className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/30 hover:text-error"
+                  className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/30 hover:text-error-ink"
                 >
                   <Icon name="close" className="text-[13px]" />
                 </span>
@@ -611,6 +672,8 @@ export default function PatrimonioPage() {
                   <LedgerTh>Código</LedgerTh>
                   <LedgerTh>Descrição</LedgerTh>
                   <LedgerTh>Categoria</LedgerTh>
+                  <LedgerTh className="hidden lg:table-cell">Localização</LedgerTh>
+                  <LedgerTh className="hidden text-right sm:table-cell">Valor</LedgerTh>
                   <LedgerTh>Estado</LedgerTh>
                   <LedgerTh className="w-10" />
                 </tr>
@@ -637,7 +700,6 @@ export default function PatrimonioPage() {
                       <LedgerTd>
                         <IdCell
                           id={b.codigo || `BEM-${b.id}`}
-                          meta={b.localizacao || undefined}
                           aoAbrir={podeEditar ? () => abrirEditar(b) : undefined}
                         />
                       </LedgerTd>
@@ -645,6 +707,12 @@ export default function PatrimonioPage() {
                         <span className="block truncate">{b.nome}</span>
                       </LedgerTd>
                       <LedgerTd className="whitespace-nowrap text-muted-foreground">{b.categoria ? String(b.categoria).toUpperCase() : "—"}</LedgerTd>
+                      <LedgerTd className="hidden max-w-48 lg:table-cell">
+                        <span className="block truncate text-muted-foreground">{b.localizacao || "—"}</span>
+                      </LedgerTd>
+                      <LedgerTd className="hidden whitespace-nowrap text-right tabular-nums sm:table-cell">
+                        {formatKz(toNum(b.valor_aquisicao))}
+                      </LedgerTd>
                       <LedgerTd>
                         <StatusBadge tom={st.tom} className={st.badge}>{st.label}</StatusBadge>
                       </LedgerTd>

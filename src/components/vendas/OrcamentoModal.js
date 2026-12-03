@@ -448,7 +448,7 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
             </div>
 
             <div className="flex items-center gap-2 text-xs text-muted-foreground pt-2 border-t border-border/40 flex-wrap">
-              <Icon name="bolt" className="text-sm text-warning" />
+              <Icon name="bolt" className="text-sm text-warning-ink" />
               {form.prazoExecucao ? `Prazo: ${form.prazoExecucao}` : "Sem prazo definido"}
               {" • "}
               Custo mat.: {formatKz(form.itens.reduce((s, it) => s + custoUnitItem(it), 0))}

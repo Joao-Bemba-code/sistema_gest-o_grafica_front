@@ -3,10 +3,10 @@
 import { cn } from "@/lib/utils";
 
 const VARIANTES = {
-  success: "border-success/15 bg-success/10 text-success dark:border-success/25 dark:bg-success/15",
-  warning: "border-warning/15 bg-warning/10 text-warning dark:border-warning/25 dark:bg-warning/15",
+  success: "border-success/15 bg-success/10 text-success-ink dark:border-success/25 dark:bg-success/15",
+  warning: "border-warning/15 bg-warning/10 text-warning-ink dark:border-warning/25 dark:bg-warning/15",
   destructive: "border-destructive/15 bg-destructive/10 text-destructive dark:border-destructive/25 dark:bg-destructive/15",
-  info: "border-info/15 bg-info/10 text-info dark:border-info/25 dark:bg-info/15",
+  info: "border-info/15 bg-info/10 text-info-ink dark:border-info/25 dark:bg-info/15",
   invert: "border-border bg-muted text-foreground dark:border-border dark:bg-muted",
 };
 
@@ -87,7 +87,7 @@ export function BarraProgresso({ valor, total, cor = "var(--primary)", className
   );
 }
 
-export function CartaoKpi({ icone: Icone, titulo, descricao, valor, nota, notaCor = "text-success", children }) {
+export function CartaoKpi({ icone: Icone, titulo, descricao, valor, nota, notaCor = "text-success-ink", children }) {
   return (
     <div className="relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card p-5 shadow-card">
       <div className="flex items-start justify-between gap-3">

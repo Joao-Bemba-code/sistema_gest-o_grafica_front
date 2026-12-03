@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 
 
@@ -2356,7 +2356,7 @@ export default function RelatoriosPage() {
       )}
 
       {!loading && error && (
-        <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-8 text-center text-sm text-error">{error}</div>
+        <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-8 text-center text-sm text-error-ink">{error}</div>
       )}
 
       {!loading && !error && aba === "comercial" && subAbas.comercial === "resumo" && (
@@ -2461,9 +2461,9 @@ export default function RelatoriosPage() {
           <Bloco id="cli.kpis" vista={vista}>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <KpiCard icon="groups" label="Clientes" value={resumoClientes.total} />
-              <KpiCard icon="verified" label="Ativos" value={resumoClientes.ativos} iconVariant="success" />
-              <KpiCard icon="today" label="Novos no período" value={resumoClientes.novos} iconVariant="info" />
-              <KpiCard icon="error" label="Cadastros incompletos" value={resumoClientes.incompletos.length} iconVariant="warning" />
+              <KpiCard icon="verified" label="Ativos" value={resumoClientes.ativos} />
+              <KpiCard icon="today" label="Novos no período" value={resumoClientes.novos} />
+              <KpiCard icon="error" label="Cadastros incompletos" value={resumoClientes.incompletos.length} tone="danger" />
             </div>
           </Bloco>
 
@@ -2785,7 +2785,7 @@ export default function RelatoriosPage() {
                           <LedgerTr key={m.id}>
                             <LedgerTd>
                               <span className="flex items-center gap-2">
-                                <Icon name={esgotado ? "error" : "warning"} className={`text-sm ${esgotado ? "text-error" : "text-warning"}`} />
+                                <Icon name={esgotado ? "error" : "warning"} className={`text-sm ${esgotado ? "text-error-ink" : "text-warning-ink"}`} />
                                 <span className="text-xs font-semibold text-muted-foreground">{m.nome}</span>
                                 <span className="text-xs text-muted-foreground">{m.categoria?.nome || ""}</span>
                               </span>

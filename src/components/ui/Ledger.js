@@ -30,34 +30,55 @@ export function Ledger({ rotulo, children, className }) {
 
 /* ── Cabeçalho da secção ───────────────────────────────────────────── */
 
-export function LedgerHeader({ novo, aoNovo, onToggleFiltros, filtrosAbertos, className }) {
-  if (!novo && !onToggleFiltros) return null;
+export function LedgerHeader({
+  titulo,
+  subtitulo,
+  novo,
+  aoNovo,
+  onToggleFiltros,
+  filtrosAbertos,
+  children,
+  className,
+}) {
+  const temAcoes = Boolean(novo || onToggleFiltros || children);
+  if (!titulo && !subtitulo && !temAcoes) return null;
   return (
-    <div className={cn("flex flex-wrap items-center justify-end gap-2 px-4 py-3", className)}>
-      <div className="flex items-center gap-2 shrink-0">
-        {novo && (
-          <Button size="sm" onClick={aoNovo}>
-            <Icon name="add" className="text-base" />
-            <span className="whitespace-nowrap">{novo}</span>
-          </Button>
+    <div className={cn("flex flex-wrap items-center justify-between gap-3 px-4 py-3", className)}>
+      <div className="min-w-0">
+        {titulo && (
+          <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">{titulo}</h2>
         )}
-        {onToggleFiltros && (
-          <button
-            type="button"
-            onClick={onToggleFiltros}
-            aria-expanded={Boolean(filtrosAbertos)}
-            className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium whitespace-nowrap transition-colors",
-              filtrosAbertos
-                ? "border-primary/40 bg-primary/10 text-primary"
-                : "border-border bg-background text-foreground hover:bg-muted"
-            )}
-          >
-            <Icon name="filter_list" className="text-base" />
-            Filtros
-          </button>
+        {subtitulo && (
+          <p className="mt-0.5 truncate text-xs font-medium text-muted-foreground">{subtitulo}</p>
         )}
       </div>
+      {temAcoes && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {children}
+          {novo && (
+            <Button size="sm" onClick={aoNovo}>
+              <Icon name="add" className="text-base" />
+              <span className="whitespace-nowrap">{novo}</span>
+            </Button>
+          )}
+          {onToggleFiltros && (
+            <button
+              type="button"
+              onClick={onToggleFiltros}
+              aria-expanded={Boolean(filtrosAbertos)}
+              className={cn(
+                "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium whitespace-nowrap transition-colors",
+                filtrosAbertos
+                  ? "border-primary/40 bg-primary/10 text-primary"
+                  : "border-border bg-background text-foreground hover:bg-muted"
+              )}
+            >
+              <Icon name="filter_list" className="text-base" />
+              Filtros
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

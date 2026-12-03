@@ -161,11 +161,11 @@ export default function FacturasAReceberTab() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <KpiCard icon="account_balance_wallet" label="Total a Receber" value={formatKz(resumo.total)} iconVariant="primary"
+        <KpiCard icon="account_balance_wallet" label="Total a Receber" value={formatKz(resumo.total)}
           badge={`${resumo.qtd} fatura(s) em aberto`} />
-        <KpiCard icon="warning" label="Vencido" value={formatKz(resumo.vencido)} iconVariant="error"
+        <KpiCard icon="warning" label="Vencido" value={formatKz(resumo.vencido)} tone="danger"
           badge="Já passou a data de vencimento" />
-        <KpiCard icon="schedule" label="A Vencer" value={formatKz(resumo.aVencer)} iconVariant="info"
+        <KpiCard icon="schedule" label="A Vencer" value={formatKz(resumo.aVencer)} tone="alert"
           badge="Dentro do prazo" />
       </div>
 

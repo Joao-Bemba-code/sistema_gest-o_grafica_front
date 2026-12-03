@@ -86,7 +86,7 @@ export default function MovimentacoesModal({ open, onClose, movimentos, filtrado
                     </p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className={`font-mono text-sm font-bold ${cfg.sinal === "+" ? "text-success" : cfg.sinal === "−" ? "text-destructive" : "text-primary"}`}>
+                    <span className={`font-mono text-sm font-bold ${cfg.sinal === "+" ? "text-success-ink" : cfg.sinal === "−" ? "text-destructive" : "text-primary"}`}>
                       {cfg.sinal}{toNum(m.quantidade)} {m.material?.unidade || "un"}
                     </span>
                     <Button

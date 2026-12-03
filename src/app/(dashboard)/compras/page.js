@@ -47,11 +47,11 @@ const TABS = [
 
 /* Paleta do módulo compras (referência KAMGEST) */
 const ESTADO_PEDIDO = {
-  pendente: { label: "Aguarda aprovação", badge: "border-transparent bg-warning/15 text-warning" },
-  aprovado: { label: "Aprovada", badge: "border-transparent bg-success/15 text-success" },
-  enviado: { label: "Encomendada", badge: "border-transparent bg-info/15 text-info" },
-  recebido: { label: "Recebida", badge: "border-transparent bg-success/15 text-success" },
-  rejeitado: { label: "Rejeitada", badge: "border-transparent bg-error/15 text-error" },
+  pendente: { label: "Aguarda aprovação", badge: "border-transparent bg-warning/15 text-warning-ink" },
+  aprovado: { label: "Aprovada", badge: "border-transparent bg-success/15 text-success-ink" },
+  enviado: { label: "Encomendada", badge: "border-transparent bg-info/15 text-info-ink" },
+  recebido: { label: "Recebida", badge: "border-transparent bg-success/15 text-success-ink" },
+  rejeitado: { label: "Rejeitada", badge: "border-transparent bg-error/15 text-error-ink" },
   cancelado: { label: "Cancelada", badge: "border-transparent bg-muted text-muted-foreground" },
 };
 
@@ -109,9 +109,9 @@ export default function ComprasPage() {
 
   const kpis = useMemo(
     () => [
-      { key: "cot", icon: "request_quote", label: "Cotações", valor: "0", tom: "bg-primary/10 text-primary", cor: "text-foreground" },
-      { key: "enc", icon: "shopping_cart", label: "Encomendas", valor: String(pedidos.length), tom: "bg-primary/10 text-primary", cor: "text-foreground" },
-      { key: "val", icon: "trending_up", label: "Valor Compras", valor: Math.round(valorTotal).toLocaleString("pt-AO"), sufixo: "Kz", tom: "bg-warning/15 text-warning", cor: "text-foreground", alerta: true },
+      { key: "cot", icon: "request_quote", label: "Cotações", valor: "0", tom: "bg-muted/50 text-muted-foreground", cor: "text-foreground" },
+      { key: "enc", icon: "shopping_cart", label: "Encomendas", valor: String(pedidos.length), tom: "bg-muted/50 text-muted-foreground", cor: "text-foreground" },
+      { key: "val", icon: "trending_up", label: "Valor Compras", valor: Math.round(valorTotal).toLocaleString("pt-AO"), sufixo: "Kz", tom: "bg-muted/50 text-muted-foreground", cor: "text-foreground" },
     ],
     [pedidos.length, valorTotal]
   );
@@ -291,7 +291,7 @@ export default function ComprasPage() {
               <Icon name={k.icon} />
             </span>
             <div className="min-w-0">
-              <p className={`text-xs font-medium leading-tight ${k.alerta ? "text-warning" : "text-muted-foreground"}`}>{k.label}</p>
+              <p className={`text-xs font-medium leading-tight ${k.alerta ? "text-warning-ink" : "text-muted-foreground"}`}>{k.label}</p>
               <p className={`text-xl font-semibold leading-tight tabular-nums ${k.cor}`}>
                 {k.valor}
                 {k.sufixo && <span className="ml-1 text-xs font-medium text-muted-foreground">{k.sufixo}</span>}

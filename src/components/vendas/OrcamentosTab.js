@@ -19,11 +19,11 @@ const FILTRO_VAZIO = { cliente: "", artigo: "", estado: "" };
 
 const META_ESTADO = {
   calculo: { rotulo: "Em cálculo", tom: "bg-primary/10 text-primary" },
-  aprovado: { rotulo: "Aprovado", tom: "bg-success/10 text-success" },
-  expirado: { rotulo: "Expirado", tom: "bg-warning/10 text-warning" },
+  aprovado: { rotulo: "Aprovado", tom: "bg-success/10 text-success-ink" },
+  expirado: { rotulo: "Expirado", tom: "bg-warning/10 text-warning-ink" },
   cancelado: { rotulo: "Cancelado", tom: "bg-muted text-muted-foreground" },
-  rejeitado: { rotulo: "Rejeitado", tom: "bg-error/10 text-error" },
-  anulado: { rotulo: "Anulado", tom: "bg-error/10 text-error" },
+  rejeitado: { rotulo: "Rejeitado", tom: "bg-error/10 text-error-ink" },
+  anulado: { rotulo: "Anulado", tom: "bg-error/10 text-error-ink" },
 };
 
 const OPCOES_ESTADO = [
@@ -142,9 +142,9 @@ export default function OrcamentosTab({ orcamentos = [], onAbrir, onEditar, onAn
     <div className="space-y-4">
       <div className="flex flex-wrap gap-3">
         {[
-          { chave: "calculo", icone: "calculate", tom: "bg-primary/10 text-primary" },
-          { chave: "aprovado", icone: "task_alt", tom: "bg-success/10 text-success" },
-          { chave: "expirado", icone: "hourglass_top", tom: "bg-warning/10 text-warning" },
+          { chave: "calculo", icone: "calculate", tom: "bg-muted/50 text-muted-foreground" },
+          { chave: "aprovado", icone: "task_alt", tom: "bg-muted/50 text-muted-foreground" },
+          { chave: "expirado", icone: "hourglass_top", tom: "bg-muted/50 text-muted-foreground" },
         ].map((k) => (
           <div key={k.chave} className="flex w-full items-center gap-3 rounded-[14px] border border-border bg-card p-3 shadow-sm sm:w-72">
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${k.tom}`}>

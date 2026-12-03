@@ -110,7 +110,7 @@ function Campo({ label, children, obrigatorio, full }) {
   return (
     <label className={`flex flex-col gap-1.5 ${full ? "sm:col-span-2" : ""}`}>
       <span className="text-xs font-medium text-muted-foreground">
-        {label} {obrigatorio && <span className="text-error" aria-hidden="true">*</span>}
+        {label} {obrigatorio && <span className="text-error-ink" aria-hidden="true">*</span>}
       </span>
       {children}
     </label>
@@ -412,7 +412,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
                   </div>
                   <p className="text-xs text-muted-foreground">{notaTipo}</p>
                   {form.tipo && !grupoTipo && (
-                    <p className="text-xs text-warning">
+                    <p className="text-xs text-warning-ink">
                       Esta proposta tem o tipo “{form.tipo}” guardado como texto livre. Ao escolher um dos
                       três tipos esse valor é substituído; se não escolher nada continua a mostrar tudo.
                     </p>
@@ -490,7 +490,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
                           </div>
                           <div className="col-span-3 sm:col-span-1 flex justify-center">
                             {form.produtos.length > 1 && (
-                              <Button type="button" variant="ghost" size="icon" onClick={() => removeProduto(i)} title="Remover produto" className="text-error">
+                              <Button type="button" variant="ghost" size="icon" onClick={() => removeProduto(i)} title="Remover produto" className="text-error-ink">
                                 <Icon name="close" className="text-sm" />
                               </Button>
                             )}
@@ -670,7 +670,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
                             <button
                               type="button"
                               onClick={() => setFicheiros((atual) => atual.filter((_, j) => j !== i))}
-                              className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-error/10 hover:text-error"
+                              className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-error/10 hover:text-error-ink"
                               title="Remover ficheiro"
                             >
                               <Icon name="close" className="text-sm" />
@@ -696,7 +696,7 @@ export default function PropostaModal({ open, proposta, existentes = [], onClose
             )}
           </div>
 
-          <p className="text-xs text-error">* Campos de preenchimento obrigatório</p>
+          <p className="text-xs text-error-ink">* Campos de preenchimento obrigatório</p>
         </form>
       )}
     </Modal>

@@ -44,7 +44,7 @@ function Campo({ label, children, obrigatorio, full }) {
   return (
     <label className={`flex flex-col gap-1 ${full ? "sm:col-span-2" : ""}`}>
       <span className="text-xs font-semibold uppercase leading-tight tracking-wide text-muted-foreground">
-        {label} {obrigatorio && <span className="text-error" aria-hidden="true">*</span>}
+        {label} {obrigatorio && <span className="text-error-ink" aria-hidden="true">*</span>}
       </span>
       {children}
     </label>
@@ -302,7 +302,7 @@ export default function FaturaModal({ open, onClose, onSaved }) {
                     </div>
                     <div className="col-span-1 flex justify-center">
                       {faturaForm.itens.length > 1 && (
-                        <Button type="button" variant="ghost" size="icon" onClick={() => removeFaturaItem(idx)} title="Remover" className="text-error">
+                        <Button type="button" variant="ghost" size="icon" onClick={() => removeFaturaItem(idx)} title="Remover" className="text-error-ink">
                           <Icon name="close" className="text-sm" />
                         </Button>
                       )}
@@ -341,10 +341,10 @@ export default function FaturaModal({ open, onClose, onSaved }) {
                     <p>Subtotal: <strong className="text-foreground">{formatKz(faturaSubtotal)}</strong></p>
                     {faturaIva > 0 && <p>IVA ({Number(faturaForm.iva) || 0}%): <strong className="text-foreground">{formatKz(faturaIva)}</strong></p>}
                     {faturaForm.tipo !== "factura_recibo" && Number(faturaForm.valor_pago) > 0 && (
-                      <p>Valor pago: <strong className="text-success">{formatKz(faturaForm.valor_pago)}</strong></p>
+                      <p>Valor pago: <strong className="text-success-ink">{formatKz(faturaForm.valor_pago)}</strong></p>
                     )}
                     {faturaForm.tipo !== "factura_recibo" && faturaDivida > 0 && (
-                      <p>Em dívida a liquidar: <strong className="text-warning">{formatKz(faturaDivida)}</strong></p>
+                      <p>Em dívida a liquidar: <strong className="text-warning-ink">{formatKz(faturaDivida)}</strong></p>
                     )}
                   </div>
                   <div className="text-right">
@@ -356,7 +356,7 @@ export default function FaturaModal({ open, onClose, onSaved }) {
             )}
           </div>
 
-          <p className="text-xs text-error">* Campos de preenchimento obrigatório</p>
+          <p className="text-xs text-error-ink">* Campos de preenchimento obrigatório</p>
         </form>
       )}
     </Modal>

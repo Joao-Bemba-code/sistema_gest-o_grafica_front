@@ -59,9 +59,9 @@ const TIPO_META = {
 
 /* Paleta do módulo stocks (referência KAMGEST) */
 const STATUS_META = {
-  ok: { label: "Normal", badge: "border-transparent bg-success/15 text-success" },
-  repor: { label: "Atenção", badge: "border-transparent bg-warning/15 text-warning" },
-  esgotado: { label: "Crítico", badge: "border-transparent bg-error/15 text-error" },
+  ok: { label: "Normal", badge: "border-transparent bg-success/15 text-success-ink" },
+  repor: { label: "Atenção", badge: "border-transparent bg-warning/15 text-warning-ink" },
+  esgotado: { label: "Crítico", badge: "border-transparent bg-error/15 text-error-ink" },
 };
 
 // Agrupa o tipo de uma categoria/material num identificador canónico:
@@ -487,13 +487,13 @@ function ConteudoEstoque() {
       {alertas.length > 0 && (
         <div className="rounded-[14px] border border-error/25 bg-error/10 p-4 flex items-start gap-3">
           <span className="w-10 h-10 shrink-0 rounded-lg bg-error/15 flex items-center justify-center border border-error/25">
-            <Icon name="warning" className="text-xl text-error" />
+            <Icon name="warning" className="text-xl text-error-ink" />
           </span>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-error">Materiais abaixo do ponto de pedido</p>
+            <p className="text-sm font-medium text-error-ink">Materiais abaixo do ponto de pedido</p>
             <div className="flex flex-wrap gap-2 mt-2">
               {alertas.map((a) => (
-                <span key={a.id} className="inline-flex items-center gap-1.5 rounded-md border border-error/25 bg-error/15 px-[5px] py-0.5 text-xs font-medium text-error">
+                <span key={a.id} className="inline-flex items-center gap-1.5 rounded-md border border-error/25 bg-error/15 px-[5px] py-0.5 text-xs font-medium text-error-ink">
                   <span className="font-mono">{a.nome}: {a.estoque_disponivel}/{a.ponto_ressuprimento || a.estoque_min} {a.unidade}</span>
                   <button
                     onClick={() => abrirNovoPedido(a)}

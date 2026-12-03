@@ -43,8 +43,8 @@ const estadoCfg = {
 };
 
 const tipoBadge = {
-  entrada: "bg-success/10 text-success",
-  saida: "bg-error/10 text-error",
+  entrada: "bg-success/10 text-success-ink",
+  saida: "bg-error/10 text-error-ink",
   transferencia: "bg-primary/10 text-primary",
 };
 
@@ -299,10 +299,10 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
 
   const fmt = (v) => Math.round(Number(v || 0)).toLocaleString("pt-AO");
   const kpis = [
-    { key: "caixa", icon: "account_balance_wallet", label: "Saldo de Caixa", valor: fmt(saldoCaixa), sufixo: "Kz", icone: "bg-warning/10 text-warning", cor: "text-foreground", sufixoCor: "text-muted-foreground" },
-    { key: "banco", icon: "account_balance", label: "Saldo Bancário", valor: fmt(saldoBanco), sufixo: "Kz", icone: "bg-primary/10 text-primary", cor: "text-foreground", sufixoCor: "text-muted-foreground" },
-    { key: "saidas", icon: "trending_down", label: "Saídas do Mês", valor: fmt(resumo.saidasMes), sufixo: "Kz", icone: "bg-error/10 text-error", cor: "text-error", sufixoCor: "text-error" },
-    { key: "receber", icon: "trending_up", label: "A Receber", valor: fmt(aReceber), sufixo: "Kz", icone: "bg-success/10 text-success", cor: "text-success", sufixoCor: "text-success" },
+    { key: "caixa", icon: "account_balance_wallet", label: "Saldo de Caixa", valor: fmt(saldoCaixa), sufixo: "Kz", icone: "bg-muted/50 text-muted-foreground", cor: "text-foreground", sufixoCor: "text-muted-foreground" },
+    { key: "banco", icon: "account_balance", label: "Saldo Bancário", valor: fmt(saldoBanco), sufixo: "Kz", icone: "bg-muted/50 text-muted-foreground", cor: "text-foreground", sufixoCor: "text-muted-foreground" },
+    { key: "saidas", icon: "trending_down", label: "Saídas do Mês", valor: fmt(resumo.saidasMes), sufixo: "Kz", icone: "bg-error/10 text-error-ink", cor: "text-error-ink", sufixoCor: "text-error-ink" },
+    { key: "receber", icon: "trending_up", label: "A Receber", valor: fmt(aReceber), sufixo: "Kz", icone: "bg-success/10 text-success-ink", cor: "text-success-ink", sufixoCor: "text-success-ink" },
   ];
 
   const abrirNovo = (tipo = "saida") => {
@@ -466,7 +466,7 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
         <button
           type="button"
           onClick={() => abrirNovo("entrada")}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-success/30 bg-success/10 px-4 text-sm font-semibold text-success transition-colors hover:bg-success/15"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-success/30 bg-success/10 px-4 text-sm font-semibold text-success-ink transition-colors hover:bg-success/15"
         >
           <Icon name="add" className="text-base" /> Novo Recebimento
         </button>
@@ -620,7 +620,7 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
                         </div>
                       </LedgerTd>
                       <LedgerTd className="tabular-nums whitespace-nowrap text-right">
-                        <span className={`font-bold ${isEntrada ? "text-success" : isSaida ? "text-error" : "text-foreground"}`}>
+                        <span className={`font-bold ${isEntrada ? "text-success-ink" : isSaida ? "text-error-ink" : "text-foreground"}`}>
                           {isEntrada ? "+" : isSaida ? "−" : ""}{Math.round(Number(m.valor || 0)).toLocaleString("pt-AO")}
                         </span>
                       </LedgerTd>

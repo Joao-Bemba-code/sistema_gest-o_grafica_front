@@ -435,7 +435,7 @@ export default function RequisicoesTab() {
               <p className="text-xs text-muted-foreground">Obs: {reqDetalhe.observacoes}</p>
             )}
             {reqDetalhe.motivo_rejeicao && (
-              <p className="rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-xs text-error">Rejeitada — {reqDetalhe.motivo_rejeicao}</p>
+              <p className="rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-xs text-error-ink">Rejeitada — {reqDetalhe.motivo_rejeicao}</p>
             )}
 
             <div className="flex flex-wrap justify-end gap-2">

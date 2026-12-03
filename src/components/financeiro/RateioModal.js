@@ -169,7 +169,7 @@ export default function RateioModal({ movimento, ordens = [], onClose, onSaved }
       footer={
         <>
           {temRateio && (
-            <Button type="button" variant="ghost" onClick={handleLimpar} disabled={salvando} className="mr-auto text-error">
+            <Button type="button" variant="ghost" onClick={handleLimpar} disabled={salvando} className="mr-auto text-error-ink">
               <Icon name="delete" className="text-sm" /> Limpar rateio
             </Button>
           )}
@@ -192,8 +192,8 @@ export default function RateioModal({ movimento, ordens = [], onClose, onSaved }
           <div className="mt-3">
             <div className="flex items-center justify-between text-[11px]">
               <span className="text-muted-foreground">Rateado <strong className="text-foreground">{formatKz(totalRateado)}</strong></span>
-              <span className={excede ? "font-semibold text-error" : "text-muted-foreground"}>
-                Por ratear <strong className={excede ? "text-error" : "text-foreground"}>{formatKz(restante)}</strong>
+              <span className={excede ? "font-semibold text-error-ink" : "text-muted-foreground"}>
+                Por ratear <strong className={excede ? "text-error-ink" : "text-foreground"}>{formatKz(restante)}</strong>
               </span>
             </div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
@@ -276,7 +276,7 @@ export default function RateioModal({ movimento, ordens = [], onClose, onSaved }
                   <button
                     type="button"
                     onClick={() => removerLinha(l.key)}
-                    className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-error/10 hover:text-error"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-error/10 hover:text-error-ink"
                     aria-label="Remover linha"
                   >
                     <Icon name="close" className="text-base" />
@@ -288,12 +288,12 @@ export default function RateioModal({ movimento, ordens = [], onClose, onSaved }
         </div>
 
         {ordens.length === 0 && (
-          <p className="rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning">
+          <p className="rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning-ink">
             Não existem ordens de produção. Crie uma OP antes de ratear despesas.
           </p>
         )}
         {excede && (
-          <p className="rounded-lg bg-error/10 px-3 py-2 text-xs font-medium text-error">
+          <p className="rounded-lg bg-error/10 px-3 py-2 text-xs font-medium text-error-ink">
             A soma dos rateios não pode ultrapassar {formatKz(valorDespesa)}.
           </p>
         )}

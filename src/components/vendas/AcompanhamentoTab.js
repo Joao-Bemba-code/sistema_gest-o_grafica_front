@@ -93,17 +93,17 @@ export default function AcompanhamentoTab() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard icon="receipt_long" iconVariant="primary" label="Total facturado" value={kz(metricas.total)} />
-        <KpiCard icon="account_balance_wallet" iconVariant="warning" label="A receber" value={kz(metricas.aReceber)} />
-        <KpiCard icon="schedule" iconVariant="error" label="Faturas vencidas" value={String(metricas.vencidas)} badge={kz(metricas.valorVencido)} />
-        <KpiCard icon="pending" iconVariant="info" label="Em análise" value={String(metricas.emAnalise)} />
+        <KpiCard icon="receipt_long" label="Total facturado" value={kz(metricas.total)} />
+        <KpiCard icon="account_balance_wallet" tone="alert" label="A receber" value={kz(metricas.aReceber)} />
+        <KpiCard icon="schedule" tone="danger" label="Faturas vencidas" value={String(metricas.vencidas)} badge={kz(metricas.valorVencido)} />
+        <KpiCard icon="pending" label="Em análise" value={String(metricas.emAnalise)} />
       </div>
 
       {clientesAlerta.length > 0 && (
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2">
-              <Icon name="warning" className="text-warning" />
+              <Icon name="warning" className="text-warning-ink" />
               Alertas de dívidas e prazos
             </CardTitle>
             <p className="text-xs text-muted-foreground">
@@ -167,7 +167,7 @@ export default function AcompanhamentoTab() {
                         <td className="px-3 py-2 text-muted-foreground whitespace-nowrap">{dataCurta(f.data_emissao)}</td>
                         <td className="px-3 py-2 whitespace-nowrap">
                           <span className="block">{dataCurta(f.data_vencimento)}</span>
-                          {atraso > 0 && saldo > 0.005 && <span className="block text-xs text-error">{atraso} dia(s) em atraso</span>}
+                          {atraso > 0 && saldo > 0.005 && <span className="block text-xs text-error-ink">{atraso} dia(s) em atraso</span>}
                         </td>
                         <td className="px-3 py-2 text-right tabular-nums">{kz(f.total || f.valor)}</td>
                         <td className="px-3 py-2 text-right tabular-nums text-primary">{kz(saldo)}</td>

@@ -19,9 +19,9 @@ const CAMPOS = [
 ];
 
 const NIVEIS = {
-  bloqueado: { label: "Limite atingido", cls: "bg-error/10 text-error" },
-  atencao: { label: "Perto do limite", cls: "bg-warning/10 text-warning" },
-  vencido: { label: "Vencido", cls: "bg-warning/10 text-warning" },
+  bloqueado: { label: "Limite atingido", cls: "bg-error/10 text-error-ink" },
+  atencao: { label: "Perto do limite", cls: "bg-warning/10 text-warning-ink" },
+  vencido: { label: "Vencido", cls: "bg-warning/10 text-warning-ink" },
   normal: { label: "Normal", cls: "bg-muted text-muted-foreground" },
 };
 
@@ -93,7 +93,7 @@ export default function AlertasDividasPanel() {
       <Card>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2">
-          <Icon name="warning" className="text-warning" />
+          <Icon name="warning" className="text-warning-ink" />
           Alertas de dívidas e limites
         </CardTitle>
         <p className="text-xs text-muted-foreground">
@@ -113,10 +113,10 @@ export default function AlertasDividasPanel() {
         </div>
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <KpiCard icon="payments" iconVariant="primary" label="Limite global" value={kz(resumo.limite)} />
-          <KpiCard icon="account_balance_wallet" iconVariant="warning" label="Dívida em aberto" value={kz(resumo.saldoTotal)} />
-          <KpiCard icon="schedule" iconVariant="error" label="Clientes vencidos" value={String(resumo.vencidos || 0)} />
-          <KpiCard icon="error" iconVariant="error" label="No limite" value={String(resumo.bloqueados || 0)} />
+          <KpiCard icon="payments" label="Limite global" value={kz(resumo.limite)} />
+          <KpiCard icon="account_balance_wallet" tone="alert" label="Dívida em aberto" value={kz(resumo.saldoTotal)} />
+          <KpiCard icon="schedule" tone="danger" label="Clientes vencidos" value={String(resumo.vencidos || 0)} />
+          <KpiCard icon="error" tone="danger" label="No limite" value={String(resumo.bloqueados || 0)} />
         </div>
 
         {clientes.length === 0 ? (
@@ -143,8 +143,8 @@ export default function AlertasDividasPanel() {
                     <tr key={c.clienteId || c.nome} className="border-t border-border/70">
                       <td className="px-3 py-2 font-medium text-foreground">{c.nome}</td>
                       <td className="px-3 py-2 text-right tabular-nums">{kz(c.saldoFinal)}</td>
-                      <td className="px-3 py-2 text-right tabular-nums text-warning">{kz(c.juro)}</td>
-                      <td className="px-3 py-2 text-right tabular-nums text-success">{kz(c.desconto)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums text-warning-ink">{kz(c.juro)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums text-success-ink">{kz(c.desconto)}</td>
                       <td className="px-3 py-2 text-right tabular-nums">{c.diasAtrasoMax ? `${c.diasAtrasoMax} dia(s)` : "—"}</td>
                       <td className="px-3 py-2">
                         <span className={`inline-flex rounded-full px-2 py-0.5 font-medium ${nivel.cls}`}>{nivel.label}</span>

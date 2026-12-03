@@ -349,10 +349,10 @@ export default function UtilizadoresPage() {
       ) : (
         <>
           <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4" aria-label="Indicadores de recursos humanos">
-            <KpiCard icon="groups" label="Total Equipa" value={String(usuarios.length)} iconVariant="primary" />
-            <KpiCard icon="check_circle" label="Activos" value={String(contagemAtivos)} iconVariant="success" />
-            <KpiCard icon="person_off" label="Inativos" value={String(usuarios.length - contagemAtivos)} iconVariant="warning" />
-            <KpiCard icon="admin_panel_settings" label="Administradores" value={String(contagemAdmins)} iconVariant="error" />
+            <KpiCard icon="groups" label="Total Equipa" value={String(usuarios.length)} />
+            <KpiCard icon="check_circle" label="Activos" value={String(contagemAtivos)} />
+            <KpiCard icon="person_off" label="Inativos" value={String(usuarios.length - contagemAtivos)} />
+            <KpiCard icon="admin_panel_settings" label="Administradores" value={String(contagemAdmins)} />
           </section>
 
           <Ledger rotulo="Utilizadores ledger">
@@ -561,7 +561,7 @@ export default function UtilizadoresPage() {
                                   <Icon name="select_all" className="text-[14px]" />
                                 </button>
                                 <span className="truncate">{m.label}</span>
-                                <span className={`shrink-0 text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${acessivel ? "bg-success/15 text-success" : "bg-warning/15 text-warning"}`}>
+                                <span className={`shrink-0 text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${acessivel ? "bg-success/15 text-success-ink" : "bg-warning/15 text-warning-ink"}`}>
                                   {acessivel ? "perfil" : "extra"}
                                 </span>
                               </span>
@@ -609,7 +609,7 @@ export default function UtilizadoresPage() {
               <div className="max-h-[380px] overflow-y-auto space-y-2">
                 {acessos.map((a) => (
                   <div key={a.id} className="p-3 border border-border rounded-[14px] flex items-start gap-3 transition-colors hover:bg-muted/30">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${a.sucesso ? "bg-success/15 text-success" : "bg-error/15 text-error"}`}>
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${a.sucesso ? "bg-success/15 text-success-ink" : "bg-error/15 text-error-ink"}`}>
                       <Icon name={a.sucesso ? "login" : "login_cancel"} className="text-[16px]" />
                     </div>
                     <div className="flex-1 min-w-0">

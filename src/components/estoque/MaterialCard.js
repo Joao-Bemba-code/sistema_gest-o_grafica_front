@@ -6,8 +6,8 @@ import { especificacoesObjeto, formatKz, familias, normalizarFamilia, statusCfg,
 
 const textoStatus = {
   ok: { label: "Saudável", cor: "text-primary" },
-  repor: { label: "Abaixo Mínimo", cor: "text-warning" },
-  esgotado: { label: "Repor Urgente", cor: "text-error" },
+  repor: { label: "Abaixo Mínimo", cor: "text-warning-ink" },
+  esgotado: { label: "Repor Urgente", cor: "text-error-ink" },
 };
 
 function RadialMini({ pct, status }) {
@@ -20,7 +20,7 @@ function RadialMini({ pct, status }) {
         <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke={track} strokeWidth="3" />
         <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke={cor} strokeWidth="3" strokeDasharray={`${clamped}, 100`} strokeLinecap="round" />
       </svg>
-      <span className={`absolute inset-0 flex items-center justify-center text-[9px] font-mono font-bold ${status === "ok" ? "text-foreground" : status === "repor" ? "text-warning" : "text-error"}`}>
+      <span className={`absolute inset-0 flex items-center justify-center text-[9px] font-mono font-bold ${status === "ok" ? "text-foreground" : status === "repor" ? "text-warning-ink" : "text-error-ink"}`}>
         {Math.round(clamped)}%
       </span>
     </div>
@@ -35,9 +35,9 @@ function BotaoIcone({ icon, label, onClick, critico, cor }) {
       title={label}
       className={`w-8 h-8 rounded border flex items-center justify-center transition-colors ${
         critico
-          ? "border-error/30 bg-error/10 hover:bg-error hover:text-white text-error"
+          ? "border-error/30 bg-error/10 hover:bg-error hover:text-white text-error-ink"
           : cor === "saida"
-            ? "border-border bg-muted hover:border-error hover:text-error text-foreground-variant"
+            ? "border-border bg-muted hover:border-error hover:text-error-ink text-foreground-variant"
             : "border-border bg-muted hover:border-primary hover:text-primary text-foreground-variant"
       }`}
     >
@@ -83,17 +83,17 @@ function MaterialCard({ item, index = 0, onEntrada, onSaida, onReservas, onEdita
         {/* Col 1: Detalhes */}
         <div className="md:col-span-5 flex gap-4 items-center min-w-0">
           <div className={`w-10 h-10 rounded flex items-center justify-center shrink-0 border ${critico ? "bg-error/10 border-error/30" : "bg-muted border-border group-hover:border-primary/50"} transition-colors`}>
-            <Icon name={familiaCfg.icon} className={`text-[20px] ${critico ? "text-error" : "text-primary"}`} />
+            <Icon name={familiaCfg.icon} className={`text-[20px] ${critico ? "text-error-ink" : "text-primary"}`} />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1 min-w-0">
               <h3 className="font-sans text-base text-foreground tracking-wide font-medium truncate">{item.nome || "Item sem nome"}</h3>
-              <span className={`px-1.5 py-0.5 rounded-sm border text-[9px] font-mono tracking-widest bg-muted shrink-0 ${critico ? "border-error/50 text-error bg-error/10" : "border-border text-foreground-variant"}`}>
+              <span className={`px-1.5 py-0.5 rounded-sm border text-[9px] font-mono tracking-widest bg-muted shrink-0 ${critico ? "border-error/50 text-error-ink bg-error/10" : "border-border text-foreground-variant"}`}>
                 {familiaCfg.label}
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-foreground-variant">
-              <span>SKU: <span className={critico ? "text-error/80" : "text-primary/80"}>{item.codigo || "—"}</span></span>
+              <span>SKU: <span className={critico ? "text-error-ink/80" : "text-primary/80"}>{item.codigo || "—"}</span></span>
               {(() => {
                 const espec = especificacoesObjeto(item.especificacoes);
                 const sub = String(espec.subfamilia || item.categoria?.subfamilia || "").trim();
@@ -103,13 +103,13 @@ function MaterialCard({ item, index = 0, onEntrada, onSaida, onReservas, onEdita
                     {sub ? (
                       <>
                         <span className="w-1 h-1 rounded-full bg-outline-variant" />
-                        <span>SUB: <span className={critico ? "text-error/80" : "text-primary/80"}>{sub}</span></span>
+                        <span>SUB: <span className={critico ? "text-error-ink/80" : "text-primary/80"}>{sub}</span></span>
                       </>
                     ) : null}
                     {validade ? (
                       <>
                         <span className="w-1 h-1 rounded-full bg-outline-variant" />
-                        <span>VALIDADE: <span className="text-warning">{new Date(validade + "T00:00:00").toLocaleDateString("pt-BR")}</span></span>
+                        <span>VALIDADE: <span className="text-warning-ink">{new Date(validade + "T00:00:00").toLocaleDateString("pt-BR")}</span></span>
                       </>
                     ) : null}
                   </>
@@ -118,7 +118,7 @@ function MaterialCard({ item, index = 0, onEntrada, onSaida, onReservas, onEdita
               {item.localizacao ? (
                 <>
                   <span className="w-1 h-1 rounded-full bg-outline-variant" />
-                  <span>LOC: <span className={critico ? "text-error/80" : "text-primary/80"}>{item.localizacao}</span></span>
+                  <span>LOC: <span className={critico ? "text-error-ink/80" : "text-primary/80"}>{item.localizacao}</span></span>
                 </>
               ) : null}
               <span className="w-1 h-1 rounded-full bg-outline-variant" />
@@ -129,13 +129,13 @@ function MaterialCard({ item, index = 0, onEntrada, onSaida, onReservas, onEdita
 
         {/* Col 2: Stock */}
         <div className="md:col-span-3 flex flex-col md:border-l md:border-border/30 md:pl-4">
-          <p className={`text-[10px] font-mono uppercase tracking-widest mb-1 ${critico ? "text-error/80" : "text-foreground-variant"}`}>
+          <p className={`text-[10px] font-mono uppercase tracking-widest mb-1 ${critico ? "text-error-ink/80" : "text-foreground-variant"}`}>
             {mover ? "Qtd. Disponível" : "Mover Estoque"}
           </p>
           {mover ? (
             <div className="flex items-baseline gap-1">
-              <p className={`font-mono text-xl font-bold ${critico ? "text-error" : "text-foreground"}`}>{toNum(item.estoque_disponivel).toLocaleString("pt-AO")}</p>
-              <span className={`text-[10px] font-mono uppercase ${critico ? "text-error" : "text-primary"}`}>{unidade}</span>
+              <p className={`font-mono text-xl font-bold ${critico ? "text-error-ink" : "text-foreground"}`}>{toNum(item.estoque_disponivel).toLocaleString("pt-AO")}</p>
+              <span className={`text-[10px] font-mono uppercase ${critico ? "text-error-ink" : "text-primary"}`}>{unidade}</span>
             </div>
           ) : (
             <div className="flex items-baseline gap-1">
@@ -157,7 +157,7 @@ function MaterialCard({ item, index = 0, onEntrada, onSaida, onReservas, onEdita
             <>
               <RadialMini pct={pct} status={item.status} />
               <div>
-                <p className={`text-[9px] font-mono uppercase tracking-widest ${critico ? "text-error/80" : "text-foreground-variant"}`}>Pt. Encomenda</p>
+                <p className={`text-[9px] font-mono uppercase tracking-widest ${critico ? "text-error-ink/80" : "text-foreground-variant"}`}>Pt. Encomenda</p>
                 <p className={`text-[11px] font-mono font-bold ${stText.cor}`}>{stText.label}</p>
               </div>
             </>

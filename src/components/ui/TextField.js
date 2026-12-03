@@ -8,8 +8,8 @@ import { inputCls, textareaCls } from "@/lib/formClasses";
 
 const STATE_META = {
   error: { icon: "error", text: "text-destructive", border: "border-destructive focus-visible:ring-destructive/20" },
-  success: { icon: "check_circle", text: "text-success", border: "border-success/60 focus-visible:ring-success/20" },
-  warning: { icon: "warning", text: "text-warning", border: "border-warning/60 focus-visible:ring-warning/20" },
+  success: { icon: "check_circle", text: "text-success-ink", border: "border-success/60 focus-visible:ring-success/20" },
+  warning: { icon: "warning", text: "text-warning-ink", border: "border-warning/60 focus-visible:ring-warning/20" },
 };
 
 const TextField = forwardRef(function TextField(
@@ -102,8 +102,8 @@ const TextField = forwardRef(function TextField(
       </div>
 
       {isError && message && <p id={messageId} role="alert" className="text-sm font-normal text-destructive">{message}</p>}
-      {state === "warning" && !isError && message && <p id={messageId} className="text-sm font-normal text-warning">{message}</p>}
-      {state === "success" && hasValue && !isError && <p id={messageId} className="text-sm font-normal text-success">{message || "Tudo certo"}</p>}
+      {state === "warning" && !isError && message && <p id={messageId} className="text-sm font-normal text-warning-ink">{message}</p>}
+      {state === "success" && hasValue && !isError && <p id={messageId} className="text-sm font-normal text-success-ink">{message || "Tudo certo"}</p>}
       {focused && !isError && helper && !(state === "success" && hasValue) && <p id={helperId} className="text-sm text-muted-foreground">{helper}</p>}
     </div>
   );

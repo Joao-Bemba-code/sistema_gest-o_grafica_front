@@ -245,7 +245,7 @@ export default function ConversorModal({ open, onClose, formatos, onCalcular }) 
             </div>
 
             {erro && (
-              <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-error bg-error/10 rounded-lg px-3 py-2.5">
+              <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-error-ink bg-error/10 rounded-lg px-3 py-2.5">
                 <Icon name="error" className="text-base" /> {erro}
               </p>
             )}
@@ -317,11 +317,11 @@ export default function ConversorModal({ open, onClose, formatos, onCalcular }) 
 
           <div className="rounded-xl border border-border bg-card shadow-sm rounded-xl p-5 flex flex-col justify-center relative overflow-hidden">
             <p className="font-mono text-[10px] text-foreground-variant uppercase tracking-wider mb-2 flex items-center gap-2">
-              <Icon name="delete_sweep" className="text-error text-sm" /> Desperdício
+              <Icon name="delete_sweep" className="text-error-ink text-sm" /> Desperdício
             </p>
-            <p className="font-mono text-3xl font-bold text-error">
+            <p className="font-mono text-3xl font-bold text-error-ink">
               {resultado ? resultado.desperdicio_percent.toFixed(1) : "—"}
-              <span className="text-sm text-error/60 ml-1">%</span>
+              <span className="text-sm text-error-ink/60 ml-1">%</span>
             </p>
             <p className="font-mono text-[10px] text-foreground-variant mt-2">
               {resultado ? `Orientação: ${resultado.orientacao === "rotacionada" ? "rotacionada (90°)" : "normal"}` : "Área não utilizável por folha matriz"}

@@ -185,7 +185,7 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
                       type="button"
                       onClick={() => removerItem(idx)}
                       aria-label="Remover material"
-                      className="w-8 h-8 rounded border border-error/30 bg-error/10 text-error hover:bg-error hover:text-white flex items-center justify-center transition-colors"
+                      className="w-8 h-8 rounded border border-error/30 bg-error/10 text-error-ink hover:bg-error hover:text-white flex items-center justify-center transition-colors"
                     >
                       <Icon name="close" className="text-base" />
                     </button>

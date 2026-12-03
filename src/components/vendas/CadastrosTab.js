@@ -544,10 +544,10 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
       {ehCliente && (
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-4">
           {[
-            { label: "CLIENTES ACTIVOS", valor: totalAtivos, icone: "groups", tom: "bg-primary/10 text-primary" },
-            { label: "NOVOS NO PERÍODO", valor: novosNoPeriodo, icone: "person_add", tom: "bg-info/10 text-info", legenda: periodo.rotulo },
-            { label: "COM PENDÊNCIAS", valor: clientesComPendencia, icone: "pending_actions", tom: "bg-warning/10 text-warning" },
-            { label: "CLIENTES INACTIVOS", valor: totalInativos, icone: "person_off", tom: "bg-muted text-muted-foreground" },
+            { label: "CLIENTES ACTIVOS", valor: totalAtivos, icone: "groups", tom: "bg-muted/50 text-muted-foreground" },
+            { label: "NOVOS NO PERÍODO", valor: novosNoPeriodo, icone: "person_add", tom: "bg-muted/50 text-muted-foreground", legenda: periodo.rotulo },
+            { label: "COM PENDÊNCIAS", valor: clientesComPendencia, icone: "pending_actions", tom: "bg-warning/10 text-warning-ink" },
+            { label: "CLIENTES INACTIVOS", valor: totalInativos, icone: "person_off", tom: "bg-muted/50 text-muted-foreground" },
           ].map((k) => (
             <div key={k.label} className="flex items-center gap-4 rounded-[14px] border border-border bg-card p-4 shadow-sm">
               <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${k.tom}`}>
@@ -1118,7 +1118,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                           <button
                             type="button"
                             onClick={() => setDocAnular(doc)}
-                            className="shrink-0 rounded p-1.5 text-muted-foreground transition-colors hover:bg-error/10 hover:text-error"
+                            className="shrink-0 rounded p-1.5 text-muted-foreground transition-colors hover:bg-error/10 hover:text-error-ink"
                             title="Anular documento"
                           >
                             <Icon name="block" className="text-[16px]" />

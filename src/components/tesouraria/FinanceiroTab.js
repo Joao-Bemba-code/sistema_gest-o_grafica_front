@@ -21,10 +21,10 @@ function dataCurta(v) {
 }
 
 const estadoFatura = {
-  paga: "text-success",
-  parcial: "text-info",
-  emitida: "text-warning",
-  vencida: "text-error",
+  paga: "text-success-ink",
+  parcial: "text-info-ink",
+  emitida: "text-warning-ink",
+  vencida: "text-error-ink",
   cancelada: "text-muted-foreground",
 };
 
@@ -82,12 +82,12 @@ export default function FinanceiroTab() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard icon="receipt_long" iconVariant="primary" label="Facturado" value={kz(faturado)} />
-        <KpiCard icon="payments" iconVariant="success" label="Recebido" value={kz(recebido)} />
-        <KpiCard icon="money_off" iconVariant="warning" label="A receber" value={kz(aReceber)} />
+        <KpiCard icon="receipt_long" label="Facturado" value={kz(faturado)} />
+        <KpiCard icon="payments" label="Recebido" value={kz(recebido)} />
+        <KpiCard icon="money_off" tone="alert" label="A receber" value={kz(aReceber)} />
         <KpiCard
           icon="trending_up"
-          iconVariant={Number(resumo.saldoMes) >= 0 ? "success" : "error"}
+          tone={Number(resumo.saldoMes) < 0 ? "danger" : undefined}
           label="Saldo do mês"
           value={kz(resumo.saldoMes)}
           badge={`Entradas ${kz(resumo.entradasMes)} · Saídas ${kz(resumo.saidasMes)}`}
@@ -120,7 +120,7 @@ export default function FinanceiroTab() {
                         <td className="py-2 font-medium">{f.numero || `#${f.id}`}</td>
                         <td className="py-2 text-muted-foreground">{dataCurta(f.data_emissao)}</td>
                         <td className="py-2 text-right tabular-nums">{kz(f.total || f.valor)}</td>
-                        <td className="py-2 text-right tabular-nums text-success">{kz(f.valor_pago)}</td>
+                        <td className="py-2 text-right tabular-nums text-success-ink">{kz(f.valor_pago)}</td>
                         <td className={`py-2 font-medium ${estadoFatura[f.estado] || ""}`}>{f.estado || "—"}</td>
                       </tr>
                     ))}
@@ -155,7 +155,7 @@ export default function FinanceiroTab() {
                         <td className="py-2 text-muted-foreground">{dataCurta(m.data_movimento)}</td>
                         <td className="py-2 font-medium">{m.descricao}</td>
                         <td className="py-2 text-muted-foreground">{m.tipo}</td>
-                        <td className={`py-2 text-right tabular-nums ${m.tipo === "entrada" ? "text-success" : "text-error"}`}>
+                        <td className={`py-2 text-right tabular-nums ${m.tipo === "entrada" ? "text-success-ink" : "text-error-ink"}`}>
                           {m.tipo === "saida" ? "-" : ""}{kz(m.valor)}
                         </td>
                       </tr>

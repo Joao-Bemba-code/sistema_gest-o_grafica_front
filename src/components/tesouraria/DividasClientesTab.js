@@ -105,13 +105,13 @@ export default function DividasClientesTab() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <KpiCard icon="credit_score" label="Limite de Crédito" value={formatKz(limite)} iconVariant="primary"
+        <KpiCard icon="credit_score" label="Limite de Crédito" value={formatKz(limite)}
           badge={limite > 0 ? "Global para todos os clientes" : "Sem bloqueio (0)"} />
-        <KpiCard icon="account_balance_wallet" label="Total em Dívida" value={formatKz(resumo.saldoFinalTotal)} iconVariant="info"
+        <KpiCard icon="account_balance_wallet" label="Total em Dívida" value={formatKz(resumo.saldoFinalTotal)} tone="alert"
           badge={`${resumo.clientesComDivida || 0} cliente(s) com dívida`} />
-        <KpiCard icon="block" label="Bloqueados" value={String(resumo.bloqueados || 0)} iconVariant="error"
+        <KpiCard icon="block" label="Bloqueados" value={String(resumo.bloqueados || 0)} tone="danger"
           badge="Atingiram o limite de crédito" />
-        <KpiCard icon="event_busy" label="Vencidos" value={String(resumo.vencidos || 0)} iconVariant="warning"
+        <KpiCard icon="event_busy" label="Vencidos" value={String(resumo.vencidos || 0)} tone="danger"
           badge="Com faturas em atraso" />
       </div>
 
@@ -161,7 +161,7 @@ export default function DividasClientesTab() {
                       </td>
                       <td className="px-2 py-2 whitespace-nowrap text-right">
                         <span className="block text-sm font-medium text-primary tabular-nums">{formatKz(c.saldoFinal)}</span>
-                        {Number(c.desconto) > 0 && <span className="block text-[11px] text-success tabular-nums">Desconto disp. {formatKz(c.desconto)}</span>}
+                        {Number(c.desconto) > 0 && <span className="block text-[11px] text-success-ink tabular-nums">Desconto disp. {formatKz(c.desconto)}</span>}
                       </td>
                       <td className="px-2 py-2 whitespace-nowrap text-right tabular-nums">{formatKz(c.juro)}</td>
                       <td className="px-2 py-2 whitespace-nowrap text-right tabular-nums">

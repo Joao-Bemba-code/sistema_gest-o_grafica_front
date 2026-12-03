@@ -73,7 +73,7 @@ function SecaoMaterialConsumivel({ itens, onChange }) {
             <button
               type="button"
               onClick={() => onChange(itens.filter((_, idx) => idx !== i))}
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-error hover:bg-error/10 transition-colors"
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-error-ink hover:bg-error/10 transition-colors"
               title="Remover"
               aria-label="Remover linha"
             >
@@ -166,7 +166,7 @@ function SecaoManutencao({ form, onChange, onListItem, manutencoes, onChangeManu
               <button
                 type="button"
                 onClick={() => onChangeManutencoes(manutencoes.filter((_, idx) => idx !== i))}
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-error hover:bg-error/10 transition-colors"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-error-ink hover:bg-error/10 transition-colors"
                 title="Remover"
                 aria-label="Remover intervenção"
               >

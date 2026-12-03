@@ -27,12 +27,12 @@ const FILTRO_VAZIO = {
 };
 
 const CARTOES = [
-  { chave: "rascunho", icone: "edit", tom: "bg-warning/10 text-warning" },
-  { chave: "recebida", icone: "email", tom: "bg-muted text-muted-foreground" },
-  { chave: "enviada", icone: "send", tom: "bg-info/10 text-info" },
-  { chave: "aprovada", icone: "verified", tom: "bg-success/10 text-success" },
-  { chave: "rejeitada", icone: "block", tom: "bg-error/10 text-error" },
-  { chave: "expirada", icone: "event_busy", tom: "bg-muted text-muted-foreground" },
+  { chave: "rascunho", icone: "edit", tom: "bg-muted/50 text-muted-foreground" },
+  { chave: "recebida", icone: "email", tom: "bg-muted/50 text-muted-foreground" },
+  { chave: "enviada", icone: "send", tom: "bg-muted/50 text-muted-foreground" },
+  { chave: "aprovada", icone: "verified", tom: "bg-muted/50 text-muted-foreground" },
+  { chave: "rejeitada", icone: "block", tom: "bg-muted/50 text-muted-foreground" },
+  { chave: "expirada", icone: "event_busy", tom: "bg-muted/50 text-muted-foreground" },
 ];
 
 function formatarData(valor) {

@@ -80,7 +80,7 @@ export default function LibertarMaquinaModal({ open, op, maquinas, onClose, onCo
             ))}
           </select>
           {operacionais.length === 0 && (
-            <p className="text-xs text-warning">
+            <p className="text-xs text-warning-ink">
               Nenhum operacional disponível. Registe a máquina no parque de máquinas.
             </p>
           )}
@@ -95,7 +95,7 @@ export default function LibertarMaquinaModal({ open, op, maquinas, onClose, onCo
         </FormField>
 
         {erro && (
-          <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-error bg-error/10 rounded-[14px] border border-error/25 px-3 py-3">
+          <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-error-ink bg-error/10 rounded-[14px] border border-error/25 px-3 py-3">
             <Icon name="error" className="text-base" /> {erro}
           </p>
         )}

@@ -113,7 +113,7 @@ function HistoricoProcesso({ historico }) {
           <div className="space-y-4">
             {itens.map((e, i) => (
               <div key={i} className="relative">
-                <span className="absolute -left-6 top-0.5 w-[18px] h-[18px] rounded-full bg-primary/15 text-primary flex items-center justify-center">
+                <span className="absolute -left-6 top-0.5 w-[18px] h-[18px] rounded-full bg-muted/50 text-muted-foreground flex items-center justify-center">
                   <Icon name={processoIcone[e.processo] || "history"} className="text-xs" />
                 </span>
                 <div className="text-xs">
@@ -543,7 +543,7 @@ export default function ProcessosTab() {
 
               {matSit && matSit.bloqueia && (
                 <div className="flex items-start gap-3 rounded-[14px] border border-warning/30 bg-warning/10 p-4 shadow-sm">
-                  <Icon name="inventory" className="text-[20px] text-warning shrink-0" />
+                  <Icon name="inventory" className="text-[20px] text-warning-ink shrink-0" />
                   <div>
                     <p className="text-sm font-semibold text-foreground">
                       {matSit === SITUACAO_MATERIAL.aguardando_liberacao
@@ -614,7 +614,7 @@ export default function ProcessosTab() {
                           <label className="text-xs font-semibold text-muted-foreground">Rejeitado</label>
                           <input type="number" min="0" value={r.quantidadeRejeitada ?? ""} onChange={(e) => updateRegisto(job.id, idx, "quantidadeRejeitada", Number(e.target.value))} className={inputCls} placeholder="0" />
                         </div>
-                        <Button variant="ghost" size="sm" onClick={() => removerRegisto(job.id, idx)} title="Remover esta máquina" className="text-error">
+                        <Button variant="ghost" size="sm" onClick={() => removerRegisto(job.id, idx)} title="Remover esta máquina" className="text-error-ink">
                           <Icon name="delete" className="text-[16px]" /> Remover
                         </Button>
                       </div>
@@ -640,8 +640,8 @@ export default function ProcessosTab() {
                       return (
                         <button key={proc} onClick={() => toggleAcabamento(job.id, proc)} className={`p-3 rounded-[14px] border border-border text-center transition-colors shadow-sm ${
                           val === "pendente" ? "border-border bg-muted/40 text-muted-foreground" :
-                          val === "em_execucao" ? "border-warning/30 bg-warning/10 text-warning" :
-                          "border-success/30 bg-success/10 text-success"
+                          val === "em_execucao" ? "border-warning/30 bg-warning/10 text-warning-ink" :
+                          "border-success/30 bg-success/10 text-success-ink"
                         }`}>
                           <Icon name={icons[proc]} className="text-[20px] block mb-1" />
                           <p className="text-xs font-medium capitalize">{proc === "hotStamping" ? "Hot Stamping" : proc}</p>
@@ -681,7 +681,7 @@ export default function ProcessosTab() {
                           <label className="text-xs font-semibold text-muted-foreground">Perdas</label>
                           <input type="number" min="0" value={m.perdas ?? ""} onChange={(e) => updateMaquinaAcabamento(job.id, idx, "perdas", Number(e.target.value))} className={inputCls} placeholder="0" />
                         </div>
-                        <Button variant="ghost" size="sm" onClick={() => removerMaquinaAcabamento(job.id, idx)} title="Remover esta máquina" className="text-error">
+                        <Button variant="ghost" size="sm" onClick={() => removerMaquinaAcabamento(job.id, idx)} title="Remover esta máquina" className="text-error-ink">
                           <Icon name="delete" className="text-[16px]" />
                         </Button>
                       </div>

@@ -312,7 +312,7 @@ export default function RequisicaoMaterialFormModal({
                         type="button"
                         onClick={() => removerItem(idx)}
                         aria-label="Remover material"
-                        className="w-8 h-8 rounded border border-error/30 bg-error/10 text-error hover:bg-error hover:text-white flex items-center justify-center transition-colors"
+                        className="w-8 h-8 rounded border border-error/30 bg-error/10 text-error-ink hover:bg-error hover:text-white flex items-center justify-center transition-colors"
                       >
                         <Icon name="close" className="text-base" />
                       </button>
@@ -321,7 +321,7 @@ export default function RequisicaoMaterialFormModal({
                   {mat && (
                     <div className="sm:col-span-12 text-xs">
                       {excede ? (
-                        <span className="text-error font-semibold">
+                        <span className="text-error-ink font-semibold">
                           Stock insuficiente — disponível {disponivel} {mat.unidade}
                         </span>
                       ) : (
@@ -354,7 +354,7 @@ export default function RequisicaoMaterialFormModal({
         </p>
 
         {erro && (
-          <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-error bg-error/10 rounded-[14px] border border-error/25 px-3 py-3">
+          <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-error-ink bg-error/10 rounded-[14px] border border-error/25 px-3 py-3">
             <Icon name="error" className="text-base" /> {erro}
           </p>
         )}

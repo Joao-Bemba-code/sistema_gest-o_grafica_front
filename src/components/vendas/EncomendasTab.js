@@ -342,16 +342,16 @@ export default function EncomendasTab({
 
   const kpis = modoProducao
     ? [
-        { label: "Sem OP", valor: contagem.nova, icone: "pending_actions", tom: "bg-warning/10 text-warning" },
-        { label: "Em produção", valor: contagem.producao, icone: "precision_manufacturing", tom: "bg-info/10 text-info" },
-        { label: "Atrasadas", valor: contagem.atrasadas, icone: "warning", tom: "bg-error/10 text-error" },
-        { label: "Entregues", valor: contagem.entregue, icone: "task_alt", tom: "bg-success/10 text-success" },
+        { label: "Sem OP", valor: contagem.nova, icone: "pending_actions", tom: "bg-warning/10 text-warning-ink" },
+        { label: "Em produção", valor: contagem.producao, icone: "precision_manufacturing", tom: "bg-muted/50 text-muted-foreground" },
+        { label: "Atrasadas", valor: contagem.atrasadas, icone: "warning", tom: "bg-error/10 text-error-ink" },
+        { label: "Entregues", valor: contagem.entregue, icone: "task_alt", tom: "bg-muted/50 text-muted-foreground" },
       ]
     : [
-        { label: "Em produção", valor: contagem.producao, icone: "precision_manufacturing", tom: "bg-warning/10 text-warning" },
-        { label: "Atrasadas", valor: contagem.atrasadas, icone: "warning", tom: "bg-error/10 text-error" },
-        { label: "Entregues", valor: contagem.entregue, icone: "task_alt", tom: "bg-success/10 text-success" },
-        { label: "Facturadas", valor: contagem.facturada, icone: "receipt_long", tom: "bg-info/10 text-info" },
+        { label: "Em produção", valor: contagem.producao, icone: "precision_manufacturing", tom: "bg-muted/50 text-muted-foreground" },
+        { label: "Atrasadas", valor: contagem.atrasadas, icone: "warning", tom: "bg-error/10 text-error-ink" },
+        { label: "Entregues", valor: contagem.entregue, icone: "task_alt", tom: "bg-muted/50 text-muted-foreground" },
+        { label: "Facturadas", valor: contagem.facturada, icone: "receipt_long", tom: "bg-muted/50 text-muted-foreground" },
       ];
 
   return (
@@ -481,11 +481,11 @@ export default function EncomendasTab({
                         )}
                       </LedgerTd>
                       <LedgerTd>
-                        <span className={`block whitespace-nowrap tabular-nums ${o._atrasada ? "font-semibold text-error" : "text-muted-foreground"}`}>
+                        <span className={`block whitespace-nowrap tabular-nums ${o._atrasada ? "font-semibold text-error-ink" : "text-muted-foreground"}`}>
                           {formatData(o._entrega)}
                         </span>
                         {o._atrasada && (
-                          <span className="block text-xs font-semibold text-error">Atrasada</span>
+                          <span className="block text-xs font-semibold text-error-ink">Atrasada</span>
                         )}
                       </LedgerTd>
                       {!modoProducao && (

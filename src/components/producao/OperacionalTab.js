@@ -337,7 +337,7 @@ export default function OperacionalTab() {
 
               {opDetalhe.requisicao_estado === "pendente" && (
                 <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3">
-                  <Icon name="inventory" className="text-[20px] text-warning shrink-0" />
+                  <Icon name="inventory" className="text-[20px] text-warning-ink shrink-0" />
                   <p className="text-xs text-foreground">
                     Aguardando requisição de materiais. Primeiro faça a saída de materiais na aba <strong>Ordens</strong> para poder atribuir o operacional.
                   </p>

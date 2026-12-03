@@ -568,14 +568,14 @@ export default function RelatorioClientes({ clientes = [], org = {} }) {
       {/* ─────────── INDICADORES ─────────── */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         <KpiCard icon="groups" label="Total de clientes" value={total} />
-        <KpiCard icon="verified" label="Clientes ativos" value={ativos.length} badge={`Taxa de ativos: ${taxaAtivos}%`} iconVariant="success" />
-        <KpiCard icon="block" label="Clientes inactivos" value={inactivos} iconVariant="secondary" />
-        <KpiCard icon="today" label="Novos no período" value={total} badge={ROTULOS_PERIODO[filtros.periodo]} iconVariant="info" />
-        <KpiCard icon="layers" label="Multiunidade" value={multiunidade.length} badge={`Taxa multiunidade: ${taxaMulti}%`} iconVariant="warning" />
+        <KpiCard icon="verified" label="Clientes ativos" value={ativos.length} badge={`Taxa de ativos: ${taxaAtivos}%`} />
+        <KpiCard icon="block" label="Clientes inactivos" value={inactivos} />
+        <KpiCard icon="today" label="Novos no período" value={total} badge={ROTULOS_PERIODO[filtros.periodo]} />
+        <KpiCard icon="layers" label="Multiunidade" value={multiunidade.length} badge={`Taxa multiunidade: ${taxaMulti}%`} />
         <KpiCard icon="check_circle" label="Estratégicos" value={estrategicos.length} />
-        <KpiCard icon="task_alt" label="Cadastros completos" value={completos.length} badge={`Taxa de completude: ${taxaCompletude}%`} iconVariant="success" />
-        <KpiCard icon="error" label="Cadastros incompletos" value={incompletos.length} iconVariant="error" />
-        <KpiCard icon="person" label="Sem pessoa de contacto" value={semPessoa.length} iconVariant="secondary" />
+        <KpiCard icon="task_alt" label="Cadastros completos" value={completos.length} badge={`Taxa de completude: ${taxaCompletude}%`} />
+        <KpiCard icon="error" label="Cadastros incompletos" value={incompletos.length} tone="danger" />
+        <KpiCard icon="person" label="Sem pessoa de contacto" value={semPessoa.length} />
       </div>
 
       {/* ─────────── NOVOS POR PERÍODO + UNIDADES ─────────── */}

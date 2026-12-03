@@ -423,13 +423,13 @@ export default function DividasTab() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-        <KpiCard icon="account_balance_wallet" label="Total a Receber" value={formatKz(resumo.total)} iconVariant="primary"
+        <KpiCard icon="account_balance_wallet" label="Total a Receber" value={formatKz(resumo.total)}
           badge={`${resumo.qtdDividas || 0} dívida(s) em aberto`} />
-        <KpiCard icon="warning" label="Vencido" value={formatKz(resumo.vencido)} iconVariant="error"
+        <KpiCard icon="warning" label="Vencido" value={formatKz(resumo.vencido)} tone="danger"
           badge="Já passou a data de vencimento" />
-        <KpiCard icon="today" label="Vencem Hoje" value={formatKz(resumo.vencemHoje)} iconVariant="warning"
+        <KpiCard icon="today" label="Vencem Hoje" value={formatKz(resumo.vencemHoje)} tone="alert"
           badge={`${formatKz(resumo.proximos7 || 0)} nos próximos 7 dias`} />
-        <KpiCard icon="person" label="Maior Devedor" iconVariant="info"
+        <KpiCard icon="person" label="Maior Devedor"
           value={resumo.topDevedores?.[0] ? formatKz(resumo.topDevedores[0].saldo) : formatKz(0)}
           badge={resumo.topDevedores?.[0]?.nome || "Semuco devedor registado"} />
       </div>
@@ -669,7 +669,7 @@ export default function DividasTab() {
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                   <span>Plano previsto</span>
-                  <span className={parcelasBatem ? "text-success" : "text-destructive"}>
+                  <span className={parcelasBatem ? "text-success-ink" : "text-destructive"}>
                     Soma: {formatKz(somaParcelas)} {parcelasBatem ? "" : "≠ valor da dívida"}
                   </span>
                 </div>

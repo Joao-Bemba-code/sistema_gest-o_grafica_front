@@ -79,7 +79,7 @@ function Delta({ value }) {
   if (value == null) return null;
   const up = value >= 0;
   return (
-    <span className={cn("text-xs font-medium tabular-nums", up ? "text-success" : "text-destructive")}>
+    <span className={cn("text-xs font-medium tabular-nums", up ? "text-success-ink" : "text-destructive")}>
       {up ? "+" : ""}{value}%
     </span>
   );
@@ -343,7 +343,7 @@ export default function DashboardPage() {
             {[
               { label: "Vendas", value: `Kz ${compactKz(vendasAtual)}`, delta: deltaVendas },
               { label: "Ordens", value: formatNum(opsAtual), delta: deltaOps },
-              { label: "Stock alerta", value: formatNum(materiaisAlerta.length), delta: null, tone: materiaisAlerta.length ? "text-warning" : undefined },
+              { label: "Stock alerta", value: formatNum(materiaisAlerta.length), delta: null, tone: materiaisAlerta.length ? "text-warning-ink" : undefined },
               { label: "Por cobrar", value: `Kz ${compactKz(saldoPorPagar)}`, delta: null, tone: faturasVencidas ? "text-destructive" : undefined },
             ].map((r) => (
               <div key={r.label} className="flex items-center justify-between gap-3 text-sm">

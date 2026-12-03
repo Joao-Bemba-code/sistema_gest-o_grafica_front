@@ -169,8 +169,8 @@ export default function SuporteLoginPage() {
 
             {erro && (
               <div role="alert" className="flex items-start gap-2 rounded-xl border border-error/30 bg-error/10 px-4 py-3">
-                <Icon name="error" className="mt-px shrink-0 text-base text-error" />
-                <p className="text-xs font-medium leading-relaxed text-error">{erro}</p>
+                <Icon name="error" className="mt-px shrink-0 text-base text-error-ink" />
+                <p className="text-xs font-medium leading-relaxed text-error-ink">{erro}</p>
               </div>
             )}
 

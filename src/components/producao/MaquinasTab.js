@@ -41,7 +41,7 @@ const estadoIcone = (e) =>
   e === "operacional" ? "check_circle" : e === "manutencao" ? "handyman" : e === "avariada" ? "error" : "block";
 
 const estadoCor = (e) =>
-  e === "operacional" ? "bg-success/15 text-success" : e === "manutencao" ? "bg-warning/15 text-warning" : e === "avariada" ? "bg-error/15 text-error" : "bg-muted/50 text-muted-foreground";
+  e === "operacional" ? "bg-success/15 text-success-ink" : e === "manutencao" ? "bg-warning/15 text-warning-ink" : e === "avariada" ? "bg-error/15 text-error-ink" : "bg-muted/50 text-muted-foreground";
 
 const ehStock = (m) => m?.origem === "stock";
 
@@ -55,7 +55,7 @@ function LinhaTempo({ itens, vazio }) {
       <div className="space-y-4">
         {itens.map((it, i) => (
           <div key={i} className="relative">
-            <span className={`absolute -left-7 top-0.5 w-[18px] h-[18px] rounded-full flex items-center justify-center ${it.cor || "bg-primary/15 text-primary"}`}>
+            <span className={`absolute -left-7 top-0.5 w-[18px] h-[18px] rounded-full flex items-center justify-center ${it.cor || "bg-muted/50 text-muted-foreground"}`}>
               <Icon name={it.icon} className="text-xs" />
             </span>
             <div className="text-xs">
@@ -83,7 +83,7 @@ function LinhaTempo({ itens, vazio }) {
 function SecaoLinha({ icon, cor, titulo }) {
   return (
     <p className="flex items-center gap-1.5 mb-2 text-xs font-medium text-muted-foreground">
-      <span className={`w-5 h-5 rounded-md flex items-center justify-center ${cor || "bg-primary/10 text-primary"}`}>
+      <span className={`w-5 h-5 rounded-md flex items-center justify-center ${cor || "bg-muted/50 text-muted-foreground"}`}>
         <Icon name={icon} className="text-xs" />
       </span>
       {titulo}
@@ -120,7 +120,7 @@ function HistoricoMaquina({ maquina, ordens }) {
 
   const itensManut = manutencoes.map((x) => ({
     icon: "handyman",
-    cor: "bg-warning/15 text-warning",
+    cor: "bg-warning/15 text-warning-ink",
     titulo: x.intervencao || x.descricao || "Manutenção",
     data: fmtData(x.data || x.data_manutencao),
     sub: [x.tecnico ? `Técnico: ${x.tecnico}` : "", x.tipo ? `Tipo: ${x.tipo}` : ""].filter(Boolean).join(" · "),
@@ -133,7 +133,7 @@ function HistoricoMaquina({ maquina, ordens }) {
 
   const itensUso = uso.map((u) => ({
     icon: "print",
-    cor: "bg-primary/15 text-primary",
+    cor: "bg-muted/50 text-muted-foreground",
     titulo: `OP ${u.op.numero || u.op.id}`,
     data: fmtData(u.reg.data_inicio || u.reg.inicio || u.reg.horaInicio || u.reg.data || ""),
     sub: u.op.cliente?.nome || u.op.cliente || "",
@@ -152,15 +152,15 @@ function HistoricoMaquina({ maquina, ordens }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div>
-        <SecaoLinha icon="history_edu" cor="bg-primary/15 text-primary" titulo="Mudanças de estado" />
+        <SecaoLinha icon="history_edu" cor="bg-muted/50 text-muted-foreground" titulo="Mudanças de estado" />
         <LinhaTempo itens={itensEstados} vazio="Sem mudanças de estado registadas." />
       </div>
       <div>
-        <SecaoLinha icon="handyman" cor="bg-warning/15 text-warning" titulo="Manutenções" />
+        <SecaoLinha icon="handyman" cor="bg-warning/15 text-warning-ink" titulo="Manutenções" />
         <LinhaTempo itens={itensManut} vazio="Sem manutenções registadas." />
       </div>
       <div>
-        <SecaoLinha icon="print" cor="bg-primary/15 text-primary" titulo="Uso em produção" />
+        <SecaoLinha icon="print" cor="bg-muted/50 text-muted-foreground" titulo="Uso em produção" />
         <LinhaTempo itens={itensUso} vazio="Sem utilização em ordens de produção." />
       </div>
     </div>

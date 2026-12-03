@@ -164,10 +164,10 @@ export default function ConciliacaoTab() {
     <div className="space-y-4">
       <section className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Resumo da conciliação">
         {[
-          { icon: "account_balance", label: "Saldo da conta", valor: contaSelecionada ? formatKz(contaSelecionada.saldo_atual) : "—", cor: "text-foreground", icone: "bg-primary/10 text-primary" },
-          { icon: "south_west", label: "Entradas no período", valor: formatKz(resumo.entradas), cor: "text-success", icone: "bg-success/10 text-success" },
-          { icon: "north_east", label: "Saídas no período", valor: formatKz(resumo.saidas), cor: "text-error", icone: "bg-error/10 text-error" },
-          { icon: "fact_check", label: "Por conciliar", valor: `${resumo.pendentes} de ${filtrados.length}`, cor: "text-foreground", icone: "bg-warning/10 text-warning" },
+          { icon: "account_balance", label: "Saldo da conta", valor: contaSelecionada ? formatKz(contaSelecionada.saldo_atual) : "—", cor: "text-foreground", icone: "bg-muted/50 text-muted-foreground" },
+          { icon: "south_west", label: "Entradas no período", valor: formatKz(resumo.entradas), cor: "text-success-ink", icone: "bg-success/10 text-success-ink" },
+          { icon: "north_east", label: "Saídas no período", valor: formatKz(resumo.saidas), cor: "text-error-ink", icone: "bg-error/10 text-error-ink" },
+          { icon: "fact_check", label: "Por conciliar", valor: `${resumo.pendentes} de ${filtrados.length}`, cor: "text-foreground", icone: "bg-warning/10 text-warning-ink" },
         ].map((k) => (
           <div key={k.label} className="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4">
             <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl ${k.icone}`}>
@@ -229,7 +229,7 @@ export default function ConciliacaoTab() {
                 type="button"
                 onClick={() => aplicar(selecionados, true)}
                 disabled={!selecionados.length || salvando}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-success/15 px-3 text-sm font-semibold text-success transition-colors hover:bg-success/20 disabled:pointer-events-none disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-success/15 px-3 text-sm font-semibold text-success-ink transition-colors hover:bg-success/20 disabled:pointer-events-none disabled:opacity-50"
               >
                 <Icon name="task_alt" className="text-base" /> Conciliar ({selecionados.length})
               </button>
@@ -298,7 +298,7 @@ export default function ConciliacaoTab() {
                       <LedgerTd className="max-w-40"><span className="block truncate text-muted-foreground">{conta ? rotuloConta(conta) : "—"}</span></LedgerTd>
                       <LedgerTd className="whitespace-nowrap text-foreground">{tipoLabel[m.tipo] || m.tipo}</LedgerTd>
                       <LedgerTd className="text-right tabular-nums whitespace-nowrap">
-                        <span className={`font-bold ${isEntrada ? "text-success" : isSaida ? "text-error" : "text-foreground"}`}>
+                        <span className={`font-bold ${isEntrada ? "text-success-ink" : isSaida ? "text-error-ink" : "text-foreground"}`}>
                           {m.tipo === "entrada" ? "+" : m.tipo === "saida" ? "−" : ""}{Math.round(Number(m.valor || 0)).toLocaleString("pt-AO")}
                         </span>
                       </LedgerTd>

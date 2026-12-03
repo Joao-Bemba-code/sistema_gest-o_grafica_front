@@ -111,7 +111,7 @@ export default function AnexosModal({ movimento, open, onClose, onMudou }) {
               <button type="button" onClick={() => abrir(a)} className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-primary transition-colors shrink-0" title="Abrir ficheiro">
                 <Icon name="open_in_new" className="text-[16px]" />
               </button>
-              <button type="button" onClick={() => setARemover(a)} className="p-1.5 rounded hover:bg-error/10 text-muted-foreground hover:text-error transition-colors shrink-0" title="Remover anexo">
+              <button type="button" onClick={() => setARemover(a)} className="p-1.5 rounded hover:bg-error/10 text-muted-foreground hover:text-error-ink transition-colors shrink-0" title="Remover anexo">
                 <Icon name="delete" className="text-[16px]" />
               </button>
             </div>

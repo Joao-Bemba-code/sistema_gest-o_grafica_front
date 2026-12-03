@@ -152,7 +152,7 @@ export default function AprovarRequisicaoModal({
         </div>
 
         {Boolean(faltam.length) && (
-          <p className="text-[11px] text-warning">
+          <p className="text-[11px] text-warning-ink">
             Preenche {faltam.map((c) => ROTULOS[c].toLowerCase()).join(", ")} para poderes aprovar.
           </p>
         )}

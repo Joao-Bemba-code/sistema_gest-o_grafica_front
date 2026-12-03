@@ -5,10 +5,10 @@ import Icon from "@/components/Icon";
 import { toNum } from "@/lib/estoque";
 
 const cards = [
-  { key: "artigos", icon: "inventory_2", label: "Total de Artigos", tom: "border-primary/20 bg-primary/10 text-primary" },
-  { key: "valor", icon: "attach_money", label: "Stock em Valor", tom: "border-info/20 bg-info/10 text-info" },
-  { key: "emStock", icon: "task_alt", label: "Em Stock", tom: "border-success/20 bg-success/10 text-success" },
-  { key: "emFalta", icon: "warning", label: "Em Falta", tom: "border-error/20 bg-error/10 text-error", alerta: true },
+  { key: "artigos", icon: "inventory_2", label: "Total de Artigos", tom: "border-border bg-muted/50 text-muted-foreground" },
+  { key: "valor", icon: "attach_money", label: "Stock em Valor", tom: "border-border bg-muted/50 text-muted-foreground" },
+  { key: "emStock", icon: "task_alt", label: "Em Stock", tom: "border-border bg-muted/50 text-muted-foreground" },
+  { key: "emFalta", icon: "warning", label: "Em Falta", tom: "border-error/20 bg-error/10 text-error-ink", alerta: true },
 ];
 
 function KpiCard({ card, valor }) {
@@ -22,10 +22,10 @@ function KpiCard({ card, valor }) {
         <Icon name={card.icon} className="text-xl" />
       </span>
       <div className="min-w-0">
-        <p className={`text-xs font-medium ${card.alerta ? "text-error" : "text-muted-foreground"}`}>
+        <p className={`text-xs font-medium ${card.alerta ? "text-error-ink" : "text-muted-foreground"}`}>
           {card.label}
         </p>
-        <p className={`mt-0.5 text-2xl font-bold leading-none tracking-tight tabular-nums ${card.alerta ? "text-error" : "text-foreground"}`}>
+        <p className={`mt-0.5 text-2xl font-bold leading-none tracking-tight tabular-nums ${card.alerta ? "text-error-ink" : "text-foreground"}`}>
           {valor}
         </p>
       </div>

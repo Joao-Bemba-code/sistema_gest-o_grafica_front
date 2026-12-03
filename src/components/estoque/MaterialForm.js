@@ -451,7 +451,7 @@ export default function MaterialForm({ formId = "form-material", form, onChange,
                     />
                   </div>
                   <div className="col-span-1 flex justify-center">
-                    <Button type="button" variant="ghost" size="icon" onClick={() => removeComponente(ci)} title="Remover componente" className="text-error">
+                    <Button type="button" variant="ghost" size="icon" onClick={() => removeComponente(ci)} title="Remover componente" className="text-error-ink">
                       <Icon name="close" className="text-sm" />
                     </Button>
                   </div>

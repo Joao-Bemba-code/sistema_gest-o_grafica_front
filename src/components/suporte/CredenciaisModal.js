@@ -44,7 +44,7 @@ export default function CredenciaisModal({ open, onClose, credenciais, titulo = 
   return (
     <Modal open={open} onClose={onClose} title={titulo} icon="key" size="sm">
       <div className="space-y-4">
-        <div className="flex items-start gap-2.5 rounded-xl border border-warning/30 bg-warning/10 px-3.5 py-3 text-warning">
+        <div className="flex items-start gap-2.5 rounded-xl border border-warning/30 bg-warning/10 px-3.5 py-3 text-warning-ink">
           <Icon name="warning" className="mt-0.5 shrink-0 text-base" />
           <p className="text-xs font-medium leading-relaxed">
             Guarde estas credenciais agora — <strong>a senha não volta a ser mostrada</strong>. Envie-as ao

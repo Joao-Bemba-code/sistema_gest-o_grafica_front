@@ -294,7 +294,7 @@ export default function ClienteForm({
                         <button
                           type="button"
                           onClick={() => onFicheiros?.(ficheiros.filter((_, j) => j !== i))}
-                          className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-error/10 hover:text-error"
+                          className="rounded p-0.5 text-muted-foreground transition-colors hover:bg-error/10 hover:text-error-ink"
                           title="Remover ficheiro"
                         >
                           <Icon name="close" className="text-sm" />

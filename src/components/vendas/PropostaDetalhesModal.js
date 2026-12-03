@@ -353,7 +353,7 @@ export default function PropostaDetalhesModal({
         {modoRejeicao && (
           <div className="rounded-[14px] border border-error/30 bg-error/5 p-3 space-y-2 shadow-sm">
             <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold text-error">Motivo da rejeição (opcional)</span>
+              <span className="text-xs font-semibold text-error-ink">Motivo da rejeição (opcional)</span>
               <textarea
                 value={motivo}
                 onChange={(e) => setMotivo(e.target.value)}
@@ -501,14 +501,14 @@ export default function PropostaDetalhesModal({
 
               {p.estado === "rejeitada" && (
                 <div className="rounded-[14px] border border-error/30 bg-error/10 p-3 shadow-sm">
-                  <p className="text-xs font-semibold text-error">Motivo da rejeição</p>
+                  <p className="text-xs font-semibold text-error-ink">Motivo da rejeição</p>
                   <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{p.motivo_rejeicao || "Não indicado."}</p>
                 </div>
               )}
 
               {p.estado === "anulada" && (
                 <div className="rounded-[14px] border border-error/30 bg-error/10 p-3 shadow-sm">
-                  <p className="text-xs font-semibold text-error">Motivo da anulação</p>
+                  <p className="text-xs font-semibold text-error-ink">Motivo da anulação</p>
                   <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{p.motivo_anulacao || "Não indicado."}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {[p.anulado_por ? `Anulada por ${p.anulado_por}` : "", formatarData(p.data_anulacao)].filter(Boolean).join(" · ")}
@@ -571,7 +571,7 @@ export default function PropostaDetalhesModal({
                       </span>
                       <span className="flex shrink-0 items-center gap-2">
                         {doc.anulado ? (
-                          <span className="text-xs font-medium uppercase tracking-wider text-error">
+                          <span className="text-xs font-medium uppercase tracking-wider text-error-ink">
                             Anulado{doc.anulado_por ? ` por ${doc.anulado_por}` : ""}
                           </span>
                         ) : (
@@ -588,7 +588,7 @@ export default function PropostaDetalhesModal({
                               type="button"
                               onClick={() => anularDoc(doc)}
                               disabled={anulandoDoc === String(doc.id)}
-                              className="rounded p-1 text-muted-foreground transition-colors hover:bg-error/10 hover:text-error disabled:opacity-50"
+                              className="rounded p-1 text-muted-foreground transition-colors hover:bg-error/10 hover:text-error-ink disabled:opacity-50"
                               title="Anular documento"
                             >
                               <Icon name={anulandoDoc === String(doc.id) ? "spinner" : "block"} className={`text-base ${anulandoDoc === String(doc.id) ? "animate-spin" : ""}`} />
@@ -641,11 +641,11 @@ export default function PropostaDetalhesModal({
                 })}
                 {rejeicao && (
                   <li className="relative flex gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-error bg-error/15 text-error">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-error bg-error/15 text-error-ink">
                       <Icon name="block" className="text-sm" />
                     </span>
                     <div className="min-w-0 pt-0.5">
-                      <p className="text-sm font-medium text-error">{ROTULO_EVENTO.rejeitada}</p>
+                      <p className="text-sm font-medium text-error-ink">{ROTULO_EVENTO.rejeitada}</p>
                       <p className="text-xs text-muted-foreground">
                         {[formatarDataHora(rejeicao.data), rejeicao.usuario].filter(Boolean).join(" · ")}
                       </p>

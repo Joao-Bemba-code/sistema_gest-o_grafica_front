@@ -44,7 +44,7 @@ function ConfirmDialog({
       }
     >
       <div className="flex items-start gap-3.5">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-error/10 text-error">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-error/10 text-error-ink">
           <Icon name={icon} className="text-xl" />
         </span>
         <div className="flex-1 min-w-0 space-y-3">

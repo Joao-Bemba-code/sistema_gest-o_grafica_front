@@ -471,7 +471,7 @@ export default function SuporteLayout({ children }) {
                             <button
                               type="button"
                               onClick={logout}
-                              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-error transition-colors hover:bg-error/10"
+                              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-error-ink transition-colors hover:bg-error/10"
                             >
                               <LuLogOut className="size-4" /> Sair
                             </button>

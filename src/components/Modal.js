@@ -90,7 +90,7 @@ export default function Modal({
       aria-describedby={description ? descriptionId : undefined}
     >
       <div
-        className="fixed inset-0 bg-black/30 backdrop-blur-[2px] sm:bg-black/25"
+        className="fixed inset-0 bg-black/40"
         onClick={onClose}
         aria-hidden="true"
       />

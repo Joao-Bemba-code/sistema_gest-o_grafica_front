@@ -62,7 +62,7 @@ export default function AnaliseFaturasTab() {
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2">
-          <Icon name="fact_check" className="text-info" />
+          <Icon name="fact_check" className="text-info-ink" />
           Faturas em análise
         </CardTitle>
         <p className="text-xs text-muted-foreground">

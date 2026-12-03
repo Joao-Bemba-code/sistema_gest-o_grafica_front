@@ -338,7 +338,7 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
           {tab === "anexos" && (
             <div className="space-y-4">
               {f.estado === "em_analise" && (
-                <div className="rounded-[14px] border border-info/30 bg-info/10 p-3 text-xs text-info shadow-sm">
+                <div className="rounded-[14px] border border-info/30 bg-info/10 p-3 text-xs text-info-ink shadow-sm">
                   <p className="font-semibold">Fatura em análise</p>
                   <p className="mt-0.5 text-muted-foreground">Anexe os documentos de suporte. A fatura só é emitida depois de validada na Tesouraria.</p>
                 </div>
@@ -372,7 +372,7 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
                         <Icon name="attach_file" className="text-sm text-primary" />
                         <span className="truncate">{a.nome_original}</span>
                       </button>
-                      <Button type="button" variant="ghost" size="sm" className="text-error" onClick={() => handleRemoverAnexo(a.id)}>
+                      <Button type="button" variant="ghost" size="sm" className="text-error-ink" onClick={() => handleRemoverAnexo(a.id)}>
                         <Icon name="close" className="text-sm" />
                       </Button>
                     </div>

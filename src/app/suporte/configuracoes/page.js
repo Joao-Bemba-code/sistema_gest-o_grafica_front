@@ -5,7 +5,7 @@ import Icon from "@/components/Icon";
 import { Badge, Frame, FramePanel, BotaoPrimario, BotaoVariante } from "@/components/suporte/ui";
 import { useTheme } from "@/contexts/ThemeContext";
 import { getSuporte, logout, obterResumo, totpEstado, totpGerar, totpConfirmar, totpDesactivar } from "@/services/suporte";
-import { LuSun, LuMoon, LuLogOut, LuInfo, LuActivity, LuShield, LuKeyRound, LuCopy, LuCheck, LuSmartphone } from "react-icons/lu";
+import { LuSun, LuMoon, LuLogOut, LuInfo, LuActivity, LuShield, LuShieldCheck, LuKeyRound, LuCopy, LuCheck, LuSmartphone } from "react-icons/lu";
 import { inputCls } from "@/lib/formClasses";
 
 function LinhaInfo({ rotulo, valor }) {
@@ -83,7 +83,7 @@ export default function SuporteConfiguracoesPage() {
     <div className="flex flex-col gap-4 sm:gap-5">
       {/* Caixa de mensagem informativa */}
       <FramePanel className="flex items-start gap-3 border-info/25 bg-info/10 px-4 py-3.5">
-        <span className="mt-px flex size-7 shrink-0 items-center justify-center rounded-lg border border-info/20 bg-info/10 text-info">
+        <span className="mt-px flex size-7 shrink-0 items-center justify-center rounded-lg border border-info/20 bg-info/10 text-info-ink">
           <LuInfo className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
@@ -174,7 +174,7 @@ export default function SuporteConfiguracoesPage() {
             </div>
 
             {totpMsg && (
-              <p className={`rounded-lg border px-3 py-2 text-xs ${totpMsg.tipo === "ok" ? "border-success/30 bg-success/10 text-success" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>
+              <p className={`rounded-lg border px-3 py-2 text-xs ${totpMsg.tipo === "ok" ? "border-success/30 bg-success/10 text-success-ink" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>
                 {totpMsg.texto}
               </p>
             )}
@@ -206,7 +206,7 @@ export default function SuporteConfiguracoesPage() {
                       title="Copiar chave"
                       className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
-                      {copiado ? <LuCheck className="size-4 text-success" /> : <LuCopy className="size-4" />}
+                      {copiado ? <LuCheck className="size-4 text-success-ink" /> : <LuCopy className="size-4" />}
                     </button>
                   </div>
                   <a

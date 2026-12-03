@@ -6,9 +6,9 @@ const ToastContext = createContext();
 
 /* Mesmo mapeamento visual do toast do Delivery Console (Sonner). */
 const variants = {
-  success: { icon: "check_circle", iconClass: "text-success", titulo: "Sucesso", role: "status" },
+  success: { icon: "check_circle", iconClass: "text-success-ink", titulo: "Sucesso", role: "status" },
   error: { icon: "error", iconClass: "text-destructive", titulo: "Erro", role: "alert" },
-  warning: { icon: "warning", iconClass: "text-warning", titulo: "Atenção", role: "alert" },
+  warning: { icon: "warning", iconClass: "text-warning-ink", titulo: "Atenção", role: "alert" },
   info: { icon: "info", iconClass: "text-muted-foreground", titulo: "Informação", role: "status" },
 };
 
@@ -75,7 +75,7 @@ export function ToastProvider({ children }) {
               <div className="min-w-0 flex-1">
                 <p className="font-medium leading-5">{toast.titulo}</p>
                 {toast.descricao && (
-                  <p className="leading-[18px] text-[#3f3f3f] dark:text-muted-foreground">
+                  <p className="leading-[18px] text-foreground">
                     {toast.descricao}
                   </p>
                 )}

@@ -19,11 +19,11 @@ const ROTULO_EVENTO = {
 };
 
 const TOM_TEXTO = {
-  success: "text-success",
+  success: "text-success-ink",
   primary: "text-primary",
-  error: "text-error",
-  info: "text-info",
-  warning: "text-warning",
+  error: "text-error-ink",
+  info: "text-info-ink",
+  warning: "text-warning-ink",
 };
 
 const TOM_FUNDO = {

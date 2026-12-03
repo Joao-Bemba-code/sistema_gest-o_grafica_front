@@ -2,13 +2,11 @@ import { Card, CardContent } from "@/components/ui/Card";
 import Icon from "@/components/Icon";
 import { cn } from "@/lib/utils";
 
-const VARIANTS = {
-  primary: { chip: "border-primary/20 bg-primary/10 text-primary", bar: "bg-primary", accent: "text-primary" },
-  success: { chip: "border-success/25 bg-success/10 text-success", bar: "bg-success", accent: "text-success" },
-  info: { chip: "border-info/25 bg-info/10 text-info", bar: "bg-info", accent: "text-info" },
-  secondary: { chip: "border-secondary/25 bg-secondary/10 text-secondary", bar: "bg-secondary", accent: "text-secondary" },
-  error: { chip: "border-error/25 bg-error/10 text-error", bar: "bg-error", accent: "text-error" },
-  warning: { chip: "border-warning/25 bg-warning/10 text-warning", bar: "bg-warning", accent: "text-warning" },
+// Visual sóbrio: ícone/barra monocromáticos por defeito; cor só para estado.
+const TONS = {
+  neutral: { chip: "border-border bg-muted/50 text-muted-foreground", bar: "bg-primary", accent: "text-muted-foreground" },
+  alert: { chip: "border-warning/25 bg-warning/10 text-warning-ink", bar: "bg-warning", accent: "text-warning-ink" },
+  danger: { chip: "border-error/25 bg-error/10 text-error-ink", bar: "bg-error", accent: "text-error-ink" },
 };
 
 /**
@@ -16,8 +14,8 @@ const VARIANTS = {
  *
  * stats = [{ label, value, sublabel }] (até 2)
  */
-export default function ComboKpiCard({ icon, title, subtitle, stats, iconVariant = "primary", className, style }) {
-  const v = VARIANTS[iconVariant] || VARIANTS.primary;
+export default function ComboKpiCard({ icon, title, subtitle, stats, tone, className, style }) {
+  const v = TONS[tone] || TONS.neutral;
   return (
     <Card
       style={style}

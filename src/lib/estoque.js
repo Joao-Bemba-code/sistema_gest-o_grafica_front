@@ -1,6 +1,6 @@
 const TOM_PRIMARIO = "text-primary bg-primary/10";
 const TOM_NEUTRO = "text-muted-foreground bg-muted";
-const TOM_ATENCAO = "text-warning bg-warning/10";
+const TOM_ATENCAO = "text-warning-ink bg-warning/10";
 
 export const categoriasTipo = {
   consumiveis: { label: "Consumíveis", icon: "local_fire_department", classe: TOM_ATENCAO },

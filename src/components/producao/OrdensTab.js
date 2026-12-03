@@ -35,9 +35,9 @@ import { buscarOrganizacao } from "@/services/configuracoes";
 import gerarOrdemProducaoPdf from "@/lib/producaoPdf";
 
 const statusConfig = {
-  aguardando: { label: "Em preparação", badge: "border-transparent bg-warning/15 text-warning" },
-  em_producao: { label: "Em produção", badge: "border-transparent bg-info/15 text-info" },
-  finalizado: { label: "Concluída", badge: "border-transparent bg-success/15 text-success" },
+  aguardando: { label: "Em preparação", badge: "border-transparent bg-warning/15 text-warning-ink" },
+  em_producao: { label: "Em produção", badge: "border-transparent bg-info/15 text-info-ink" },
+  finalizado: { label: "Concluída", badge: "border-transparent bg-success/15 text-success-ink" },
   entregue: { label: "Entregue", badge: "border-transparent bg-muted text-muted-foreground" },
 };
 
@@ -254,10 +254,10 @@ export default function OrdensTab() {
   const { visiveis, ...pag } = usePaginacao({ items: resultado });
 
   const kpis = [
-    { chave: "aguardando", label: "Em preparação", icone: "schedule", tom: "bg-primary/10 text-primary", alerta: false },
-    { chave: "em_producao", label: "Em produção", icone: "precision_manufacturing", tom: "bg-info/10 text-info", alerta: false },
-    { chave: "concluidas", label: "Concluídas", icone: "task_alt", tom: "bg-success/10 text-success", alerta: false },
-    { chave: "atrasadas", label: "Atrasadas", icone: "error", tom: "bg-error/10 text-error", alerta: true },
+    { chave: "aguardando", label: "Em preparação", icone: "schedule", tom: "bg-muted/50 text-muted-foreground", alerta: false },
+    { chave: "em_producao", label: "Em produção", icone: "precision_manufacturing", tom: "bg-muted/50 text-muted-foreground", alerta: false },
+    { chave: "concluidas", label: "Concluídas", icone: "task_alt", tom: "bg-muted/50 text-muted-foreground", alerta: false },
+    { chave: "atrasadas", label: "Atrasadas", icone: "error", tom: "bg-error/10 text-error-ink", alerta: true },
   ].map((k) => ({
     ...k,
     valor: k.chave === "atrasadas" ? ops.filter((o) => estaAtrasada(o, hojeRef)).length : contarEstado(ops, k.chave),
@@ -352,8 +352,8 @@ export default function OrdensTab() {
               <Icon name={k.icone} className="text-lg" />
             </span>
             <div className="min-w-0">
-              <p className={cn("block text-xs font-medium leading-tight", k.alerta ? "text-error" : "text-muted-foreground")}>{k.label}</p>
-              <p className={cn("text-xl font-bold leading-tight tabular-nums", k.alerta ? "text-error" : "text-foreground")}>{k.valor}</p>
+              <p className={cn("block text-xs font-medium leading-tight", k.alerta ? "text-error-ink" : "text-muted-foreground")}>{k.label}</p>
+              <p className={cn("text-xl font-bold leading-tight tabular-nums", k.alerta ? "text-error-ink" : "text-foreground")}>{k.valor}</p>
             </div>
           </div>
         ))}
@@ -433,14 +433,14 @@ export default function OrdensTab() {
                       <LedgerTd>
                         <span className="flex flex-wrap items-center gap-1">
                           {atrasada ? (
-                            <StatusBadge tom="neutral" className="border-transparent bg-error/15 px-2.5 py-0.5 text-xs font-semibold text-error">
+                            <StatusBadge tom="neutral" className="border-transparent bg-error/15 px-2.5 py-0.5 text-xs font-semibold text-error-ink">
                               Atrasada
                             </StatusBadge>
                           ) : (
                             <StatusBadge tom="neutral" className={cn("px-2.5 py-0.5 text-xs font-semibold", sc.badge)}>{sc.label}</StatusBadge>
                           )}
                           {matSit && matSit !== SITUACAO_MATERIAL.sem_material && matSit !== SITUACAO_MATERIAL.material_liberado && (
-                            <StatusBadge tom="neutral" className="border-transparent bg-error/15 px-2.5 py-0.5 text-xs font-semibold text-error">
+                            <StatusBadge tom="neutral" className="border-transparent bg-error/15 px-2.5 py-0.5 text-xs font-semibold text-error-ink">
                               Material por libertar
                             </StatusBadge>
                           )}
@@ -495,7 +495,7 @@ export default function OrdensTab() {
                   {sc?.label || opDetalhe.status}
                 </StatusBadge>
                 {matSit && matSit !== SITUACAO_MATERIAL.sem_material && matSit !== SITUACAO_MATERIAL.material_liberado && (
-                  <StatusBadge tom="neutral" className="border-transparent bg-error/15 px-2.5 py-0.5 text-xs font-semibold text-error">Material por libertar</StatusBadge>
+                  <StatusBadge tom="neutral" className="border-transparent bg-error/15 px-2.5 py-0.5 text-xs font-semibold text-error-ink">Material por libertar</StatusBadge>
                 )}
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">

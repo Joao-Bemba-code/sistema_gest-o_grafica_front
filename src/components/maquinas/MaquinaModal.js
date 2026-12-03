@@ -112,7 +112,7 @@ export default function MaquinaModal({ open, maquinaId, onClose, onSaved }) {
           <>
             {maquinaId && estadoOriginal && form.estado !== estadoOriginal && (
               <div className="rounded-lg border border-warning/40 bg-warning/10 p-3 space-y-2">
-                <p className="text-[11px] font-semibold text-warning flex items-center gap-1.5">
+                <p className="text-[11px] font-semibold text-warning-ink flex items-center gap-1.5">
                   <Icon name="swap_horiz" className="text-sm" />
                   Mudança de estado: {estadoMaquinaCfg[estadoOriginal]?.label || estadoOriginal} → {estadoMaquinaCfg[form.estado]?.label || form.estado}
                 </p>

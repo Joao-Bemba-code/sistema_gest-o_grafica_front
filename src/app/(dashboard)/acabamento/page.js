@@ -157,7 +157,7 @@ export default function AcabamentoPage() {
   const contagemEstado = (v) => v === "todos" ? ordens.length : ordens.filter((o) => estadoOrdem(o) === v).length;
 
   if (loading) return <CardSkeleton lines={6} />;
-  if (error) return <div className="rounded-[14px] border border-error/25 bg-error/10 p-6 text-center text-sm font-medium text-error">{error}</div>;
+  if (error) return <div className="rounded-[14px] border border-error/25 bg-error/10 p-6 text-center text-sm font-medium text-error-ink">{error}</div>;
 
   return (
     <div className="space-y-4">
@@ -237,8 +237,8 @@ export default function AcabamentoPage() {
                               return (
                                 <button key={s.id} type="button" onClick={() => toggleServico(op.id, s.id)}
                                   className={`p-3 rounded-[14px] border border-border text-center transition-colors shadow-sm ${
-                                    val === "concluido" ? "border-success/30 bg-success/10 text-success" :
-                                    val === "em_execucao" ? "border-warning/30 bg-warning/10 text-warning" :
+                                    val === "concluido" ? "border-success/30 bg-success/10 text-success-ink" :
+                                    val === "em_execucao" ? "border-warning/30 bg-warning/10 text-warning-ink" :
                                     "border-border bg-muted/50 text-muted-foreground"
                                   }`}>
                                   <Icon name={s.icon} className="text-lg block mb-1 mx-auto" />
@@ -292,8 +292,8 @@ export default function AcabamentoPage() {
                   setServicosForm(prev => ({ ...prev, [s.id]: next }));
                 }}
                   className={`p-3 rounded-[14px] border text-center transition-all ${
-                    val === "concluido" ? "border-success/30 bg-success/10 text-success" :
-                    val === "em_execucao" ? "border-warning/30 bg-warning/10 text-warning" :
+                    val === "concluido" ? "border-success/30 bg-success/10 text-success-ink" :
+                    val === "em_execucao" ? "border-warning/30 bg-warning/10 text-warning-ink" :
                     "border-border bg-background text-muted-foreground"
                   }`}>
                   <Icon name={s.icon} className="text-lg block mb-1 mx-auto" />

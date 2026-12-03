@@ -78,8 +78,8 @@ function MediaCard({
             className={cn(
               "absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-border/40 shadow-sm",
               favorite
-                ? "bg-white text-error dark:bg-card"
-                : "bg-white text-muted-foreground hover:text-error dark:bg-card"
+                ? "bg-white text-error-ink dark:bg-card"
+                : "bg-white text-muted-foreground hover:text-error-ink dark:bg-card"
             )}
           >
             <Icon
@@ -131,7 +131,7 @@ function MediaCard({
               <Button
                 variant="outline"
                 size="icon"
-                className={cn("h-9 w-9", shared && "border-success text-success")}
+                className={cn("h-9 w-9", shared && "border-success text-success-ink")}
                 onClick={onShare}
                 aria-label={shared ? "Link copiado" : "Compartilhar"}
               >

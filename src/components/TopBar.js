@@ -37,9 +37,9 @@ const ICONE_NIVEL = {
 };
 
 const COR_NIVEL = {
-  error: "text-error",
-  warning: "text-warning",
-  success: "text-success",
+  error: "text-error-ink",
+  warning: "text-warning-ink",
+  success: "text-success-ink",
   info: "text-muted-foreground",
 };
 
@@ -109,7 +109,7 @@ export default function TopBar({ onOpenMenu = () => {}, onToggleColapso = () => 
   }, [notifAberto, perfilAberto]);
 
   return (
-    <header className="sticky top-0 z-40 flex h-12 shrink-0 items-center border-b border-border bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/90 sm:px-4">
+    <header className="sticky top-0 z-40 flex h-12 shrink-0 items-center border-b border-border bg-background px-3 sm:px-4">
       <CommandPalette />
 
       <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -275,7 +275,7 @@ export default function TopBar({ onOpenMenu = () => {}, onToggleColapso = () => 
                 <div className="my-1 h-px bg-border" />
                 <button
                   onClick={logout}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-error transition-colors hover:bg-accent"
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-error-ink transition-colors hover:bg-accent"
                 >
                   <LuLogOut className="h-4 w-4" /> Sair
                 </button>

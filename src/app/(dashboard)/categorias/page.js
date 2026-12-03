@@ -46,7 +46,7 @@ const RECURSO_META = {
   maquina: { label: "Maquinaria", icon: "precision_manufacturing", classe: "text-muted-foreground bg-muted" },
   funcionario: { label: "Funcionário", icon: "groups", classe: "text-muted-foreground bg-muted" },
   colaborador: { label: "Colaborador", icon: "group", classe: "text-muted-foreground bg-muted" },
-  consumiveis: { label: "Consumíveis", icon: "local_fire_department", classe: "text-warning bg-warning/10" },
+  consumiveis: { label: "Consumíveis", icon: "local_fire_department", classe: "text-warning-ink bg-warning/10" },
   materiais: { label: "Materiais", icon: "inventory", classe: "text-primary bg-primary/10" },
   ferramentas: { label: "Ferramentas", icon: "handyman", classe: "text-muted-foreground bg-muted" },
   equipamentos: { label: "Equipamentos", icon: "precision_manufacturing", classe: "text-muted-foreground bg-muted" },

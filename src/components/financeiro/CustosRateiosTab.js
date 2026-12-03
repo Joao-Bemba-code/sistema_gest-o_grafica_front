@@ -140,9 +140,9 @@ export default function CustosRateiosTab() {
     <div className="space-y-4">
       <section className="grid grid-cols-1 min-[480px]:grid-cols-3 gap-4" aria-label="Resumo de custos e rateios">
         {[
-          { icon: "receipt_long", label: "Despesas no filtro", valor: formatKz(resumo.totalDespesas), icone: "bg-error/10 text-error", cor: "text-foreground" },
-          { icon: "call_split", label: "Atribuído a OPs", valor: formatKz(resumo.totalRateado), icone: "bg-primary/10 text-primary", cor: "text-foreground" },
-          { icon: "pending_actions", label: "Por ratear", valor: formatKz(resumo.totalPorRatear), icone: "bg-warning/10 text-warning", cor: resumo.totalPorRatear > 0 ? "text-warning" : "text-foreground" },
+          { icon: "receipt_long", label: "Despesas no filtro", valor: formatKz(resumo.totalDespesas), icone: "bg-muted/50 text-muted-foreground", cor: "text-foreground" },
+          { icon: "call_split", label: "Atribuído a OPs", valor: formatKz(resumo.totalRateado), icone: "bg-muted/50 text-muted-foreground", cor: "text-foreground" },
+          { icon: "pending_actions", label: "Por ratear", valor: formatKz(resumo.totalPorRatear), icone: "bg-warning/10 text-warning-ink", cor: resumo.totalPorRatear > 0 ? "text-warning-ink" : "text-foreground" },
         ].map((k) => (
           <div key={k.label} className="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4">
             <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl ${k.icone}`}>

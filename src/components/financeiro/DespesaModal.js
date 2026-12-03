@@ -71,7 +71,7 @@ function Campo({ id, label, obrigatorio = false, className = "", hint, children 
     <div className={`flex flex-col gap-1.5 ${className}`}>
       <label htmlFor={id} className="text-xs font-semibold text-foreground">
         {label}
-        {obrigatorio && <span className="ml-0.5 text-error">*</span>}
+        {obrigatorio && <span className="ml-0.5 text-error-ink">*</span>}
       </label>
       {children}
       {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}

@@ -191,7 +191,7 @@ export default function ContasBancariasTab() {
               <div key={c.id} className="rounded-xl border border-border bg-card p-4 shadow-[0_2px_4px_rgba(0,0,0,0.02)]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl ${caixa ? "bg-warning/10 text-warning" : "bg-primary/10 text-primary"}`}>
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-muted/50 text-xl text-muted-foreground">
                       <Icon name={caixa ? "savings" : "account_balance"} />
                     </span>
                     <div className="min-w-0">
@@ -209,14 +209,14 @@ export default function ContasBancariasTab() {
                 <div className="mt-3 grid grid-cols-2 gap-3 border-t border-border pt-3 text-xs">
                   <div>
                     <p className="text-[11px] text-muted-foreground">Entradas</p>
-                    <p className="text-sm font-bold tabular-nums text-success">
-                      {fmt(c.entradas)}<span className="ml-0.5 text-[10px] font-semibold text-success">Kz</span>
+                    <p className="text-sm font-bold tabular-nums text-success-ink">
+                      {fmt(c.entradas)}<span className="ml-0.5 text-[10px] font-semibold text-success-ink">Kz</span>
                     </p>
                   </div>
                   <div>
                     <p className="text-[11px] text-muted-foreground">Saídas</p>
-                    <p className="text-sm font-bold tabular-nums text-error">
-                      {fmt(c.saidas)}<span className="ml-0.5 text-[10px] font-semibold text-error">Kz</span>
+                    <p className="text-sm font-bold tabular-nums text-error-ink">
+                      {fmt(c.saidas)}<span className="ml-0.5 text-[10px] font-semibold text-error-ink">Kz</span>
                     </p>
                   </div>
                 </div>

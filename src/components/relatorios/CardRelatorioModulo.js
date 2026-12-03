@@ -36,8 +36,8 @@ export default function CardRelatorioModulo({ relatorio, onVer }) {
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${
                 relatorio.variacao >= 0
-                  ? "bg-success/10 text-success ring-success/20"
-                  : "bg-error/10 text-error ring-error/20"
+                  ? "bg-success/10 text-success-ink ring-success/20"
+                  : "bg-error/10 text-error-ink ring-error/20"
               }`}
             >
               <Icon name={relatorio.variacao >= 0 ? "trending_up" : "trending_down"} className="text-sm" />
@@ -93,14 +93,14 @@ export default function CardRelatorioModulo({ relatorio, onVer }) {
           onClick={relatorio.onExportPdf}
           className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/30 hover:text-foreground"
         >
-          <Icon name="picture_as_pdf" className="text-sm text-error" /> PDF
+          <Icon name="picture_as_pdf" className="text-sm text-muted-foreground" /> PDF
         </button>
         <button
           type="button"
           onClick={relatorio.onExportExcel}
           className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/30 hover:text-foreground"
         >
-          <Icon name="grid_on" className="text-sm text-success" /> Excel
+          <Icon name="grid_on" className="text-sm text-muted-foreground" /> Excel
         </button>
       </div>
     </Card>

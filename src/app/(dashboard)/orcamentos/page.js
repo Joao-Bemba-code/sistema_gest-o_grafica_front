@@ -253,12 +253,12 @@ export default function OrcamentosPage() {
 
       <section className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
         {[
-          { label: "Total Orçamentos", value: orcamentos.length, icon: "request_quote", iconVariant: "primary" },
-          { label: "Valor Total", value: formatKz(totalValor), icon: "paid", iconVariant: "success" },
-          { label: "Pendentes", value: pendentes, icon: "pending", iconVariant: "warning" },
-          { label: "Aprovados", value: aprovadosCount, icon: "check_circle", iconVariant: "success" },
+          { label: "Total Orçamentos", value: orcamentos.length, icon: "request_quote" },
+          { label: "Valor Total", value: formatKz(totalValor), icon: "paid" },
+          { label: "Pendentes", value: pendentes, icon: "pending", tone: "alert" },
+          { label: "Aprovados", value: aprovadosCount, icon: "check_circle" },
         ].map((kpi) => (
-          <KpiCard key={kpi.label} icon={kpi.icon} label={kpi.label} value={kpi.value} iconVariant={kpi.iconVariant} />
+          <KpiCard key={kpi.label} icon={kpi.icon} label={kpi.label} value={kpi.value} tone={kpi.tone} />
         ))}
       </section>
 
@@ -363,7 +363,7 @@ export default function OrcamentosPage() {
                       </select>
                       <Button variant="ghost" size="icon" onClick={() => irParaEdicao(o)} title="Editar"><Icon name="edit" className="text-[16px]" /></Button>
                       {o.estado !== "anulado" && (
-                        <Button variant="ghost" size="icon" onClick={() => abrirAnulacao(o)} title="Anular" className="text-error hover:text-error"><Icon name="block" className="text-[16px]" /></Button>
+                        <Button variant="ghost" size="icon" onClick={() => abrirAnulacao(o)} title="Anular" className="text-error-ink hover:text-error-ink"><Icon name="block" className="text-[16px]" /></Button>
                       )}
                       <Button variant="ghost" size="icon" onClick={() => handleGerarPdf(o)} title="Gerar PDF"><Icon name="picture_as_pdf" className="text-[16px]" /></Button>
                       <Button variant="ghost" size="icon" onClick={() => handleWhatsApp(o)} title="Enviar WhatsApp"><Icon name="chat" className="text-[16px]" /></Button>
@@ -401,7 +401,7 @@ export default function OrcamentosPage() {
                     <Button variant="ghost" size="sm" onClick={() => irParaEdicao(o)}><Icon name="edit" className="text-sm" /> Editar</Button>
                     <Button variant="ghost" size="sm" onClick={() => handleGerarPdf(o)}><Icon name="picture_as_pdf" className="text-sm" /></Button>
                     {o.estado !== "anulado" && (
-                      <Button variant="ghost" size="sm" onClick={() => abrirAnulacao(o)} className="text-error"><Icon name="block" className="text-sm" /></Button>
+                      <Button variant="ghost" size="sm" onClick={() => abrirAnulacao(o)} className="text-error-ink"><Icon name="block" className="text-sm" /></Button>
                     )}
                   </div>
                 </CardContent>

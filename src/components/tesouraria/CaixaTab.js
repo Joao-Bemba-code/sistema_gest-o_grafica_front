@@ -161,11 +161,11 @@ export default function CaixaTab() {
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5">
-            <Icon name="lock_open" className="text-base text-warning" />
+            <Icon name="lock_open" className="text-base text-warning-ink" />
             {abertas.length} caixa(s) aberto(s)
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5">
-            <Icon name="payments" className="text-base text-success" />
+            <Icon name="payments" className="text-base text-success-ink" />
             Esperado: <strong className="text-foreground">{formatKz(totalEsperado)}</strong>
           </span>
         </div>
@@ -200,8 +200,8 @@ export default function CaixaTab() {
                 </div>
                 <div className="px-3 py-3">
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Movimentos</p>
-                  <p className="truncate text-sm font-bold tabular-nums text-success">+{Math.round(Number(s.resumo?.entradas || 0)).toLocaleString("pt-AO")}</p>
-                  <p className="truncate text-[11px] font-semibold tabular-nums text-error">−{Math.round(Number(s.resumo?.saidas || 0)).toLocaleString("pt-AO")}</p>
+                  <p className="truncate text-sm font-bold tabular-nums text-success-ink">+{Math.round(Number(s.resumo?.entradas || 0)).toLocaleString("pt-AO")}</p>
+                  <p className="truncate text-[11px] font-semibold tabular-nums text-error-ink">−{Math.round(Number(s.resumo?.saidas || 0)).toLocaleString("pt-AO")}</p>
                 </div>
                 <div className="px-3 py-3">
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Esperado</p>
@@ -291,9 +291,9 @@ export default function CaixaTab() {
                     {s.estado === "aberto" ? (
                       <span className="text-muted-foreground">—</span>
                     ) : dif === 0 ? (
-                      <span className="font-semibold text-success">0</span>
+                      <span className="font-semibold text-success-ink">0</span>
                     ) : (
-                      <span className={`font-bold ${dif > 0 ? "text-info" : "text-error"}`}>
+                      <span className={`font-bold ${dif > 0 ? "text-info-ink" : "text-error-ink"}`}>
                         {dif > 0 ? "+" : "−"}{Math.abs(dif).toLocaleString("pt-AO")}
                       </span>
                     )}
@@ -341,7 +341,7 @@ export default function CaixaTab() {
               ))}
             </select>
             {contasAtivas.length === 0 && (
-              <p className="text-[11px] text-warning">Crie primeiro um Caixa na aba “Contas e Caixa”.</p>
+              <p className="text-[11px] text-warning-ink">Crie primeiro um Caixa na aba “Contas e Caixa”.</p>
             )}
           </div>
           <div className="flex flex-col gap-1.5">
@@ -394,7 +394,7 @@ export default function CaixaTab() {
                 </div>
                 <div>
                   <dt className="text-[10px] font-semibold uppercase text-muted-foreground">Entradas / Saídas</dt>
-                  <dd className="font-semibold tabular-nums"><span className="text-success">+{Math.round(Number(sessaoFechar.resumo?.entradas || 0)).toLocaleString("pt-AO")}</span> <span className="text-error">−{Math.round(Number(sessaoFechar.resumo?.saidas || 0)).toLocaleString("pt-AO")}</span></dd>
+                  <dd className="font-semibold tabular-nums"><span className="text-success-ink">+{Math.round(Number(sessaoFechar.resumo?.entradas || 0)).toLocaleString("pt-AO")}</span> <span className="text-error-ink">−{Math.round(Number(sessaoFechar.resumo?.saidas || 0)).toLocaleString("pt-AO")}</span></dd>
                 </div>
                 <div>
                   <dt className="text-[10px] font-semibold uppercase text-muted-foreground">Esperado</dt>
@@ -415,10 +415,10 @@ export default function CaixaTab() {
             {diferencaPrevista !== null && (
               <div className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm ${
                 diferencaPrevista === 0
-                  ? "border-success/25 bg-success/10 text-success"
+                  ? "border-success/25 bg-success/10 text-success-ink"
                   : diferencaPrevista > 0
-                    ? "border-info/25 bg-info/10 text-info"
-                    : "border-error/25 bg-error/10 text-error"
+                    ? "border-info/25 bg-info/10 text-info-ink"
+                    : "border-error/25 bg-error/10 text-error-ink"
               }`}>
                 <span className="font-medium">
                   {diferencaPrevista === 0 ? "Sem diferença" : diferencaPrevista > 0 ? "Sobra" : "Falta"}

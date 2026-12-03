@@ -145,7 +145,7 @@ export default function EncomendaDetalhesModal({
             <p className="mb-1 text-xs font-bold text-muted-foreground">Entrega</p>
             <p className="text-sm font-semibold text-foreground">
               {formatData(row._entrega)}
-              {row._atrasada && <span className="ml-2 text-xs font-semibold text-error">Atrasada</span>}
+              {row._atrasada && <span className="ml-2 text-xs font-semibold text-error-ink">Atrasada</span>}
             </p>
           </div>
           <div className="rounded-[14px] border border-border bg-card p-3 shadow-sm">
@@ -297,7 +297,7 @@ export default function EncomendaDetalhesModal({
                 />
               </div>
               {row._atrasada ? (
-                <p className="text-xs font-medium text-error">Esta encomenda está fora do prazo de entrega.</p>
+                <p className="text-xs font-medium text-error-ink">Esta encomenda está fora do prazo de entrega.</p>
               ) : (
                 <p className="text-xs text-muted-foreground">
                   {op

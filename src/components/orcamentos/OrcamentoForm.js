@@ -231,7 +231,7 @@ function Campo({ label, children, obrigatorio, full }) {
   return (
     <label className={`flex flex-col gap-1.5 ${full ? "sm:col-span-2" : ""}`}>
       <span className="text-xs font-medium text-muted-foreground">
-        {label} {obrigatorio && <span className="text-error" aria-hidden="true">*</span>}
+        {label} {obrigatorio && <span className="text-error-ink" aria-hidden="true">*</span>}
       </span>
       {children}
     </label>
@@ -495,7 +495,7 @@ return (
             {limiteInfo && (
               <div className={`sm:col-span-2 rounded-[14px] border px-4 py-3 text-xs ${
                 limiteInfo.bloqueado
-                  ? "border-error/30 bg-error/10 text-error"
+                  ? "border-error/30 bg-error/10 text-error-ink"
                   : "border-border bg-muted/40 text-muted-foreground"
               }`} role={limiteInfo.bloqueado ? "alert" : undefined}>
                 <p className="flex items-center gap-2 font-semibold">
@@ -585,7 +585,7 @@ return (
                   </div>
                   <div className="col-span-4 sm:col-span-1 flex justify-center">
                     {form.itens.length > 0 && (
-                      <Button type="button" variant="ghost" size="icon" onClick={() => removeItem(idx)} title="Remover item" className="text-error">
+                      <Button type="button" variant="ghost" size="icon" onClick={() => removeItem(idx)} title="Remover item" className="text-error-ink">
                         <Icon name="close" className="text-sm" />
                       </Button>
                     )}
@@ -655,7 +655,7 @@ return (
                       </div>
                       <div className="col-span-1 flex justify-center">
                         {it.materiais.length > 1 && (
-                          <Button type="button" variant="ghost" size="icon" onClick={() => removeMaterial(idx, mi)} title="Remover material" className="text-error"><Icon name="close" className="text-sm" /></Button>
+                          <Button type="button" variant="ghost" size="icon" onClick={() => removeMaterial(idx, mi)} title="Remover material" className="text-error-ink"><Icon name="close" className="text-sm" /></Button>
                         )}
                       </div>
                       {(() => {
@@ -736,7 +736,7 @@ return (
                                   </div>
                                 )}
                                 {m.usar_parcial && (!calc || calc.pecas_por_folha <= 1) && (
-                                  <p className="text-xs text-error">
+                                  <p className="text-xs text-error-ink">
                                     Informe o formato final da peça (ou largura/altura) menor que {dims.largura}×{dims.altura} mm. A quantidade acima conta em folhas.
                                   </p>
                                 )}
@@ -810,7 +810,7 @@ return (
                   <span>Trabalhadores: <strong className="text-foreground">{sv.mob || 1}</strong></span>
                   <span>Duração: <strong className="text-foreground">{sv.duracaoHoras || 8}h</strong> ({sv.prazoExecucao || 1} {sv.prazoUnidade === "horas" ? "hora" + (Number(sv.prazoExecucao) !== 1 ? "s" : "") : sv.prazoUnidade === "minutos" ? "minuto" + (Number(sv.prazoExecucao) !== 1 ? "s" : "") : "dia" + (Number(sv.prazoExecucao) !== 1 ? "s" : "")})</span>
                   {(form.servicos || []).length > 1 && (
-                    <Button type="button" variant="ghost" size="icon" onClick={() => removeServico(idx)} title="Remover serviço" className="text-error ml-auto"><Icon name="close" className="text-sm" /></Button>
+                    <Button type="button" variant="ghost" size="icon" onClick={() => removeServico(idx)} title="Remover serviço" className="text-error-ink ml-auto"><Icon name="close" className="text-sm" /></Button>
                   )}
                 </div>
               </div>
@@ -863,7 +863,7 @@ return (
             <div className="bg-muted/50 rounded-[14px] p-4 flex items-center justify-between sm:col-span-2 shadow-sm">
               <div className="text-xs font-mono text-muted-foreground space-y-0.5">
                 <p>Subtotal: <strong className="text-foreground">{`Kz ${subtotalCalc.toLocaleString("pt-AO")}`}</strong></p>
-                {descontoCalc > 0 && <p>Desconto{descontoPct > 0 ? ` (${descontoPct}%)` : ""}: <strong className="text-green-600">{`-Kz ${descontoCalc.toLocaleString("pt-AO")}`}</strong></p>}
+                {descontoCalc > 0 && <p>Desconto{descontoPct > 0 ? ` (${descontoPct}%)` : ""}: <strong className="text-success-ink">{`-Kz ${descontoCalc.toLocaleString("pt-AO")}`}</strong></p>}
                 {aumentoCalc > 0 && <p>Aumento{aumentoPct > 0 ? ` (${aumentoPct}%)` : ""}: <strong className="text-warning-ink">{`+Kz ${aumentoCalc.toLocaleString("pt-AO")}`}</strong></p>}
                 {ivaCalc > 0 && <p>IVA: <strong className="text-foreground">{`Kz ${ivaCalc.toLocaleString("pt-AO")}`}</strong></p>}
               </div>

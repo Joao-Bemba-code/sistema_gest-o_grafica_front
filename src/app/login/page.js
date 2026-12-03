@@ -158,7 +158,7 @@ export default function LoginPage() {
               </div>
 
               {erro && (
-                <div role="alert" aria-live="assertive" className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm ${erro.tom === "aviso" ? "border-warning/30 bg-warning/10 text-warning-ink" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>
+                <div role="alert" aria-live="assertive" className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm ${erro.tom === "aviso" ? "border-warning/30 bg-warning/10 text-warning-ink" : "border-destructive/30 bg-destructive/10 text-error-ink"}`}>
                   {erro.tom === "aviso" ? <LuClock className="mt-0.5 h-4 w-4 shrink-0" /> : <LuCircleAlert className="mt-0.5 h-4 w-4 shrink-0" />}
                   <p>{erro.texto}</p>
                 </div>

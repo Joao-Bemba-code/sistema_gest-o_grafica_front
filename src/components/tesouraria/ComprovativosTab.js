@@ -297,7 +297,7 @@ export default function ComprovativosTab() {
                         <span className="flex items-center gap-2">
                           <Icon
                             name={ehPdf ? "picture_as_pdf" : "image"}
-                            className={`shrink-0 text-lg ${ehPdf ? "text-error" : "text-primary"}`}
+                            className={`shrink-0 text-lg ${ehPdf ? "text-error-ink" : "text-primary"}`}
                           />
                           <IdCell
                             id={i.nome_original || "—"}

@@ -204,7 +204,7 @@ export default function ClienteDetalhes({
                           <button
                             type="button"
                             onClick={() => onAnularDocumento?.(doc)}
-                            className="shrink-0 rounded p-1.5 text-muted-foreground transition-colors hover:bg-error/10 hover:text-error"
+                            className="shrink-0 rounded p-1.5 text-muted-foreground transition-colors hover:bg-error/10 hover:text-error-ink"
                             title="Anular documento"
                           >
                             <Icon name="block" className="text-[16px]" />

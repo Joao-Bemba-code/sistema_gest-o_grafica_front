@@ -1,7 +1,7 @@
 export const estadoMaquinaOptions = [
-  { valor: "operacional", label: "Operacional", classe: "text-success" },
-  { valor: "manutencao", label: "Em Manutenção", classe: "text-warning" },
-  { valor: "avariada", label: "Avariada", classe: "text-error" },
+  { valor: "operacional", label: "Operacional", classe: "text-success-ink" },
+  { valor: "manutencao", label: "Em Manutenção", classe: "text-warning-ink" },
+  { valor: "avariada", label: "Avariada", classe: "text-error-ink" },
   { valor: "desativada", label: "Desativada", classe: "text-muted-foreground" },
 ];
 

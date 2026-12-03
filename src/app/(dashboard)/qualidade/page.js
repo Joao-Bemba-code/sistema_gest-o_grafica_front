@@ -135,7 +135,7 @@ export default function QualidadePage() {
   };
 
   if (loading) return <CardSkeleton lines={6} />;
-  if (error) return <div className="rounded-[14px] border border-error/25 bg-error/10 p-6 text-center text-sm font-medium text-error">{error}</div>;
+  if (error) return <div className="rounded-[14px] border border-error/25 bg-error/10 p-6 text-center text-sm font-medium text-error-ink">{error}</div>;
 
   return (
     <div className="space-y-4">
@@ -238,8 +238,8 @@ export default function QualidadePage() {
             {campos.map((c) => (
               <button key={c.key} type="button" onClick={() => toggleCampo(c.key)}
                 className={`p-4 rounded-[14px] border text-center transition-all text-xs font-medium ${
-                  form[c.key] === "aprovado" ? "border-success/30 bg-success/10 text-success" :
-                  form[c.key] === "reprovado" ? "border-error/30 bg-error/10 text-error" :
+                  form[c.key] === "aprovado" ? "border-success/30 bg-success/10 text-success-ink" :
+                  form[c.key] === "reprovado" ? "border-error/30 bg-error/10 text-error-ink" :
                   "border-border bg-background text-muted-foreground"
                 }`}>
                 <Icon name={c.icon} className="text-xl block mb-1 mx-auto" />

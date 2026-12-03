@@ -245,7 +245,7 @@ export default function SaidaMateriaisModal({ open, op, matPorId, materiais, onC
                           {l.id ? " reservado" : ehComplemento ? " adicional" : " (novo)"}
                         </span>
                         {!l.id && (
-                          <button type="button" onClick={() => removerExtra(i - reservas.length)} className="text-red-500 hover:text-red-700 transition-colors" title="Remover"><Icon name="delete" /></button>
+                          <button type="button" onClick={() => removerExtra(i - reservas.length)} className="text-error-ink hover:text-error-ink transition-colors" title="Remover"><Icon name="delete" /></button>
                         )}
                       </div>
                     </div>
@@ -275,7 +275,7 @@ export default function SaidaMateriaisModal({ open, op, matPorId, materiais, onC
                 </div>
               )}
               {!ehAprovacao && selMaterial && matPorId?.[Number(selMaterial)]?.percentual_quebra > 0 && (
-                <p className="text-xs text-warning">
+                <p className="text-xs text-warning-ink">
                   Quebra técnica de {matPorId[Number(selMaterial)].percentual_quebra}% será adicionada à quantidade.
                 </p>
               )}
@@ -357,7 +357,7 @@ export default function SaidaMateriaisModal({ open, op, matPorId, materiais, onC
         )}
 
         {erro && (
-          <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-error bg-error/10 rounded-[14px] border border-error/25 px-3 py-3">
+          <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-error-ink bg-error/10 rounded-[14px] border border-error/25 px-3 py-3">
             <Icon name="error" className="text-base" /> {erro}
           </p>
         )}

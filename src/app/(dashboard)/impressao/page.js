@@ -129,7 +129,7 @@ export default function ImpressaoPage() {
   };
 
   if (loading) return <CardSkeleton lines={6} />;
-  if (error) return <div className="rounded-[14px] border border-error/25 bg-error/10 p-6 text-center text-sm font-medium text-error">{error}</div>;
+  if (error) return <div className="rounded-[14px] border border-error/25 bg-error/10 p-6 text-center text-sm font-medium text-error-ink">{error}</div>;
 
   return (
     <div className="space-y-4">
@@ -140,12 +140,12 @@ export default function ImpressaoPage() {
 
       <section className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
         {[
-          { label: "Total Produzido", value: totalProduzido?.toLocaleString() ?? "0", icon: "print", iconVariant: "primary" },
-          { label: "Total Rejeitado", value: totalRejeitado?.toLocaleString() ?? "0", icon: "block", iconVariant: "error" },
-          { label: "Taxa de Aproveitamento", value: totalProduzido ? `${(((totalProduzido - totalRejeitado) / totalProduzido) * 100).toFixed(1)}%` : "0%", icon: "check_circle", iconVariant: "success" },
-          { label: "Operacionais", value: maquinas.length, icon: "precision_manufacturing", iconVariant: "secondary" },
+          { label: "Total Produzido", value: totalProduzido?.toLocaleString() ?? "0", icon: "print" },
+          { label: "Total Rejeitado", value: totalRejeitado?.toLocaleString() ?? "0", icon: "block", tone: "danger" },
+          { label: "Taxa de Aproveitamento", value: totalProduzido ? `${(((totalProduzido - totalRejeitado) / totalProduzido) * 100).toFixed(1)}%` : "0%", icon: "check_circle" },
+          { label: "Operacionais", value: maquinas.length, icon: "precision_manufacturing" },
         ].map((kpi) => (
-          <KpiCard key={kpi.label} icon={kpi.icon} label={kpi.label} value={kpi.value} iconVariant={kpi.iconVariant} />
+          <KpiCard key={kpi.label} icon={kpi.icon} label={kpi.label} value={kpi.value} tone={kpi.tone} />
         ))}
       </section>
 
@@ -195,7 +195,7 @@ export default function ImpressaoPage() {
                 <LedgerTd className="whitespace-nowrap text-muted-foreground">{r.inicio}</LedgerTd>
                 <LedgerTd className="whitespace-nowrap text-muted-foreground">{r.fim}</LedgerTd>
                 <LedgerTd className="tabular-nums text-right font-medium text-foreground">{r.produzido}</LedgerTd>
-                <LedgerTd className="tabular-nums text-right text-error">{r.rejeitado}</LedgerTd>
+                <LedgerTd className="tabular-nums text-right text-error-ink">{r.rejeitado}</LedgerTd>
                 <LedgerTd className="max-w-56"><span className="block truncate text-muted-foreground">{r.observacoes || "—"}</span></LedgerTd>
               </LedgerTr>
             ))}
