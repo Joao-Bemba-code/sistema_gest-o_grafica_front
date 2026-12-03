@@ -118,7 +118,7 @@ export default function LeadModal({ open, onClose, lead, publicacoes = [], onCon
               {INTERESSES.map((o) => <option key={o} value={o}>{o}</option>)}
             </select>
           </FormField>
-          <FormField label="Estado">
+          <FormField label="Estado" hint="Ao marcar como Convertido, o lead é cadastrado automaticamente como cliente na área Comercial.">
             <select value={form.estado} onChange={(e) => set("estado", e.target.value)} className={inputCls}>
               {ESTADOS.map((o) => <option key={o.valor} value={o.valor}>{o.label}</option>)}
             </select>

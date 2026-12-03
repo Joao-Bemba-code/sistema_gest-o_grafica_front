@@ -187,10 +187,13 @@ export default function LeadsTab() {
 
   const confirmar = async (dados) => {
     try {
-      if (modal.lead) await atualizarLead(modal.lead.id, dados);
-      else await criarLead(dados);
+      const res = modal.lead ? await atualizarLead(modal.lead.id, dados) : await criarLead(dados);
       await recarregar();
-      addToast(modal.lead ? "Lead actualizado" : "Lead registado", "success");
+      if (dados.estado === "convertido" && res && res.cliente_id) {
+        addToast("Lead convertido em cliente na área Comercial", "success");
+      } else {
+        addToast(modal.lead ? "Lead actualizado" : "Lead registado", "success");
+      }
       return true;
     } catch (err) {
       addToast(err.response?.data?.erro || "Erro ao guardar lead", "error");
@@ -275,7 +278,12 @@ export default function LeadsTab() {
                           </span>
                         )}
                       </LedgerTd>
-                      <LedgerTd className="text-center"><StatusBadge tom="neutral" className={st.badge}>{st.label}</StatusBadge></LedgerTd>
+                      <LedgerTd className="text-center">
+                        <StatusBadge tom="neutral" className={st.badge}>{st.label}</StatusBadge>
+                        {l.estado === "convertido" && l.cliente_id && (
+                          <span className="block text-[10px] text-success-ink mt-0.5">Cliente #{l.cliente_id}</span>
+                        )}
+                      </LedgerTd>
                       <LedgerTd className="text-center">
                         <StatusBadge tom={sla.dentro ? "success" : "error"}>
                           {sla.dentro ? "Dentro do prazo" : "Fora do prazo"}
