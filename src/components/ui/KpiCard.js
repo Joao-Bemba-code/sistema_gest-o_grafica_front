@@ -1,17 +1,16 @@
 import Icon from "@/components/Icon";
 import { cn } from "@/lib/utils";
 
-const VARIANTS = {
-  primary: { icon: "bg-primary/10 text-primary", bar: "bg-primary" },
-  success: { icon: "bg-success/10 text-success", bar: "bg-success" },
-  info: { icon: "bg-info/10 text-info", bar: "bg-info" },
-  secondary: { icon: "bg-muted text-muted-foreground", bar: "bg-muted-foreground" },
-  error: { icon: "bg-error/10 text-error", bar: "bg-error" },
-  warning: { icon: "bg-warning/10 text-warning", bar: "bg-warning" },
+// Visual sóbrio: os ícones dos KPI são monocromáticos por defeito. A cor
+// fica reservada para estados que exigem atenção (tone="alert" | "danger").
+const TONS = {
+  neutral: { icon: "border-border bg-muted/50 text-muted-foreground", bar: "bg-primary" },
+  alert: { icon: "border-warning/25 bg-warning/10 text-warning-ink", bar: "bg-warning" },
+  danger: { icon: "border-error/25 bg-error/10 text-error-ink", bar: "bg-error" },
 };
 
-export default function KpiCard({ icon, label, value, unit, badge, barPct, iconVariant = "primary", className, onClick, active, children }) {
-  const v = VARIANTS[iconVariant] || VARIANTS.primary;
+export default function KpiCard({ icon, label, value, unit, badge, barPct, tone, className, onClick, active, children }) {
+  const v = TONS[tone] || TONS.neutral;
   const Wrapper = onClick ? "button" : "div";
   return (
     <Wrapper
