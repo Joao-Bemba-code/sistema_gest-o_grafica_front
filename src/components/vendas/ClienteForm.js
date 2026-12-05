@@ -65,6 +65,7 @@ export default function ClienteForm({
   form,
   onChange,
   existentes = [],
+  unidadesNegocio = [],
   ficheiros = [],
   onFicheiros,
   limiteCredito = 0,
@@ -89,12 +90,12 @@ export default function ClienteForm({
       : MUNICIPIOS_TODOS;
     return {
       tipos: fundir(TIPOS_CLIENTE, "tipo_cliente"),
-      unidades: fundir(UNIDADES_NEGOCIO, "unidade_negocio"),
+      unidades: fundir([...UNIDADES_NEGOCIO, ...unidadesNegocio.map((u) => u.nome || u)], "unidade_negocio"),
       provincias: fundir(PROVINCIAS, "provincia"),
       municipios: fundir(municipiosDaProvincia, "municipio"),
       setores: fundir(SETORES, "setor_atividade"),
     };
-  }, [existentes, form.provincia]);
+  }, [existentes, form.provincia, unidadesNegocio]);
 
   const opcoesRegime = useMemo(() => {
     const opcoes = REGIMES_CREDITO.map((rotulo) => ({

@@ -60,8 +60,9 @@ export default function PedidoReceberModal({ open, pedido, onClose, onConfirm })
           <p className="text-xs font-medium text-muted-foreground tracking-wider">Fornecedor</p>
           <p className="text-base font-bold text-foreground">{pedido?.fornecedor_nome || "—"}</p>
           <p className="text-xs text-muted-foreground">
-            O stock só aumenta pelas quantidades que confirmas aqui. Cada item gera uma entrada no estoque.
-          </p>
+            {pedido?.compra_direta
+              ? "Compra direta/serviço: esta receção confirma a entrega/conferência, sem movimentar stock."
+              : "O stock só aumenta pelas quantidades que confirmas aqui. Cada item gera uma entrada no estoque."}</p>
         </div>
 
         <div className="rounded-xl border border-border/60 overflow-hidden divide-y divide-border/60">

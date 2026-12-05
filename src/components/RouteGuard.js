@@ -21,6 +21,7 @@ const rotasProtegidas = [
   { prefixo: "/estoque", perm: ["estoque", "ver"] },
   { prefixo: "/compras", perm: ["estoque", "ver"], permOu: [["compras", "ver"]] },
   { prefixo: "/categorias", perm: ["categorias", "ver"] },
+  { prefixo: "/unidades-negocio", perm: ["categorias", "ver"] },
   { prefixo: "/maquinas", perm: ["maquinas", "ver"] },
   { prefixo: "/patrimonio", perm: ["patrimonio", "ver"] },
   { prefixo: "/relatorios", perm: ["relatorios", "ver"] },

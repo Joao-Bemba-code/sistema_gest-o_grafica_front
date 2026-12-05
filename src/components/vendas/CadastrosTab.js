@@ -40,6 +40,7 @@ import { listar as listarOrcamentos } from "@/services/orcamentos";
 import { listar as listarPropostas } from "@/services/propostas";
 import { listarOrdens } from "@/services/producao";
 import { buscarOrganizacao, buscarSistema } from "@/services/configuracoes";
+import { listarUnidadesNegocio } from "@/services/unidadesNegocio";
 import gerarFichaClientePdf from "@/lib/fichaClientePdf";
 import {
   CATEGORIAS,
@@ -108,6 +109,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(formVazio);
   const [clientes, setClientes] = useState([]);
+  const [unidadesNegocio, setUnidadesNegocio] = useState([]);
   const [faturasLocal, setFaturasLocal] = useState([]);
   const [orcamentosLocal, setOrcamentosLocal] = useState([]);
   const [propostasLocal, setPropostasLocal] = useState([]);
@@ -149,6 +151,14 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
       setClientes([]);
     } finally { setCarregando(false); }
   }, [addToast]);
+
+  useEffect(() => {
+    let ativo = true;
+    listarUnidadesNegocio()
+      .then((data) => { if (ativo) setUnidadesNegocio(Array.isArray(data) ? data : data?.data ?? []); })
+      .catch(() => { if (ativo) setUnidadesNegocio([]); });
+    return () => { ativo = false; };
+  }, []);
 
   useEffect(() => {
     let ativo = true;
@@ -259,13 +269,13 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
       ? MUNICIPIOS_POR_PROVINCIA[filtro.provincia] || []
       : MUNICIPIOS_TODOS;
     return {
-      unidades: fundir([], "unidade_negocio"),
+      unidades: fundir(unidadesNegocio.map((u) => u.nome), "unidade_negocio"),
       categorias: fundir(CATEGORIAS, "categoria"),
       setores: fundir(SETORES, "setor_atividade"),
       provincias: fundir(PROVINCIAS, "provincia"),
       municipios: fundir(municipiosDaProvincia, "municipio"),
     };
-  }, [base, filtro.provincia]);
+  }, [base, filtro.provincia, unidadesNegocio]);
 
   // Saldo em aberto por cliente: faturas não pagas/anuladas e recibos não contam.
   const dividaPorCliente = useMemo(() => {
@@ -832,6 +842,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
               form={form}
               onChange={(campo, valor) => setForm((f) => ({ ...f, [campo]: valor }))}
               existentes={clientes}
+              unidadesNegocio={unidadesNegocio}
               ficheiros={ficheirosForm}
               onFicheiros={setFicheirosForm}
               limiteCredito={limiteCredito}

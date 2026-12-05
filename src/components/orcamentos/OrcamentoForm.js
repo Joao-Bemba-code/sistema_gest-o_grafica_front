@@ -24,7 +24,7 @@ export const blankForm = {
   cliente: "", empresa: "", nif: "", telefone: "", email: "",
   itens: [{ ...blankItem, materiais: [{ ...blankMaterial }] }],
   servicos: [{ ...blankServico }],
-  iva: "", desconto: "", descontoPercentual: "", aumentoPercentual: "", prazoExecucao: "", condicoesPagamento: "100% antecipado", observacoes: "",
+  iva: "", descontoPercentual: "", aumentoPercentual: "", prazoExecucao: "", condicoesPagamento: "100% antecipado", observacoes: "",
 };
 
 export function precoUnitMaterial(m) {
@@ -453,8 +453,8 @@ export default function OrcamentoForm({ formId = "form-orcamento", form, setFiel
   const subtotalCalc = form.itens.reduce((s, it) => s + (Number(it.total) || 0), 0) + (form.servicos || []).reduce((s, sv) => s + (Number(sv.total) || 0), 0);
   const descontoPct = Number(form.descontoPercentual) || 0;
   const aumentoPct = Number(form.aumentoPercentual) || 0;
-  // Desconto em percentagem tem prioridade; se 0, usa o valor absoluto (antigo).
-  const descontoCalc = descontoPct > 0 ? subtotalCalc * (descontoPct / 100) : (Number(form.desconto) || 0);
+  // Desconto apenas em percentagem (sobre o subtotal).
+  const descontoCalc = subtotalCalc * (descontoPct / 100);
   const aumentoCalc = aumentoPct > 0 ? subtotalCalc * (aumentoPct / 100) : 0;
   const ivaCalc = Number(form.iva) || 0;
   const totalCalc = subtotalCalc - descontoCalc + aumentoCalc + ivaCalc;
@@ -822,9 +822,6 @@ return (
           <div className="rounded-[14px] border border-border bg-card shadow-sm p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Campo label="IVA (Kz) — Opcional">
               <NumeroInput name="iva" value={form.iva} onChange={(e) => setField("iva", e.target.value)} className={inputCls} placeholder="0" />
-            </Campo>
-            <Campo label="Desconto (Kz) — Opcional">
-              <NumeroInput name="desconto" value={form.desconto} onChange={(e) => setField("desconto", e.target.value)} className={inputCls} placeholder="0" />
             </Campo>
             <Campo label="Desconto (%) — sobre o subtotal">
               <NumeroInput name="descontoPercentual" value={form.descontoPercentual} onChange={(e) => setField("descontoPercentual", e.target.value)} className={inputCls} placeholder="0" />

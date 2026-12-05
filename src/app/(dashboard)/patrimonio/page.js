@@ -32,6 +32,14 @@ import { cn } from "@/lib/utils";
 import { podeAtual } from "@/lib/permissoes";
 import { gerarFichaBemPDF } from "@/lib/patrimonioPdf";
 import { buscarOrganizacao } from "@/services/configuracoes";
+import {
+  listar as listarTermos,
+  criar as criarTermo,
+  devolver as devolverTermo,
+} from "@/services/termosGuarda";
+import { gerarTermoGuardaPDF } from "@/lib/termoGuardaPdf";
+import TermoGuardaModal from "@/components/patrimonio/TermoGuardaModal";
+import TermoDevolucaoModal from "@/components/patrimonio/TermoDevolucaoModal";
 
 const ESTADOS = {
   ativo: { label: "Em uso", tom: "neutral", badge: "bg-success/10 text-success-ink" },
@@ -116,6 +124,11 @@ function bemParaForm(bem) {
     subfamilia: bem?.subfamilia || "",
     grupo: bem?.grupo || "",
     tipo: bem?.tipo || "",
+    numero_serie: bem?.numero_serie || "",
+    fornecedor: bem?.fornecedor || "",
+    referencia_oc: bem?.referencia_oc || "",
+    garantia_ate: bem?.garantia_ate || "",
+    responsavel_guarda: bem?.responsavel_guarda || "",
     valor_aquisicao: bem?.valor_aquisicao ?? "",
     data_aquisicao: bem?.data_aquisicao || "",
     estado: bem?.estado || "ativo",
@@ -138,6 +151,11 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
       categoria: form.categoria.trim().toUpperCase(),
       valor_aquisicao: toNum(form.valor_aquisicao),
       data_aquisicao: form.data_aquisicao || null,
+      numero_serie: form.numero_serie.trim(),
+      fornecedor: form.fornecedor.trim(),
+      referencia_oc: form.referencia_oc.trim(),
+      garantia_ate: form.garantia_ate || null,
+      responsavel_guarda: form.responsavel_guarda.trim(),
     });
   };
 
@@ -207,6 +225,26 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
           <span className="text-xs font-medium text-muted-foreground">Tipo</span>
           <input className={inputCls} value={form.tipo} onChange={(e) => set("tipo", e.target.value)} placeholder="Ex.: Digital" />
         </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground">Nº de Série</span>
+          <input className={inputCls} value={form.numero_serie} onChange={(e) => set("numero_serie", e.target.value)} placeholder="Nº de série do fabricante" />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground">Fornecedor</span>
+          <input className={inputCls} value={form.fornecedor} onChange={(e) => set("fornecedor", e.target.value)} placeholder="Nome do fornecedor" />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground">Referência da OC</span>
+          <input className={inputCls} value={form.referencia_oc} onChange={(e) => set("referencia_oc", e.target.value)} placeholder="Ex.: OC-0001/2026" />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground">Garantia até</span>
+          <input type="date" className={inputCls} value={form.garantia_ate} onChange={(e) => set("garantia_ate", e.target.value)} />
+        </label>
+        <label className="flex flex-col gap-1 sm:col-span-2">
+          <span className="text-xs font-medium text-muted-foreground">Responsável de guarda</span>
+          <input className={inputCls} value={form.responsavel_guarda} onChange={(e) => set("responsavel_guarda", e.target.value)} placeholder="Preenchido automaticamente pelo termo de guarda" />
+        </label>
         <label className="flex flex-col gap-1 sm:col-span-2">
           <span className="text-xs font-medium text-muted-foreground">Descrição</span>
           <input className={inputCls} value={form.nome} onChange={(e) => set("nome", e.target.value)} placeholder="Descrição do bem" required />
@@ -253,13 +291,19 @@ export default function PatrimonioPage() {
   const [removerCategoria, setRemoverCategoria] = useState({ open: false, categoria: "", aRemover: false });
   const [infoTipo, setInfoTipo] = useState("");
   const [org, setOrg] = useState({});
+  const [termos, setTermos] = useState([]);
+  const [termoModal, setTermoModal] = useState({ open: false, bem: null, sessao: 0, aGuardar: false });
+  const [devolucaoModal, setDevolucaoModal] = useState({ open: false, termo: null, sessao: 0, aGuardar: false });
 
   const recarregar = useCallback(async () => {
-    try {
-      const lista = await listarBens();
-      setBens(Array.isArray(lista) ? lista : []);
-    } catch (err) {
-      addToast(err.response?.data?.erro || "Erro ao carregar o património", "error");
+    const [lista, listaDeTermos] = await Promise.allSettled([listarBens(), listarTermos()]);
+    if (lista.status === "fulfilled") {
+      setBens(Array.isArray(lista.value) ? lista.value : []);
+    } else {
+      addToast(lista.reason?.response?.data?.erro || "Erro ao carregar o património", "error");
+    }
+    if (listaDeTermos.status === "fulfilled") {
+      setTermos(Array.isArray(listaDeTermos.value) ? listaDeTermos.value : []);
     }
   }, [addToast]);
 
@@ -352,6 +396,70 @@ export default function PatrimonioPage() {
   }, [bens, categoriaAtiva, estadoFiltro, termo]);
 
   const { visiveis, ...pag } = usePaginacao({ items: filtrados });
+
+  // Termo em aberto por bem: enquanto existir, a ação disponível é a devolução.
+  const termoAbertoPorBem = useMemo(() => {
+    const mapa = new Map();
+    termos.forEach((t) => {
+      if (t.estado === "aberto" && !mapa.has(t.bem_id)) mapa.set(t.bem_id, t);
+    });
+    return mapa;
+  }, [termos]);
+
+  const abrirTermo = useCallback(
+    (bem) => setTermoModal((s) => ({ open: true, bem, sessao: s.sessao + 1, aGuardar: false })),
+    []
+  );
+  const abrirDevolucao = useCallback(
+    (termo) => setDevolucaoModal((s) => ({ open: true, termo, sessao: s.sessao + 1, aGuardar: false })),
+    []
+  );
+
+  const gerarPdfTermo = useCallback(
+    async (termo) => {
+      try {
+        await gerarTermoGuardaPDF(termo, org);
+      } catch {
+        addToast("Erro ao gerar o PDF do termo", "error");
+      }
+    },
+    [org, addToast]
+  );
+
+  const guardarTermo = useCallback(
+    async (dados) => {
+      if (!termoModal.bem) return;
+      setTermoModal((s) => ({ ...s, aGuardar: true }));
+      try {
+        await criarTermo({ ...dados, bem_id: termoModal.bem.id });
+        await recarregar();
+        addToast("Termo de guarda emitido", "success");
+        setTermoModal({ open: false, bem: null, sessao: 0, aGuardar: false });
+      } catch (err) {
+        addToast(err.response?.data?.erro || "Erro ao emitir o termo de guarda", "error");
+        setTermoModal((s) => ({ ...s, aGuardar: false }));
+      }
+    },
+    [termoModal.bem, recarregar, addToast]
+  );
+
+  const confirmarDevolucao = useCallback(
+    async (dados) => {
+      const termo = devolucaoModal.termo;
+      if (!termo) return;
+      setDevolucaoModal((s) => ({ ...s, aGuardar: true }));
+      try {
+        await devolverTermo(termo.id, dados);
+        await recarregar();
+        addToast("Devolução registada — bem sem responsável de guarda", "success");
+        setDevolucaoModal({ open: false, termo: null, sessao: 0, aGuardar: false });
+      } catch (err) {
+        addToast(err.response?.data?.erro || "Erro ao registar a devolução", "error");
+        setDevolucaoModal((s) => ({ ...s, aGuardar: false }));
+      }
+    },
+    [devolucaoModal.termo, recarregar, addToast]
+  );
 
   const tabs = useMemo(() => {
     return [
@@ -673,6 +781,7 @@ export default function PatrimonioPage() {
                   <LedgerTh>Descrição</LedgerTh>
                   <LedgerTh>Categoria</LedgerTh>
                   <LedgerTh className="hidden lg:table-cell">Localização</LedgerTh>
+                  <LedgerTh className="hidden xl:table-cell">Responsável</LedgerTh>
                   <LedgerTh className="hidden text-right sm:table-cell">Valor</LedgerTh>
                   <LedgerTh>Estado</LedgerTh>
                   <LedgerTh className="w-10" />
@@ -685,6 +794,13 @@ export default function PatrimonioPage() {
                   itens.push({ icone: "picture_as_pdf", rotulo: "Gerar PDF", onClick: () => gerarPdfBem(b) });
                   if (podeEditar) {
                     itens.push({ icone: "edit", rotulo: "Editar", onClick: () => abrirEditar(b) });
+                    const termoAberto = termoAbertoPorBem.get(b.id);
+                    if (termoAberto) {
+                      itens.push({ icone: "assignment_return", rotulo: "Registar devolução", onClick: () => abrirDevolucao(termoAberto) });
+                      itens.push({ icone: "picture_as_pdf", rotulo: "PDF do termo", onClick: () => gerarPdfTermo(termoAberto) });
+                    } else {
+                      itens.push({ icone: "assignment_ind", rotulo: "Emitir termo de guarda", onClick: () => abrirTermo(b) });
+                    }
                     if (b.estado === "ativo") {
                       itens.push({ icone: "build", rotulo: "Marcar em manutenção", onClick: () => alterarEstado(b, "manutencao") });
                       itens.push({ icone: "warning", rotulo: "Marcar avariado", onClick: () => alterarEstado(b, "avariado") });
@@ -709,6 +825,9 @@ export default function PatrimonioPage() {
                       <LedgerTd className="whitespace-nowrap text-muted-foreground">{b.categoria ? String(b.categoria).toUpperCase() : "—"}</LedgerTd>
                       <LedgerTd className="hidden max-w-48 lg:table-cell">
                         <span className="block truncate text-muted-foreground">{b.localizacao || "—"}</span>
+                      </LedgerTd>
+                      <LedgerTd className="hidden max-w-40 xl:table-cell">
+                        <span className="block truncate text-muted-foreground">{b.responsavel_guarda || "—"}</span>
                       </LedgerTd>
                       <LedgerTd className="hidden whitespace-nowrap text-right tabular-nums sm:table-cell">
                         {formatKz(toNum(b.valor_aquisicao))}
@@ -762,6 +881,24 @@ export default function PatrimonioPage() {
         loading={removerCategoria.aRemover}
         title="Eliminar categoria"
         description={removerCategoria.categoria ? `Tem a certeza que deseja eliminar a categoria "${String(removerCategoria.categoria).toUpperCase()}"? Os bens desta categoria ficam sem categoria.` : ""}
+      />
+
+      <TermoGuardaModal
+        key={`termo-${termoModal.sessao}`}
+        open={termoModal.open}
+        bem={termoModal.bem}
+        guardando={termoModal.aGuardar}
+        onClose={() => setTermoModal((s) => ({ ...s, open: false }))}
+        onConfirm={guardarTermo}
+      />
+
+      <TermoDevolucaoModal
+        key={`devolucao-${devolucaoModal.sessao}`}
+        open={devolucaoModal.open}
+        termo={devolucaoModal.termo}
+        guardando={devolucaoModal.aGuardar}
+        onClose={() => setDevolucaoModal((s) => ({ ...s, open: false }))}
+        onConfirm={confirmarDevolucao}
       />
 
       <Modal

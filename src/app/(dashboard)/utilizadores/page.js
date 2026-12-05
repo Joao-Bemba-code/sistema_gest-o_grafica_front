@@ -541,16 +541,18 @@ export default function UtilizadoresPage() {
                     const acoesEditor = ACOES;
                     return (
                       <div className="space-y-1.5 max-h-64 overflow-y-auto custom-scrollbar pr-1">
-                        <div className="grid grid-cols-[1fr_repeat(5,44px)] gap-2 items-center">
+                        <div className="grid gap-2 items-center" style={{ gridTemplateColumns: `1fr repeat(${acoesEditor.length}, 44px)` }}>
                           <span className="text-xs font-medium text-muted-foreground tracking-wider">Módulo</span>
                           {acoesEditor.map((a) => (
-                            <span key={a.valor} className="text-center text-xs font-medium text-muted-foreground tracking-wider" title={a.label}>{a.valor.slice(0, 3)}</span>
+                            <span key={a.valor} className="text-center text-xs font-medium text-muted-foreground tracking-wider" title={a.label}>
+                              {a.label.slice(0, 3)}
+                            </span>
                           ))}
                         </div>
                         {MODULOS.map((m) => {
                           const acessivel = !!perfilBase?.[m.valor]?.ver;
                           return (
-                            <div key={m.valor} className="grid grid-cols-[1fr_repeat(5,44px)] gap-2 items-center py-1 border-b border-border hover:bg-muted/30 last:border-0">
+                            <div key={m.valor} className="grid gap-2 items-center py-1 border-b border-border hover:bg-muted/30 last:border-0" style={{ gridTemplateColumns: `1fr repeat(${acoesEditor.length}, 44px)` }}>
                               <span className="text-[12px] font-medium text-foreground truncate flex items-center gap-1.5">
                                 <button
                                   type="button"

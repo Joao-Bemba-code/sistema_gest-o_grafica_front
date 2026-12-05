@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/Ledger";
 import { useToast } from "@/components/Toast";
 import { listarLeads, listarPublicacoes, criarLead, atualizarLead, anularLead } from "@/services/marketing";
+import { listarUnidadesNegocio } from "@/services/unidadesNegocio";
 import { podeAtual } from "@/lib/permissoes";
 import LeadModal from "./LeadModal";
 import Indicadores from "./Indicadores";
@@ -149,6 +150,7 @@ export default function LeadsTab() {
   const { addToast } = useToast();
   const [leads, setLeads] = useState([]);
   const [publicacoes, setPublicacoes] = useState([]);
+  const [unidades, setUnidades] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [termo, setTermo] = useState("");
   const [modal, setModal] = useState({ open: false, lead: null, sessao: 0 });
@@ -159,12 +161,14 @@ export default function LeadsTab() {
   const podeEditar = podeAtual("marketing", "editar");
 
   const recarregar = useCallback(async () => {
-    const [r, p] = await Promise.all([
+    const [r, p, u] = await Promise.all([
       listarLeads().catch(() => []),
       listarPublicacoes().catch(() => []),
+      listarUnidadesNegocio().catch(() => []),
     ]);
     setLeads(Array.isArray(r) ? r : []);
     setPublicacoes(Array.isArray(p) ? p : []);
+    setUnidades(Array.isArray(u) ? u : []);
   }, []);
 
   useEffect(() => {
@@ -311,6 +315,7 @@ export default function LeadsTab() {
         onClose={() => setModal((s) => ({ ...s, open: false }))}
         lead={modal.lead}
         publicacoes={publicacoes}
+        unidades={unidades}
         onConfirm={confirmar}
       />
       <ConfirmDialog

@@ -21,21 +21,31 @@ function precoSugerido(material) {
   return valor === "" || valor == null ? "" : String(valor);
 }
 
-export default function PedidoFormModal({ open, onClose, fornecedores, materiais, materialInicial, nomeUsuario, onConfirm }) {
+export default function PedidoFormModal({ open, onClose, fornecedores, materiais, materialInicial, nomeUsuario, onConfirm, podeAprovar = false }) {
   const inicial = materialInicial || {};
+  const itensIniciais = Array.isArray(inicial.itens) && inicial.itens.length
+    ? inicial.itens.map((i) => ({
+        material_id: i.material_id != null ? String(i.material_id) : "",
+        descricao: i.descricao || i.nome || "",
+        quantidade: i.quantidade != null ? String(i.quantidade) : "",
+        preco_unit: i.preco_unit != null ? String(i.preco_unit) : "",
+      }))
+    : [{
+        material_id: inicial.id != null ? String(inicial.id) : "",
+        descricao: "",
+        quantidade: "",
+        preco_unit: precoSugerido(inicial.material || inicial),
+      }];
   const [form, setForm] = useState(() => ({
     fornecedor: inicial.fornecedor || "",
     solicitado_por: nomeUsuario || "",
-    observacoes: "",
+    observacoes: inicial.observacoes || "",
     forma_pagamento: "a_vista",
     data_vencimento: "",
-    itens: [
-      {
-        material_id: inicial.id != null ? String(inicial.id) : "",
-        quantidade: "",
-        preco_unit: precoSugerido(inicial.material || inicial),
-      },
-    ],
+    compra_direta: !!inicial.compra_direta,
+    cotacao_id: inicial.cotacao_id || null,
+    aprovar_agora: false,
+    itens: itensIniciais,
   }));
   const [erro, setErro] = useState("");
   const [submetendo, setSubmetendo] = useState(false);
@@ -47,7 +57,7 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
     }));
 
   const adicionarItem = () =>
-    setForm((f) => ({ ...f, itens: [...f.itens, { material_id: "", quantidade: "", preco_unit: "" }] }));
+    setForm((f) => ({ ...f, itens: [...f.itens, { material_id: "", descricao: "", quantidade: "", preco_unit: "" }] }));
 
   const removerItem = (idx) =>
     setForm((f) => ({ ...f, itens: f.itens.filter((_, i) => i !== idx) }));
@@ -116,7 +126,7 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
     <Modal
       open={open}
       onClose={onClose}
-      title="Nova Encomenda de Compra"
+      title="Nova Requisição de Compra (RC)"
       icon="shopping_cart"
       size="xl"
       footer={
@@ -195,7 +205,7 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
             ))}
           </div>
           <div className="flex items-center justify-between px-4 py-2.5 border-t border-border/60 bg-muted/30">
-            <span className="text-xs font-medium text-muted-foreground tracking-wider">Total da encomenda</span>
+            <span className="text-xs font-medium text-muted-foreground tracking-wider">Total da compra</span>
             <span className="text-sm font-bold tabular-nums text-foreground">{totalPedido.toLocaleString("pt-AO")} Kz</span>
           </div>
         </div>

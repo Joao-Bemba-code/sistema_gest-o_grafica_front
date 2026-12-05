@@ -212,7 +212,7 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
                 duracaoHoras: Number(sv.duracaoHoras || sv.duracao_horas) || 8,
                 total: Number(sv.total) || 0,
               })),
-              iva: String(o.iva ?? ""), desconto: String(o.desconto ?? ""),
+              iva: String(o.iva ?? ""),
               descontoPercentual: String(o.descontoPercentual ?? ""), aumentoPercentual: String(o.aumentoPercentual ?? ""),
               prazoExecucao: o.prazoExecucao || "",
               condicoesPagamento: o.condicoesPagamento || "", observacoes: o.observacoes || "",
@@ -270,7 +270,7 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
   const subtotalCalc = form.itens.reduce((s, it) => s + (Number(it.total) || 0), 0) + (form.servicos || []).reduce((s, sv) => s + (Number(sv.total) || 0), 0);
   const descontoPct = Number(form.descontoPercentual) || 0;
   const aumentoPct = Number(form.aumentoPercentual) || 0;
-  const descontoCalc = descontoPct > 0 ? subtotalCalc * (descontoPct / 100) : (Number(form.desconto) || 0);
+  const descontoCalc = subtotalCalc * (descontoPct / 100);
   const aumentoCalc = aumentoPct > 0 ? subtotalCalc * (aumentoPct / 100) : 0;
   const ivaCalc = Number(form.iva) || 0;
   const totalCalc = subtotalCalc - descontoCalc + aumentoCalc + ivaCalc;

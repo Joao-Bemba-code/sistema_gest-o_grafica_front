@@ -33,7 +33,7 @@ const ESTADOS = [
   { valor: "perdido", label: "Perdido" },
 ];
 
-export default function LeadModal({ open, onClose, lead, publicacoes = [], onConfirm }) {
+export default function LeadModal({ open, onClose, lead, publicacoes = [], unidades = [], onConfirm }) {
   const [form, setForm] = useState(() => ({
     nome: lead?.nome || "",
     empresa: lead?.empresa || "",
@@ -41,7 +41,7 @@ export default function LeadModal({ open, onClose, lead, publicacoes = [], onCon
     telefone: lead?.telefone || "",
     origem: lead?.origem || "Website",
     publicacao_id: lead?.publicacao_id ? String(lead.publicacao_id) : "",
-    interesse: lead?.interesse || "Artes Gráficas",
+    interesse: lead?.interesse || (unidades.length ? unidades[0].nome : "Artes Gráficas"),
     estado: lead?.estado || "novo",
     responsavel: lead?.responsavel || "",
     data_registo: lead?.data_registo || new Date().toISOString().slice(0, 10),
@@ -113,9 +113,9 @@ export default function LeadModal({ open, onClose, lead, publicacoes = [], onCon
               ))}
             </select>
           </FormField>
-          <FormField label="Interesse">
+          <FormField label="Unidade de Negócio" hint="Unidade de negócio do cliente quando o lead for convertido.">
             <select value={form.interesse} onChange={(e) => set("interesse", e.target.value)} className={inputCls}>
-              {INTERESSES.map((o) => <option key={o} value={o}>{o}</option>)}
+              {(unidades.length ? unidades.map((u) => u.nome) : INTERESSES).map((o) => <option key={o} value={o}>{o}</option>)}
             </select>
           </FormField>
           <FormField label="Estado" hint="Ao marcar como Convertido, o lead é cadastrado automaticamente como cliente na área Comercial.">

@@ -55,6 +55,7 @@ export const PAGINAS_BUSCA = [
   { icone: LuClipboardList, nome: "Orçamentos", para: "/orcamentos", perm: ["comercial", "ver"] },
   { icone: LuUser, nome: "Clientes", para: "/clientes", perm: ["comercial", "ver"], permOu: [["compras", "ver"]] },
   { icone: LuBox, nome: "Ordens de Produção", para: "/producao/ordens", perm: ["producao", "ver"] },
+  { icone: LuBuilding, nome: "Unidades de Negócio", para: "/unidades-negocio", perm: ["categorias", "ver"] },
 ];
 
 // Melhor correspondência para o caminho atual (breadcrumb / estado ativo do menu)

@@ -33,6 +33,11 @@ const SIS_PADRAO = {
   juro_divida_percentual: 0,
   desconto_divida_percentual: 0,
   desconto_prazo_dias: 0,
+  compras_exige_aprovacao: true,
+  compras_alcada_valor: 200000,
+  compras_alcada_valor_superior: 200000,
+  compras_min_cotacoes: 3,
+  compras_cotacoes_acima: 50000,
 };
 
 const SEG_PADRAO = { tfa_ativo: true, forcar_senha: true, bloqueio_bruta: true, sessao_inativa: false };
@@ -42,6 +47,7 @@ const AGT_PADRAO = { ativo: false, ambiente: "homologacao", username: "", senha:
 const SECCOES = [
   { id: "organizacao", label: "Organização", titulo: "Organização", sub: "Dados da organização e identidade", desc: "Dados da empresa e identidade", icon: "business" },
   { id: "sistema", label: "Sistema", titulo: "Sistema", sub: "Parâmetros gerais do sistema", desc: "Idioma, moeda e aparência", icon: "settings" },
+  { id: "compras", label: "Compras", titulo: "Compras", sub: "Alçadas, cotações e anti-fracionamento", desc: "Alçadas e regras de compra", icon: "shopping_cart" },
   { id: "seguranca", label: "Segurança", titulo: "Segurança", sub: "Acesso e privacidade", desc: "Acesso e privacidade", icon: "shield" },
   { id: "agt", label: "Faturação AGT", titulo: "Faturação AGT", sub: "Credenciais da AGT desta empresa", desc: "Comunicação com a AGT", icon: "receipt_long" },
   { id: "conta", label: "Conta", titulo: "Conta de Utilizador", sub: "Email, senha e dados pessoais", desc: "Email, senha e perfil", icon: "person" },
@@ -60,6 +66,8 @@ const estiloBotao = {
   neutro: `${btnAcaoBase} border border-input bg-background text-foreground hover:bg-accent`,
   error: `${btnAcaoBase} border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/15`,
 };
+
+const kz = (v) => `${Number(v || 0).toLocaleString("pt-AO")} Kz`;
 
 function Toggle({ ativo, onClick }) {
   return (
@@ -177,6 +185,7 @@ export default function ConfiguracoesPage() {
   const guardarAtual = () => {
     if (aba === "organizacao") return handleGuardar(() => guardarOrganizacao(org), "Dados da organização guardados");
     if (aba === "sistema") return handleGuardar(() => guardarSistema(sis), "Parâmetros do sistema guardados");
+    if (aba === "compras") return handleGuardar(() => guardarSistema(sis), "Parâmetros de compras guardados");
     if (aba === "seguranca") return handleGuardar(() => guardarSeguranca(seg), "Configurações de segurança guardadas");
     if (aba === "agt") return handleGuardarAgt();
     notificar("Não há alterações a guardar nesta secção", "info");
@@ -243,6 +252,11 @@ export default function ConfiguracoesPage() {
   const resumo = {
     organizacao: { valor: org.nome || "—", badge: org.nif ? `NIF ${org.nif}` : "Sem NIF", tom: org.nome ? "info" : "neutral" },
     sistema: { valor: sis.moeda || "—", badge: [sis.idioma, sis.formato_data].filter(Boolean).join(" · "), tom: "neutral" },
+    compras: {
+      valor: sis.compras_exige_aprovacao ? kz(sis.compras_alcada_valor) : "Sem alçada",
+      badge: sis.compras_exige_aprovacao ? `Direção acima de ${kz(sis.compras_alcada_valor_superior)}` : "Controlo desactivado",
+      tom: sis.compras_exige_aprovacao ? "info" : "warning",
+    },
     seguranca: { valor: `${proteccoesActivas}/4`, badge: proteccoesActivas >= 3 ? "Protecções activas" : "Rever protecções", tom: proteccoesActivas >= 3 ? "success" : "warning" },
     agt: {
       valor: agtInfo.pronto ? "Pronta" : agtInfo.definida ? "Incompleta" : "Por configurar",
@@ -262,6 +276,25 @@ export default function ConfiguracoesPage() {
       { label: "Guardar Parâmetros", icon: "save", estilo: "primary", onClick: () => handleGuardar(() => guardarSistema(sis), "Parâmetros do sistema guardados") },
       { label: "Repor Predefinições", icon: "restart_alt", estilo: "neutro", onClick: () => { setSis(SIS_PADRAO); notificar("Parâmetros repostos para as predefinições"); } },
       { label: dark ? "Modo Claro" : "Modo Escuro", icon: dark ? "light_mode" : "dark_mode", estilo: "neutro", onClick: toggleTheme },
+    ],
+    compras: [
+      { label: "Guardar Compras", icon: "save", estilo: "primary", onClick: () => handleGuardar(() => guardarSistema(sis), "Parâmetros de compras guardados") },
+      {
+        label: "Repor Predefinições",
+        icon: "restart_alt",
+        estilo: "neutro",
+        onClick: () => {
+          setSis((p) => ({
+            ...p,
+            compras_exige_aprovacao: SIS_PADRAO.compras_exige_aprovacao,
+            compras_alcada_valor: SIS_PADRAO.compras_alcada_valor,
+            compras_alcada_valor_superior: SIS_PADRAO.compras_alcada_valor_superior,
+            compras_min_cotacoes: SIS_PADRAO.compras_min_cotacoes,
+            compras_cotacoes_acima: SIS_PADRAO.compras_cotacoes_acima,
+          }));
+          notificar("Alçadas repostas para os valores do manual");
+        },
+      },
     ],
     seguranca: [
       { label: "Guardar Segurança", icon: "save", estilo: "primary", onClick: () => handleGuardar(() => guardarSeguranca(seg), "Configurações de segurança guardadas") },
@@ -495,6 +528,71 @@ export default function ConfiguracoesPage() {
                   </div>
                   <Toggle ativo={dark} onClick={toggleTheme} />
                 </div>
+              </>
+            )}
+
+            {aba === "compras" && (
+              <>
+                <div className="flex items-center justify-between gap-4 rounded-[14px] border border-border bg-muted/40 p-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Icon name="verified_user" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-normal text-foreground">Exigir aprovação por alçada</p>
+                      <p className="text-xs text-muted-foreground">Encomendas acima do limite ficam pendentes até aprovação</p>
+                    </div>
+                  </div>
+                  <Toggle
+                    ativo={!!sis.compras_exige_aprovacao}
+                    onClick={() => setSis((p) => ({ ...p, compras_exige_aprovacao: !p.compras_exige_aprovacao }))}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FormField label="Alçada — Responsável de Compras (Kz)" hint="Aprova de forma autónoma até este valor">
+                    <Input
+                      type="number"
+                      min="1"
+                      step="0.01"
+                      value={sis.compras_alcada_valor ?? 200000}
+                      onChange={(e) => setSis((p) => ({ ...p, compras_alcada_valor: Number(e.target.value) }))}
+                    />
+                  </FormField>
+                  <FormField label="Alçada — Direção (Kz)" hint="Acima deste valor a aprovação é obrigatoriamente da Direção">
+                    <Input
+                      type="number"
+                      min="1"
+                      step="0.01"
+                      value={sis.compras_alcada_valor_superior ?? 200000}
+                      onChange={(e) => setSis((p) => ({ ...p, compras_alcada_valor_superior: Number(e.target.value) }))}
+                    />
+                  </FormField>
+                  <FormField label="Mínimo de cotações" hint="Cotações formais exigidas acima do valor ao lado">
+                    <Input
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={sis.compras_min_cotacoes ?? 3}
+                      onChange={(e) => setSis((p) => ({ ...p, compras_min_cotacoes: Number(e.target.value) }))}
+                    />
+                  </FormField>
+                  <FormField label="Cotações exigidas acima de (Kz)" hint="Por omissão 50.000 Kz (manual, cap. 2.2)">
+                    <Input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={sis.compras_cotacoes_acima ?? 50000}
+                      onChange={(e) => setSis((p) => ({ ...p, compras_cotacoes_acima: Number(e.target.value) }))}
+                    />
+                  </FormField>
+                </div>
+
+                <p className="rounded-[14px] border border-border bg-muted/40 p-4 text-xs leading-relaxed text-muted-foreground">
+                  Manual GK-CP-MCP-001/2026: até {kz(sis.compras_alcada_valor)} o Responsável de Compras aprova
+                  de forma autónoma; qualquer valor superior exige a Direção. O sistema sinaliza também as
+                  encomendas ao mesmo fornecedor cuja soma mensal ultrapasse a alçada (anti-fracionamento).
+                </p>
               </>
             )}
 

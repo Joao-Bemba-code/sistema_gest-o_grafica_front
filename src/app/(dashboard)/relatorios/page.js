@@ -39,6 +39,7 @@ import { listar as listarPedidos } from "@/services/pedidos";
 import { listar as listarUsuarios } from "@/services/usuarios";
 
 import { listar as listarPropostas } from "@/services/propostas";
+import { listarLeads, listarCampanhas, listarCatalogos, listarPublicacoes } from "@/services/marketing";
 
 import { resumoTesouraria, listarMovimentos } from "@/services/tesouraria";
 
@@ -271,8 +272,8 @@ const MODULOS_REL = [
 
   { value: "patrimonio", label: "Património", icon: "apartment" },
 
-  { value: "rh", label: "Recursos Humanos", icon: "groups" },
-
+    { value: "rh", label: "Recursos Humanos", icon: "groups" },
+  { value: "marketing", label: "Marketing", icon: "campaign" },
 ];
 
 
@@ -549,6 +550,10 @@ export default function RelatoriosPage() {
   const [usuarios, setUsuarios] = useState([]);
 
   const [propostas, setPropostas] = useState([]);
+  const [leadsMkt, setLeadsMkt] = useState([]);
+  const [campanhasMkt, setCampanhasMkt] = useState([]);
+  const [catalogosMkt, setCatalogosMkt] = useState([]);
+  const [publicacoesMkt, setPublicacoesMkt] = useState([]);
 
   // Movimentos da tesouraria: o /tesouraria/resumo não devolve a lista, por
   // isso os gráficos de despesas precisam dela carregada à parte.
@@ -598,32 +603,23 @@ export default function RelatoriosPage() {
 
     try {
 
-      const [ords, clis, fats, mats, cats, o, tes, bs, peds, usrs, props, movts] = await Promise.all([
-
+            const [ords, clis, fats, mats, cats, o, tes, bs, peds, usrs, props, movts, lds, cmps, ctgs, pubs] = await Promise.all([
         listarOrdens(),
-
         listar(),
-
         listarFaturas(),
-
         listarMateriais(),
-
         listarCategorias(),
-
         buscarOrganizacao(),
-
         resumoTesouraria().catch(() => null),
-
         listarBens().catch(() => []),
-
         listarPedidos().catch(() => []),
-
         listarUsuarios().catch(() => []),
-
         listarPropostas().catch(() => []),
-
         listarMovimentos().catch(() => []),
-
+        listarLeads().catch(() => []),
+        listarCampanhas().catch(() => []),
+        listarCatalogos().catch(() => []),
+        listarPublicacoes().catch(() => []),
       ]);
 
       setOrdens(Array.isArray(ords) ? ords : ords?.ordens || []);
@@ -643,6 +639,10 @@ export default function RelatoriosPage() {
       setUsuarios(Array.isArray(usrs) ? usrs : usrs?.data || []);
 
       setPropostas(Array.isArray(props) ? props : props?.data || []);
+      setLeadsMkt(Array.isArray(lds) ? lds : lds?.data || []);
+      setCampanhasMkt(Array.isArray(cmps) ? cmps : cmps?.data || []);
+      setCatalogosMkt(Array.isArray(ctgs) ? ctgs : ctgs?.data || []);
+      setPublicacoesMkt(Array.isArray(pubs) ? pubs : pubs?.data || []);
 
       setOrg(o || {});
 
@@ -1800,6 +1800,66 @@ export default function RelatoriosPage() {
 
       ],
 
+      marketing: [
+
+        mk({
+
+          id: "mkt-leads-estado", titulo: "Leads por estado", icon: "person_search",
+
+          sub: "Distribuição dos leads de marketing por estado.",
+
+          serie: ["novo", "contactado", "qualificado", "convertido", "perdido"].map((s) => ({ label: s.charAt(0).toUpperCase() + s.slice(1), valor: leadsMkt.filter((l) => l.estado === s).length })),
+
+          total: leadsMkt.length,
+
+          colunas: ["Estado", "Leads"], linhas: ["novo", "contactado", "qualificado", "convertido", "perdido"].map((s) => [s.charAt(0).toUpperCase() + s.slice(1), leadsMkt.filter((l) => l.estado === s).length]),
+
+        }),
+
+        mk({
+
+          id: "mkt-campanhas-estado", titulo: "Campanhas por estado", icon: "rocket_launch",
+
+          sub: "Distribuição das campanhas por estado.",
+
+          serie: ["planeada", "activa", "concluida", "cancelada"].map((s) => ({ label: s.charAt(0).toUpperCase() + s.slice(1), valor: campanhasMkt.filter((c) => c.estado === s).length })),
+
+          total: campanhasMkt.length,
+
+          colunas: ["Estado", "Campanhas"], linhas: ["planeada", "activa", "concluida", "cancelada"].map((s) => [s.charAt(0).toUpperCase() + s.slice(1), campanhasMkt.filter((c) => c.estado === s).length]),
+
+        }),
+
+        mk({
+
+          id: "mkt-catalogos", titulo: "Catálogo de marketing", icon: "category",
+
+          sub: "Itens do catálogo B2.",
+
+          serie: catalogosMkt.map((c) => ({ label: c.nome || "Item", valor: Number(c.preco) || 0 })),
+
+          total: catalogosMkt.length,
+
+          colunas: ["Item", "Preço"], linhas: catalogosMkt.map((c) => [c.nome || "—", fmtKz(c.preco)]),
+
+        }),
+
+        mk({
+
+          id: "mkt-publicacoes-plataforma", titulo: "Publicações por plataforma", icon: "share",
+
+          sub: "Distribuição das publicações por plataforma.",
+
+          serie: ["instagram", "facebook", "linkedin", "tiktok", "x", "outro"].map((p) => ({ label: p.charAt(0).toUpperCase() + p.slice(1), valor: publicacoesMkt.filter((x) => x.plataforma === p).length })),
+
+          total: publicacoesMkt.length,
+
+          colunas: ["Plataforma", "Publicações"], linhas: ["instagram", "facebook", "linkedin", "tiktok", "x", "outro"].map((p) => [p.charAt(0).toUpperCase() + p.slice(1), publicacoesMkt.filter((x) => x.plataforma === p).length]),
+
+        }),
+
+      ],
+
     };
 
 
@@ -1815,6 +1875,7 @@ export default function RelatoriosPage() {
     contasTesouraria, bens, bensPorCategoria, bensPorEstado, pedidos, pedidosPorEstado,
 
     comprasPorMes, usuarios, usuariosPorPerfil, usuariosAtivos, usuariosInativos, propostas,
+    leadsMkt, campanhasMkt, catalogosMkt, publicacoesMkt,
 
   ]);
 
@@ -2211,6 +2272,30 @@ export default function RelatoriosPage() {
                 u.ativo === false ? "Inativo" : "Ativo",
               ]),
               resumo: [`Total de utilizadores: ${usuarios.length}`, `Ativos: ${usuariosAtivos}`, `Inativos: ${usuariosInativos}`],
+            })
+          }
+          className={botaoPdfCls}
+        >
+          <Icon name="picture_as_pdf" className="text-sm" /> PDF
+        </button>
+      );
+    }
+    if (aba === "marketing") {
+      return (
+        <button
+          type="button"
+          onClick={() =>
+            exportarRelatorioPDF({
+              titulo: "Relatório de Marketing",
+              org,
+              cabecalhos: ["Lead", "Empresa", "Estado", "Origem"],
+              linhas: leadsMkt.map((l) => [
+                l.nome || "—",
+                l.empresa || "—",
+                l.estado || "—",
+                l.origem || "—",
+              ]),
+              resumo: [`Leads: ${leadsMkt.length}`, `Campanhas: ${campanhasMkt.length}`, `Catálogo: ${catalogosMkt.length}`, `Publicações: ${publicacoesMkt.length}`],
             })
           }
           className={botaoPdfCls}

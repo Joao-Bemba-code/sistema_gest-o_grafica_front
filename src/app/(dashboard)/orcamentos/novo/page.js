@@ -129,7 +129,7 @@ function NovoOrcamentoInner() {
                 duracaoHoras: Number(sv.duracaoHoras || sv.duracao_horas) || 8,
                 total: Number(sv.total) || 0,
               })),
-              iva: String(o.iva ?? ""), desconto: String(o.desconto ?? ""), prazoExecucao: o.prazoExecucao || "",
+              iva: String(o.iva ?? ""), descontoPercentual: String(o.descontoPercentual ?? ""), prazoExecucao: o.prazoExecucao || "",
               condicoesPagamento: o.condicoesPagamento || "", observacoes: o.observacoes || "",
             });
           } catch {
@@ -182,7 +182,8 @@ function NovoOrcamentoInner() {
   };
 
   const subtotalCalc = form.itens.reduce((s, it) => s + (Number(it.total) || 0), 0) + (form.servicos || []).reduce((s, sv) => s + (Number(sv.total) || 0), 0);
-  const descontoCalc = Number(form.desconto) || 0;
+  const descontoPct = Number(form.descontoPercentual) || 0;
+  const descontoCalc = subtotalCalc * (descontoPct / 100);
   const ivaCalc = Number(form.iva) || 0;
   const totalCalc = subtotalCalc - descontoCalc + ivaCalc;
 
@@ -259,6 +260,7 @@ function NovoOrcamentoInner() {
       }).filter((sv) => sv.descricao),
       subtotal: subtotalCalc,
       desconto: descontoCalc,
+      desconto_percentual: descontoPct,
       iva: ivaCalc,
       prazoExecucao: form.prazoExecucao,
       condicoesPagamento: form.condicoesPagamento,
