@@ -50,10 +50,6 @@ const TABS = [
   { id: "importacao", label: "F06 Importação", icon: "flight_land" },
 ];
 
-const tabBase = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
-const tabAtiva = "bg-accent text-foreground";
-const tabInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
-
 /* Paleta do módulo compras (referência KAMGEST) */
 const ESTADO_PEDIDO = {
   pendente: { label: "Requisição (aguarda aprovação)", badge: "border-transparent bg-warning/15 text-warning-ink" },
@@ -149,16 +145,6 @@ function ConteudoCompras() {
   const podeCancelar = podeAtual("estoque", "cancelar") || podeAtual("compras", "cancelar");
 
   const recebidos = useMemo(() => pedidos.filter((p) => p.estado === "recebido"), [pedidos]);
-  const valorTotal = useMemo(() => pedidos.reduce((s, p) => s + toNum(p.total), 0), [pedidos]);
-
-  const kpis = useMemo(
-    () => [
-      { key: "cot", icon: "request_quote", label: "Cotações", valor: String(cotacoesLista.length), tom: "bg-muted/50 text-muted-foreground", cor: "text-foreground" },
-      { key: "enc", icon: "shopping_cart", label: "Compras", valor: String(pedidos.length), tom: "bg-muted/50 text-muted-foreground", cor: "text-foreground" },
-      { key: "val", icon: "trending_up", label: "Valor Compras", valor: Math.round(valorTotal).toLocaleString("pt-AO"), sufixo: "Kz", tom: "bg-muted/50 text-muted-foreground", cor: "text-foreground" },
-    ],
-    [cotacoesLista.length, pedidos.length, valorTotal]
-  );
 
   const termo = filtro.termo.trim().toLowerCase();
   const listaAtual = useMemo(() => {
@@ -324,22 +310,6 @@ function ConteudoCompras() {
   const carregandoInicial = carregando && pedidos.length === 0;
   const vazio = !carregandoInicial && visiveis.length === 0;
 
-  const tabsBar = (
-    <div className="flex flex-wrap items-center gap-1">
-      {TABS.map((t) => (
-        <button
-          key={t.id}
-          type="button"
-          onClick={() => abrirAba(t.id)}
-          aria-pressed={aba === t.id}
-          className={`${tabBase} ${aba === t.id ? tabAtiva : tabInativa}`}
-        >
-          <Icon name={t.icon} className="text-base" /> {t.label}
-        </button>
-      ))}
-    </div>
-  );
-
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -371,37 +341,18 @@ function ConteudoCompras() {
         </div>
       </div>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Indicadores de compras">
-        {kpis.map((k) => (
-          <div
-            key={k.key}
-            className={`flex items-center gap-3.5 rounded-[14px] border p-4 shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] ${
-              k.alerta ? "border-warning/30 bg-warning/10" : "border-border bg-card"
-            }`}
-          >
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl ${k.tom}`}>
-              <Icon name={k.icon} />
-            </span>
-            <div className="min-w-0">
-              <p className={`text-xs font-medium leading-tight ${k.alerta ? "text-warning-ink" : "text-muted-foreground"}`}>{k.label}</p>
-              <p className={`text-xl font-semibold leading-tight tabular-nums ${k.cor}`}>
-                {k.valor}
-                {k.sufixo && <span className="ml-1 text-xs font-medium text-muted-foreground">{k.sufixo}</span>}
-              </p>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      {pedidos.some((p) => p.estado === "pendente") && !podeAprovar && (
+      {aba === "encomendas" && pedidos.some((p) => p.estado === "pendente") && !podeAprovar && (
         <div className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning-ink">
           Existem requisições de compra pendentes. O seu perfil não tem permissão para aprovar/rejeitar — a requisição só avança (OC/envio/receção/pagamento) após aprovação por Administração/Gestão.
         </div>
       )}
-      {tabsBar}
 
       {aba === "fornecedores" ? (
         <CadastrosTab apenas="fornecedor" />
+      ) : aba === "importacao" ? (
+        <div className="rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground">
+          Módulo de importação — em desenvolvimento.
+        </div>
       ) : (
       <>
       <Ledger rotulo="Compras ledger">
