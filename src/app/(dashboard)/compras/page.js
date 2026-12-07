@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
 import RowMenu from "@/components/ui/RowMenu";
 import Paginacao, { usePaginacao } from "@/components/ui/Paginacao";
@@ -50,6 +50,10 @@ const TABS = [
   { id: "importacao", label: "F06 Importação", icon: "flight_land" },
 ];
 
+const tabBase = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
+const tabAtiva = "bg-accent text-foreground";
+const tabInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
+
 /* Paleta do módulo compras (referência KAMGEST) */
 const ESTADO_PEDIDO = {
   pendente: { label: "Requisição (aguarda aprovação)", badge: "border-transparent bg-warning/15 text-warning-ink" },
@@ -81,6 +85,7 @@ export default function ComprasPage() {
 function ConteudoCompras() {
   const { addToast } = useToast();
   const { materiais, fornecedores, org, nomeUsuario } = useEstoque();
+  const router = useRouter();
 
   // A aba vem do URL (?tab=…): o submenu vertical de Compras no menu lateral e
   // a página navegam em sintonia, e o separador sobrevive ao recarregar.
@@ -130,9 +135,12 @@ function ConteudoCompras() {
   }, [recarregar]);
 
   const abrirAba = useCallback((id) => {
-    setAba(id);
-    if (id === "cotacoes") void carregarCotacoes();
-  }, [carregarCotacoes]);
+    router.replace(`/compras?tab=${id}`, { scroll: false });
+  }, [router]);
+
+  useEffect(() => {
+    if (aba === "cotacoes") void carregarCotacoes();
+  }, [aba, carregarCotacoes]);
 
   const podeEditar = podeAtual("estoque", "editar");
   const podeCriarEncomenda = podeAtual("estoque", "criar") || podeAtual("compras", "criar");
