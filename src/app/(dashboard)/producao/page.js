@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
-import { cn } from "@/lib/utils";
 import OrdensTab from "@/components/producao/OrdensTab";
 import OperacionalTab from "@/components/producao/OperacionalTab";
 import ProcessosTab from "@/components/producao/ProcessosTab";
@@ -22,15 +22,19 @@ const abas = [
 ];
 
 export default function ProducaoPage() {
-  const [tab, setTab] = useState("encomendas");
-  // Link da campainha: /producao?tab=requisicoes abre logo a aba certa.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const t = new URLSearchParams(window.location.search).get("tab");
-    if (!t || !abas.some((a) => a.id === t)) return;
-    const timer = setTimeout(() => setTab(t), 0);
-    return () => clearTimeout(timer);
-  }, []);
+  return (
+    <Suspense fallback={null}>
+      <ConteudoProducao />
+    </Suspense>
+  );
+}
+
+function ConteudoProducao() {
+  const searchParams = useSearchParams();
+  // A aba vem sempre do URL (?tab=…): o submenu vertical de Produção no menu
+  // lateral e a página navegam em sintonia, e o separador sobrevive ao recarregar.
+  const tabUrl = searchParams.get("tab");
+  const tab = abas.some((a) => a.id === tabUrl) ? tabUrl : "encomendas";
   const [novaOpOpen, setNovaOpOpen] = useState(false);
   const [novaOpPrefill, setNovaOpPrefill] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -84,29 +88,6 @@ export default function ProducaoPage() {
             Nova OP
           </button>
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1">
-        {abasVisiveis.map((t) => {
-          const ativo = abaAtual === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              aria-pressed={ativo}
-              className={cn(
-                "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-                ativo
-                  ? "bg-accent text-foreground"
-                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
-              )}
-            >
-              <Icon name={t.icon} className="text-base" />
-              {t.label}
-            </button>
-          );
-        })}
       </div>
 
       {abaAtual === "ordens" && <OrdensTab key={refreshKey} />}

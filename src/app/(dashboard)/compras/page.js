@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
 import RowMenu from "@/components/ui/RowMenu";
 import Paginacao, { usePaginacao } from "@/components/ui/Paginacao";
@@ -59,10 +60,6 @@ const ESTADO_PEDIDO = {
   cancelado: { label: "Cancelada", badge: "border-transparent bg-muted text-muted-foreground" },
 };
 
-const tabBase = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
-const tabAtiva = "bg-accent text-foreground";
-const tabInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
-
 function dataStr(v) {
   if (!v) return "—";
   const d = new Date(v);
@@ -74,10 +71,21 @@ function estadoPedido(p) {
 }
 
 export default function ComprasPage() {
+  return (
+    <Suspense fallback={null}>
+      <ConteudoCompras />
+    </Suspense>
+  );
+}
+
+function ConteudoCompras() {
   const { addToast } = useToast();
   const { materiais, fornecedores, org, nomeUsuario } = useEstoque();
 
-  const [aba, setAba] = useState("encomendas");
+  // A aba vem do URL (?tab=…): o submenu vertical de Compras no menu lateral e
+  // a página navegam em sintonia, e o separador sobrevive ao recarregar.
+  const abaUrl = useSearchParams().get("tab");
+  const aba = TABS.some((t) => t.id === abaUrl) ? abaUrl : "encomendas";
   const [pedidos, setPedidos] = useState([]);
   const [cotacoesLista, setCotacoesLista] = useState([]);
   const [carregandoCotacoes, setCarregandoCotacoes] = useState(false);

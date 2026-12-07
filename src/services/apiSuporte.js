@@ -8,7 +8,7 @@ const CHAVE_TOKEN_LEGADO = "sigraf_suporte_token";
 export const CHAVE_TOKEN_RESERVA = "sigraf_suporte_token_reserva";
 
 const apiSuporte = axios.create({
-  baseURL: `${process.env.NEXT_PUBLIC_API_URL || "http://[::1]:8000/api"}/suporte`,
+  baseURL: `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api"}/suporte`,
   timeout: 15000,
   withCredentials: true,
   headers: {

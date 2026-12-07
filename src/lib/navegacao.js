@@ -25,6 +25,48 @@ export const SUBITENS_COMERCIAL = [
   { nome: "Acompanhamento", tab: "acompanhamento", icone: "monitoring" },
 ];
 
+// Submenu de Produção — as abas do módulo descem na vertical, como no Comercial.
+export const SUBITENS_PRODUCAO = [
+  { nome: "Encomendas", tab: "encomendas", icone: "pending_actions" },
+  { nome: "Ordens", tab: "ordens", icone: "construction" },
+  { nome: "Requisições", tab: "requisicoes", icone: "inventory_2", soProducao: true },
+  { nome: "Processos", tab: "processos", icone: "verified" },
+  { nome: "Operacional", tab: "operacional", icone: "precision_manufacturing" },
+];
+
+// Submenu de Compras — as abas do módulo descem na vertical, como no Comercial.
+export const SUBITENS_COMPRAS = [
+  { nome: "Cotações", tab: "cotacoes", icone: "request_quote" },
+  { nome: "Encomendas", tab: "encomendas", icone: "shopping_cart" },
+  { nome: "Recepções", tab: "recepcoes", icone: "inventory_2" },
+  { nome: "Fornecedores", tab: "fornecedores", icone: "local_shipping" },
+];
+
+// Submenu de Tesouraria — as abas do módulo descem na vertical, como no Comercial.
+export const SUBITENS_TESOURARIA = [
+  { nome: "Movimentos", tab: "movimentos", icone: "swap_horiz" },
+  { nome: "Financeiro", tab: "financeiro", icone: "bar_chart" },
+  { nome: "Faturas em análise", tab: "analise", icone: "fact_check" },
+  { nome: "Facturas a Receber", tab: "receber", icone: "request_quote" },
+  { nome: "Contas e Caixa", tab: "contas", icone: "account_balance" },
+  { nome: "Reconciliação", tab: "conciliacao", icone: "fact_check" },
+  { nome: "Abertura e fecho", tab: "caixa", icone: "lock_open" },
+  { nome: "Comprovativos", tab: "comprovativos", icone: "receipt_long" },
+  { nome: "Dívidas", tab: "dividas", icone: "money_off", perm: ["dividas", "ver"] },
+];
+
+// Submenu de Relatórios — as abas da página, agora na vertical.
+export const SUBITENS_RELATORIOS = [
+  { nome: "Comercial", tab: "comercial", icone: "trending_up" },
+  { nome: "Produção", tab: "producao", icone: "precision_manufacturing" },
+  { nome: "Stocks", tab: "stocks", icone: "inventory_2" },
+  { nome: "Compras", tab: "compras", icone: "add_shopping_cart" },
+  { nome: "Financeiro", tab: "financeiro", icone: "account_balance" },
+  { nome: "Tesouraria", tab: "tesouraria", icone: "savings" },
+  { nome: "Património", tab: "patrimonio", icone: "apartment" },
+  { nome: "Recursos Humanos", tab: "rh", icone: "groups" },
+];
+
 // Itens do menu lateral (com permissão associada)
 export const ITENS_NAVEGACAO = [
   { icone: LuHouse, nome: "Visão Geral", para: "/", perm: ["comercial", "ver"] },
@@ -37,14 +79,46 @@ export const ITENS_NAVEGACAO = [
     subitens: SUBITENS_COMERCIAL,
     tabPadrao: "clientes",
   },
-  { icone: LuCog, nome: "Produção", para: "/producao", perm: ["producao", "ver"] },
+  {
+    icone: LuCog,
+    nome: "Produção",
+    para: "/producao",
+    perm: ["producao", "ver"],
+    subitens: SUBITENS_PRODUCAO,
+    tabPadrao: "encomendas",
+    // A rota /producao/ordens abre a aba Ordens do módulo.
+    rotas: { "/producao/ordens": "ordens" },
+  },
   { icone: LuBox, nome: "Stocks", para: "/estoque", perm: ["estoque", "ver"] },
-  { icone: LuShoppingBag, nome: "Compras", para: "/compras", perm: ["estoque", "ver"], permOu: [["compras", "ver"]] },
+  {
+    icone: LuShoppingBag,
+    nome: "Compras",
+    para: "/compras",
+    perm: ["estoque", "ver"],
+    permOu: [["compras", "ver"]],
+    subitens: SUBITENS_COMPRAS,
+    tabPadrao: "encomendas",
+  },
   // O financeiro passou a fazer parte da tesouraria (aba "Financeiro").
-  { icone: LuLandmark, nome: "Tesouraria", para: "/tesouraria", perm: ["tesouraria", "ver"], permOu: [["financeiro", "ver"], ["faturacao", "ver"]] },
+  {
+    icone: LuLandmark,
+    nome: "Tesouraria",
+    para: "/tesouraria",
+    perm: ["tesouraria", "ver"],
+    permOu: [["financeiro", "ver"], ["faturacao", "ver"]],
+    subitens: SUBITENS_TESOURARIA,
+    tabPadrao: "movimentos",
+  },
   { icone: LuBuilding, nome: "Património", para: "/patrimonio", perm: ["patrimonio", "ver"] },
   { icone: LuUsers, nome: "Recursos Humanos", para: "/utilizadores", perm: ["utilizadores", "ver"] },
-  { icone: LuFileText, nome: "Relatórios", para: "/relatorios", perm: ["relatorios", "ver"] },
+  {
+    icone: LuFileText,
+    nome: "Relatórios",
+    para: "/relatorios",
+    perm: ["relatorios", "ver"],
+    subitens: SUBITENS_RELATORIOS,
+    tabPadrao: "comercial",
+  },
   { icone: LuSettings, nome: "Configurações", para: "/configuracoes", perm: ["configuracao", "ver"] },
 ];
 

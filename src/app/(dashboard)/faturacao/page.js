@@ -409,11 +409,7 @@ export default function FaturacaoPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">Gestão Financeira</h1>
-          <p className="mt-1 text-xs font-medium text-muted-foreground">Contabilidade, facturação e resultados.</p>
-        </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
         <div className="flex shrink-0 flex-wrap items-center gap-2.5">
           {faturas.length > 0 && (
             <button type="button" onClick={handleExportar} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60">
@@ -505,14 +501,14 @@ export default function FaturacaoPage() {
               placeholder="Pesquisar por nº fatura, cliente..."
             />
           )}
-          <div className="flex flex-wrap items-center gap-1.5 px-4 py-2">
+          <div className="flex flex-wrap items-center gap-1 px-4 py-2">
             <button
               type="button"
               onClick={() => setFiltroEstado("todas")}
               aria-pressed={filtroEstado === "todas"}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium whitespace-nowrap transition-colors ${filtroEstado === "todas" ? "bg-primary/10 font-semibold text-primary" : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
+              className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-xs font-medium whitespace-nowrap transition-colors ${filtroEstado === "todas" ? "bg-primary/10 font-semibold text-primary" : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
             >
-              Todas <span className="text-[11px] text-muted-foreground">{contagensEstado.todas}</span>
+              Todas <span className="text-[10px] tabular-nums text-muted-foreground">{contagensEstado.todas}</span>
             </button>
             {Object.entries(faturaEstados).map(([k, v]) => (
               <button
@@ -520,9 +516,9 @@ export default function FaturacaoPage() {
                 type="button"
                 onClick={() => setFiltroEstado(k)}
                 aria-pressed={filtroEstado === k}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium whitespace-nowrap transition-colors ${filtroEstado === k ? "bg-primary/10 font-semibold text-primary" : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
+                className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-xs font-medium whitespace-nowrap transition-colors ${filtroEstado === k ? "bg-primary/10 font-semibold text-primary" : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
               >
-                {v.label} <span className="text-[11px] text-muted-foreground">{contagensEstado[k] ?? 0}</span>
+                {v.label} <span className="text-[10px] tabular-nums text-muted-foreground">{contagensEstado[k] ?? 0}</span>
               </button>
             ))}
           </div>

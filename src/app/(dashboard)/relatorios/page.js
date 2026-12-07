@@ -2,7 +2,9 @@
 
 
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { Suspense, useState, useEffect, useMemo, useCallback } from "react";
+
+import { useSearchParams } from "next/navigation";
 
 import Icon from "@/components/Icon";
 
@@ -280,13 +282,6 @@ const MODULOS_REL = [
 
 
 
-const tabClsBase =
-  "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors";
-
-const tabClsAtiva = "bg-accent text-foreground";
-
-const tabClsInativa = "text-muted-foreground hover:bg-muted/30 hover:text-foreground";
-
 
 
 const botaoPdfCls =
@@ -530,6 +525,14 @@ function LinhaDonut({ cor, nome, valor }) {
 
 
 export default function RelatoriosPage() {
+  return (
+    <Suspense fallback={null}>
+      <ConteudoRelatorios />
+    </Suspense>
+  );
+}
+
+function ConteudoRelatorios() {
 
   const [loading, setLoading] = useState(true);
 
@@ -565,7 +568,10 @@ export default function RelatoriosPage() {
 
   const [intervalo, setIntervalo] = useState({ modo: "6m", inicio: "", fim: "" });
 
-  const [aba, setAba] = useState("comercial");
+  // A aba vem do URL (?tab=…), em sintonia com o submenu vertical de Relatórios.
+  const abaUrl = useSearchParams().get("tab");
+
+  const aba = MODULOS_REL.some((m) => m.value === abaUrl) ? abaUrl : "comercial";
 
   const [subAbas, setSubAbas] = useState({ comercial: "resumo", stocks: "materiais" });
 
@@ -596,6 +602,16 @@ export default function RelatoriosPage() {
   const [relatorioVer, setRelatorioVer] = useState(null);
 
   const { addToast } = useToast();
+
+  // Ao mudar de separador, limpa a seleção e os painéis abertos (como fazia o
+  // botão antigo).
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    setRelatorioId(null);
+    setFiltrosAbertos(false);
+    setVistaAberta(false);
+  }, [aba]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
 
 
@@ -2072,13 +2088,6 @@ export default function RelatoriosPage() {
     aba === "producao" ||
     aba === "stocks";
 
-  const mudarAba = (valor) => {
-    setAba(valor);
-    setRelatorioId(null);
-    setFiltrosAbertos(false);
-    setVistaAberta(false);
-  };
-
   const limparFiltros = () => {
     if ((aba === "comercial" && subAbas.comercial === "resumo") || aba === "financeiro") {
       setFiltroEstadosFatura([]);
@@ -2370,20 +2379,6 @@ export default function RelatoriosPage() {
       <div className="min-w-0">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">Relatórios e Análises</h1>
         <p className="mt-1 text-xs font-medium text-muted-foreground">Informação para melhores decisões.</p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1">
-        {MODULOS_REL.map((m) => (
-          <button
-            key={m.value}
-            type="button"
-            onClick={() => mudarAba(m.value)}
-            aria-pressed={aba === m.value}
-            className={`${tabClsBase} ${aba === m.value ? tabClsAtiva : tabClsInativa}`}
-          >
-            <Icon name={m.icon} className="text-base" /> {m.label}
-          </button>
-        ))}
       </div>
 
       <BarraContexto

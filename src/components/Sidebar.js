@@ -6,7 +6,8 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import { cn, getInitials } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
-import { podeAcederItem } from "@/lib/permissoes";
+import { podeAcederItem, podeAtual } from "@/lib/permissoes";
+import { getUsuario } from "@/services/auth";
 import { ITENS_NAVEGACAO, itemAtivo } from "@/lib/navegacao";
 import { LuArrowLeft, LuChevronRight, LuX, LuPanelLeftClose, LuPanelLeft } from "react-icons/lu";
 
@@ -84,7 +85,19 @@ function Navegacao({ itens, ativo, onNavegar, onItem, colapsado = false, mobile 
   );
 }
 
-function SubmenuComercial({ item, tabAtual, onNavegar, colapsado = false }) {
+// A aba Requisições é do pessoal de chão de fábrica: quem gere o stock só
+// aceita/rejeita pedidos no Stock. O administrador vê tudo (igual à página).
+function subitensVisiveis(item) {
+  // Subitens com permissão própria (ex.: Dívidas na Tesouraria) só aparecem a
+  // quem tem acesso.
+  const subitens = (item.subitens || []).filter((s) => !s.perm || podeAtual(...s.perm));
+  if (!subitens.some((s) => s.soProducao)) return subitens;
+  const eAdmin = getUsuario()?.perfil === "admin";
+  const podePedirMaterial = podeAtual("producao", "criar") && (eAdmin || !podeAtual("estoque", "editar"));
+  return subitens.filter((s) => !s.soProducao || podePedirMaterial);
+}
+
+function SubmenuModulo({ item, tabAtual, onNavegar, colapsado = false }) {
   return item.subitens.map(({ nome, tab, icone }) => {
     const activo = tab === tabAtual;
     return (
@@ -110,14 +123,24 @@ function SubmenuComercial({ item, tabAtual, onNavegar, colapsado = false }) {
   });
 }
 
-function SubmenuComercialComParametros({ item, onNavegar, colapsado }) {
+function SubmenuModuloComParametros({ item, caminho, onNavegar, colapsado }) {
   const params = useSearchParams();
   const tabUrl = params.get("tab");
-  const tabAtual = item.subitens.some((s) => s.tab === tabUrl) ? tabUrl : item.tabPadrao;
-  return <SubmenuComercial item={item} tabAtual={tabAtual} onNavegar={onNavegar} colapsado={colapsado} />;
+  const subitens = subitensVisiveis(item);
+  // Rotas próprias do módulo (ex.: /producao/ordens) abrem a aba correspondente.
+  const tabRota = item.rotas?.[caminho];
+  const tabAtual = tabRota || (subitens.some((s) => s.tab === tabUrl) ? tabUrl : item.tabPadrao);
+  return (
+    <SubmenuModulo
+      item={{ ...item, subitens }}
+      tabAtual={tabAtual}
+      onNavegar={onNavegar}
+      colapsado={colapsado}
+    />
+  );
 }
 
-function NavegacaoComercial({ item, onVoltar, onNavegar, colapsado = false, mobile = false }) {
+function NavegacaoModulo({ item, caminho, onVoltar, onNavegar, colapsado = false, mobile = false }) {
   return (
     <div className="flex-1 overflow-y-auto px-2 py-2 custom-scrollbar">
       <div className={cn("mb-1 flex items-center gap-1 px-1", colapsado && "justify-center px-0")}>
@@ -130,11 +153,11 @@ function NavegacaoComercial({ item, onVoltar, onNavegar, colapsado = false, mobi
         >
           <LuArrowLeft className="h-4 w-4" />
         </button>
-        {!colapsado && !mobile && <span className="truncate text-xs font-medium text-muted-foreground">Comercial</span>}
+        {!colapsado && !mobile && <span className="truncate text-xs font-medium text-muted-foreground">{item.nome}</span>}
       </div>
       <nav className="space-y-0.5">
-        <Suspense fallback={<SubmenuComercial item={item} tabAtual={item.tabPadrao} onNavegar={onNavegar} colapsado={colapsado} />}>
-          <SubmenuComercialComParametros item={item} onNavegar={onNavegar} colapsado={colapsado} />
+        <Suspense fallback={<SubmenuModulo item={item} tabAtual={item.tabPadrao} onNavegar={onNavegar} colapsado={colapsado} />}>
+          <SubmenuModuloComParametros item={item} caminho={caminho} onNavegar={onNavegar} colapsado={colapsado} />
         </Suspense>
       </nav>
     </div>
@@ -143,11 +166,23 @@ function NavegacaoComercial({ item, onVoltar, onNavegar, colapsado = false, mobi
 
 function AreaNavegacao({ caminho, itens, ativo, colapsado = false, mobile = false, onNavegar }) {
   const [menuPrincipal, setMenuPrincipal] = useState(false);
-  const comercial = itens.find((it) => it.para === "/vendas");
-  const emComercial = caminho === "/vendas" || caminho.startsWith("/vendas/");
+  // Qualquer módulo com subitens (Comercial, Produção, …) troca o menu
+  // principal pelo submenu vertical enquanto o utilizador está dentro dele.
+  const modulo = itens.find(
+    (it) => it.subitens && (caminho === it.para || caminho.startsWith(`${it.para}/`))
+  );
 
-  if (comercial && emComercial && !menuPrincipal) {
-    return <NavegacaoComercial item={comercial} onVoltar={() => setMenuPrincipal(true)} onNavegar={onNavegar} colapsado={colapsado} mobile={mobile} />;
+  if (modulo && !menuPrincipal) {
+    return (
+      <NavegacaoModulo
+        item={modulo}
+        caminho={caminho}
+        onVoltar={() => setMenuPrincipal(true)}
+        onNavegar={onNavegar}
+        colapsado={colapsado}
+        mobile={mobile}
+      />
+    );
   }
 
   return (
@@ -157,7 +192,7 @@ function AreaNavegacao({ caminho, itens, ativo, colapsado = false, mobile = fals
       colapsado={colapsado}
       mobile={mobile}
       onNavegar={onNavegar}
-      onItem={(item) => { if (item.para === "/vendas") setMenuPrincipal(false); }}
+      onItem={(item) => { if (item.subitens) setMenuPrincipal(false); }}
     />
   );
 }

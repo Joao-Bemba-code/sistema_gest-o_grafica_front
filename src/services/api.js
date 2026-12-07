@@ -3,7 +3,7 @@ import axios from "axios";
 export const CHAVE_TOKEN_RESERVA = "sigraf_token_reserva";
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://[::1]:8000/api",
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api",
   timeout: 15000,
   withCredentials: true,
   headers: {

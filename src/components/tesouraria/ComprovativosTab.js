@@ -9,8 +9,6 @@ import RowMenu from "@/components/ui/RowMenu";
 import Paginacao, { usePaginacao } from "@/components/ui/Paginacao";
 import {
   Ledger,
-  LedgerHeader,
-  FilterRow,
   LedgerTable,
   LedgerTh,
   LedgerTr,
@@ -19,6 +17,7 @@ import {
   StatusBadge,
   LedgerEmpty,
 } from "@/components/ui/Ledger";
+import { inputCls } from "@/lib/formClasses";
 import { listarMovimentos, removerAnexo, abrirAnexo } from "@/services/tesouraria";
 
 const tipoCfg = {
@@ -99,7 +98,6 @@ export default function ComprovativosTab() {
   const [filtro, setFiltro] = useState({ campo: "geral", operador: "contem", termo: "" });
   const [tipoFiltro, setTipoFiltro] = useState("todos");
   const [ordem, setOrdem] = useState({ chave: "", dir: 1 });
-  const [filtrosAbertos, setFiltrosAbertos] = useState(true);
   const { addToast } = useToast();
 
   const carregar = async () => {
@@ -200,26 +198,29 @@ export default function ComprovativosTab() {
   return (
     <div className="space-y-4">
       <Ledger rotulo="Comprovativos ledger">
-        <LedgerHeader
-          titulo="Comprovativos"
-          subtitulo={`${filtrados.length} de ${itens.length} comprovativos · anexados aos movimentos`}
-          onToggleFiltros={() => setFiltrosAbertos((v) => !v)}
-          filtrosAbertos={filtrosAbertos}
-        />
-        {filtrosAbertos && (
-          <FilterRow
-            campo={filtro.campo}
-            setCampo={(v) => setFiltro((f) => ({ ...f, campo: v }))}
-            campos={CAMPOS.map(({ value, label }) => ({ value, label }))}
-            operador={filtro.operador}
-            setOperador={(v) => setFiltro((f) => ({ ...f, operador: v }))}
-            termo={filtro.termo}
-            setTermo={(v) => setFiltro((f) => ({ ...f, termo: v }))}
-            aoLimpar={() => setFiltro((f) => ({ ...f, termo: "" }))}
-            placeholder="Pesquisar por ficheiro, descrição, cliente ou conta..."
-          />
-        )}
-        <div className="flex flex-wrap items-center gap-1.5 px-4 py-2">
+        {/* Topo: barra de pesquisa sempre visível. */}
+        <div className="flex flex-wrap items-center gap-2 px-4 pt-3 pb-4">
+          <span className="flex min-w-0 basis-full items-center gap-1.5 sm:basis-auto sm:flex-1">
+            <input
+              value={filtro.termo}
+              onChange={(e) => setFiltro((f) => ({ ...f, termo: e.target.value }))}
+              placeholder="Pesquisar por ficheiro, descrição, cliente ou conta..."
+              aria-label="Pesquisar"
+              className={`${inputCls} sm:max-w-72`}
+            />
+            {filtro.termo && (
+              <button
+                type="button"
+                onClick={() => setFiltro((f) => ({ ...f, termo: "" }))}
+                className="inline-flex h-8 shrink-0 items-center rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-muted-foreground whitespace-nowrap transition-colors hover:bg-muted"
+              >
+                Limpar
+              </button>
+            )}
+          </span>
+        </div>
+        {/* Contadores e período: encostados ao cabeçalho da tabela. */}
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
           <button
             type="button"
             onClick={() => setTipoFiltro("todos")}
@@ -274,15 +275,15 @@ export default function ComprovativosTab() {
           <div className="p-4"><ListSkeleton count={6} /></div>
         ) : (
           <>
-            <LedgerTable>
+            <LedgerTable className="table-fixed min-w-[900px]">
               <thead>
                 <tr className="border-b border-border">
-                  <LedgerTh onSort={() => ordenar("nome")} ativo={ordem.chave === "nome"}>Ficheiro</LedgerTh>
-                  <LedgerTh>Tipo</LedgerTh>
-                  <LedgerTh>Descrição</LedgerTh>
-                  <LedgerTh onSort={() => ordenar("data")} ativo={ordem.chave === "data"}>Data movimento</LedgerTh>
-                  <LedgerTh onSort={() => ordenar("valor")} ativo={ordem.chave === "valor"}>Valor</LedgerTh>
-                  <LedgerTh>Cliente / Conta</LedgerTh>
+                  <LedgerTh className="w-[15%]" onSort={() => ordenar("nome")} ativo={ordem.chave === "nome"}>Ficheiro</LedgerTh>
+                  <LedgerTh className="w-[15%]">Tipo</LedgerTh>
+                  <LedgerTh className="w-[15%]">Descrição</LedgerTh>
+                  <LedgerTh className="w-[15%]" onSort={() => ordenar("data")} ativo={ordem.chave === "data"}>Data movimento</LedgerTh>
+                  <LedgerTh className="w-[15%]" onSort={() => ordenar("valor")} ativo={ordem.chave === "valor"}>Valor</LedgerTh>
+                  <LedgerTh className="w-[15%]">Cliente / Conta</LedgerTh>
                   <LedgerTh className="w-10" />
                 </tr>
               </thead>

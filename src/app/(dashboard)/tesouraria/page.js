@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import TesourariaTab from "@/components/vendas/TesourariaTab";
 import ContasBancariasTab from "@/components/tesouraria/ContasBancariasTab";
 import ComprovativosTab from "@/components/tesouraria/ComprovativosTab";
@@ -12,32 +13,37 @@ import FacturasAReceberTab from "@/components/tesouraria/FacturasAReceberTab";
 import GestaoFacturacao from "@/app/(dashboard)/faturacao/page";
 import { podeAtual } from "@/lib/permissoes";
 
+const ABAS = [
+  { id: "movimentos", label: "Movimentos", icon: "swap_horiz" },
+  { id: "financeiro", label: "Financeiro", icon: "bar_chart" },
+  { id: "analise", label: "Faturas em análise", icon: "fact_check" },
+  { id: "receber", label: "Facturas a Receber", icon: "request_quote" },
+  { id: "contas", label: "Contas e Caixa", icon: "account_balance" },
+  { id: "conciliacao", label: "Reconciliação", icon: "fact_check" },
+  { id: "caixa", label: "Abertura e fecho", icon: "lock_open" },
+  { id: "comprovativos", label: "Comprovativos", icon: "receipt_long" },
+  { id: "dividas", label: "Dívidas", icon: "money_off" },
+];
+
 export default function TesourariaPage() {
-  const [tab, setTab] = useState("movimentos");
+  return (
+    <Suspense fallback={null}>
+      <ConteudoTesouraria />
+    </Suspense>
+  );
+}
+
+function ConteudoTesouraria() {
+  // A aba vem do URL (?tab=…), em sintonia com o submenu vertical da Tesouraria.
+  const abaUrl = useSearchParams().get("tab");
 
   // O menu "Financeiro" aponta para /tesouraria?tab=financeiro: o financeiro
   // passou a fazer parte da tesouraria e mostra a gestão completa da facturação.
-  useEffect(() => {
-    const pretendida = new URLSearchParams(window.location.search).get("tab");
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (pretendida) setTab(pretendida);
-  }, []);
-
-  const abas = [
-    { id: "movimentos", label: "Movimentos", icon: "swap_horiz" },
-    { id: "financeiro", label: "Financeiro", icon: "bar_chart" },
-    { id: "analise", label: "Faturas em análise", icon: "fact_check" },
-    { id: "receber", label: "Facturas a Receber", icon: "request_quote" },
-    { id: "contas", label: "Contas e Caixa", icon: "account_balance" },
-    { id: "conciliacao", label: "Reconciliação", icon: "fact_check" },
-    { id: "caixa", label: "Abertura e fecho", icon: "lock_open" },
-    { id: "comprovativos", label: "Comprovativos", icon: "receipt_long" },
-    { id: "dividas", label: "Dívidas", icon: "money_off" },
-  ].filter((t) => (t.id === "dividas" ? podeAtual("dividas", "ver") : true));
+  const abas = ABAS.filter((t) => (t.id === "dividas" ? podeAtual("dividas", "ver") : true));
 
   // Se o utilizador perder o acesso às dívidas, não pode ficar preso numa aba
   // que já não vê.
-  const abaVisivel = abas.some((t) => t.id === tab) ? tab : abas[0].id;
+  const abaVisivel = abas.some((t) => t.id === abaUrl) ? abaUrl : abas[0].id;
 
   return (
     <div className="space-y-4">
@@ -46,7 +52,7 @@ export default function TesourariaPage() {
         <p className="mt-1 text-xs font-medium text-muted-foreground">Caixa, bancos e pagamentos.</p>
       </div>
 
-      <TesourariaTab aba={abaVisivel} setAba={setTab} abas={abas}>
+      <TesourariaTab aba={abaVisivel}>
         {abaVisivel === "financeiro" && <GestaoFacturacao />}
         {abaVisivel === "analise" && <AnaliseFaturasTab />}
         {abaVisivel === "receber" && <FacturasAReceberTab />}

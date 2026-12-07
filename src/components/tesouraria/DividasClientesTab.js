@@ -138,9 +138,9 @@ export default function DividasClientesTab() {
           </div>
 
           <div className="overflow-x-auto -mx-1">
-            <table className="w-full text-sm">
+            <table className="w-full text-base text-black">
               <thead>
-                <tr className="border-b border-border text-left text-[11px] text-muted-foreground">
+                <tr className="border-b border-border text-left text-sm text-black">
                   <th className="px-2 py-2 font-medium">Cliente</th>
                   <th className="px-2 py-2 font-medium text-right">Dívida</th>
                   <th className="px-2 py-2 font-medium text-right">Juro</th>
@@ -157,11 +157,11 @@ export default function DividasClientesTab() {
                     <tr key={c.clienteId || c.nome} className="border-b border-border/60 last:border-0">
                       <td className="px-2 py-2 max-w-52">
                         <span className="block truncate font-medium text-foreground">{c.nome || "Cliente não identificado"}</span>
-                        {c.empresa && c.empresa !== c.nome && <span className="block text-[11px] text-muted-foreground truncate">{c.empresa}</span>}
+                        {c.empresa && c.empresa !== c.nome && <span className="block text-sm text-black truncate">{c.empresa}</span>}
                       </td>
                       <td className="px-2 py-2 whitespace-nowrap text-right">
-                        <span className="block text-sm font-medium text-primary tabular-nums">{formatKz(c.saldoFinal)}</span>
-                        {Number(c.desconto) > 0 && <span className="block text-[11px] text-success-ink tabular-nums">Desconto disp. {formatKz(c.desconto)}</span>}
+                        <span className="block text-base font-semibold text-black tabular-nums">{formatKz(c.saldoFinal)}</span>
+                        {Number(c.desconto) > 0 && <span className="block text-sm text-black tabular-nums">Desconto disp. {formatKz(c.desconto)}</span>}
                       </td>
                       <td className="px-2 py-2 whitespace-nowrap text-right tabular-nums">{formatKz(c.juro)}</td>
                       <td className="px-2 py-2 whitespace-nowrap text-right tabular-nums">

@@ -121,10 +121,6 @@ const pillBase = "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm
 const pillAtiva = "bg-accent text-foreground";
 const pillInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 
-const tabClsBase = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
-const tabClsAtiva = "bg-accent text-foreground";
-const tabClsInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
-
 function formatKz(v) { return `Kz ${Number(v || 0).toLocaleString("pt-AO")}`; }
 
 function formatData(v) {
@@ -137,7 +133,7 @@ function rotuloConta(conta) {
   return `${conta.banco_nome}${conta.numero_conta ? ` — Conta ${conta.numero_conta}` : ""}`;
 }
 
-export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], children, painel }) {
+export default function TesourariaTab({ aba = "movimentos", children, painel }) {
   const [movimentos, setMovimentos] = useState([]);
   const [contas, setContas] = useState([]);
   const [resumo, setResumo] = useState({ saldoTotal: 0, entradasMes: 0, saidasMes: 0, movimentosHoje: 0 });
@@ -497,21 +493,6 @@ export default function TesourariaTab({ aba = "movimentos", setAba, abas = [], c
       </section>
         </>
       )}
-
-      <div className="flex flex-wrap items-center gap-1">
-        {abas.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setAba?.(t.id)}
-            aria-pressed={aba === t.id}
-            className={`${tabClsBase} ${aba === t.id ? tabClsAtiva : tabClsInativa}`}
-          >
-            <Icon name={t.icon} className="text-base" />
-            {t.label}
-          </button>
-        ))}
-      </div>
 
       {painel && <div className="mt-1">{painel}</div>}
 
