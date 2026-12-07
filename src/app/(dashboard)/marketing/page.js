@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
+import AbaDaUrl from "@/components/ui/AbaDaUrl";
 import LeadsTab from "@/components/marketing/LeadsTab";
 import CampanhasTab from "@/components/marketing/CampanhasTab";
 import CatalogosTab from "@/components/marketing/CatalogosTab";
@@ -14,21 +16,36 @@ const TABS = [
   { id: "redes-sociais", label: "Redes Sociais", icon: "share", comp: RedesSociaisTab },
 ];
 
+const IDS_ABAS = TABS.map((t) => t.id);
+
 const tabBase = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
 const tabAtiva = "bg-accent text-foreground";
 const tabInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 
 export default function MarketingPage() {
+  const router = useRouter();
+  const pathname = usePathname();
   const [aba, setAba] = useState("leads");
   const TabAtiva = TABS.find((t) => t.id === aba)?.comp || LeadsTab;
 
+  // Trocar de aba mantém o URL (e o submenu da lateral) em sintonia.
+  const abrirAba = (id) => {
+    setAba(id);
+    router.replace(`${pathname}?tab=${id}`, { scroll: false });
+  };
+
+  // O submenu da lateral troca a aba por URL: /marketing?tab=campanhas.
+
   const tabsBar = (
     <div className="flex flex-wrap items-center gap-1">
+      <Suspense fallback={null}>
+        <AbaDaUrl valores={IDS_ABAS} setAba={setAba} />
+      </Suspense>
       {TABS.map((t) => (
         <button
           key={t.id}
           type="button"
-          onClick={() => setAba(t.id)}
+          onClick={() => abrirAba(t.id)}
           aria-pressed={aba === t.id}
           className={`${tabBase} ${aba === t.id ? tabAtiva : tabInativa}`}
         >

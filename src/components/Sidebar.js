@@ -98,29 +98,51 @@ function subitensVisiveis(item) {
 }
 
 function SubmenuModulo({ item, tabAtual, onNavegar, colapsado = false }) {
-  return item.subitens.map(({ nome, tab, icone }) => {
-    const activo = tab === tabAtual;
-    return (
-      <Link
-        key={tab}
-        href={`${item.para}?tab=${tab}`}
-        onClick={onNavegar}
-        title={colapsado ? nome : undefined}
-        aria-label={nome}
-        aria-current={activo ? "page" : undefined}
-        className={cn(
-          "flex items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
-          colapsado ? "justify-center" : "",
-          activo
-            ? "bg-primary/5 text-foreground font-medium"
-            : "text-sidebar-foreground hover:bg-primary/5 hover:text-foreground"
-        )}
-      >
-        {icone ? <Icon name={icone} className={cn("shrink-0", colapsado ? "text-base" : "text-[16px]")} /> : null}
-        {!colapsado && <span className="truncate">{nome}</span>}
-      </Link>
-    );
-  });
+  return (
+    <>
+      {item.subitens.map(({ nome, tab, icone }) => {
+        const activo = tab === tabAtual;
+        return (
+          <Link
+            key={tab}
+            href={`${item.para}?tab=${tab}`}
+            onClick={onNavegar}
+            title={colapsado ? nome : undefined}
+            aria-label={nome}
+            aria-current={activo ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
+              colapsado ? "justify-center" : "",
+              activo
+                ? "bg-primary/5 text-foreground font-medium"
+                : "text-sidebar-foreground hover:bg-primary/5 hover:text-foreground"
+            )}
+          >
+            {icone ? <Icon name={icone} className={cn("shrink-0", colapsado ? "text-base" : "text-[16px]")} /> : null}
+            {!colapsado && <span className="truncate">{nome}</span>}
+          </Link>
+        );
+      })}
+
+      {/* Relatórios do próprio módulo: só os indicadores e documentos dele. */}
+      {item.relatorio && (
+        <Link
+          href={`/relatorios?tab=${item.relatorio}`}
+          onClick={onNavegar}
+          title={colapsado ? "Relatórios" : undefined}
+          aria-label={`Relatórios de ${item.nome}`}
+          className={cn(
+            "mt-1 flex items-center gap-2 rounded-md border-t border-sidebar-border px-2 pb-2 pt-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
+            colapsado ? "justify-center" : "",
+            "text-sidebar-foreground hover:bg-primary/5 hover:text-foreground"
+          )}
+        >
+          <Icon name="description" className={cn("shrink-0", colapsado ? "text-base" : "text-[16px]")} />
+          {!colapsado && <span className="truncate">Relatórios</span>}
+        </Link>
+      )}
+    </>
+  );
 }
 
 function SubmenuModuloComParametros({ item, caminho, onNavegar, colapsado }) {

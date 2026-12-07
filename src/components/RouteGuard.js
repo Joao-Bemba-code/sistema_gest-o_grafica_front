@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { podeAtual } from "@/lib/permissoes";
+import { ACESSO_RELATORIOS } from "@/lib/relatoriosModulos";
 
 // Mapeia os caminhos da aplicação para (módulo, ação) exigidos.
 // O primeiro prefixo que corresponder define a permissão necessária.
@@ -24,7 +25,8 @@ const rotasProtegidas = [
   { prefixo: "/unidades-negocio", perm: ["categorias", "ver"] },
   { prefixo: "/maquinas", perm: ["maquinas", "ver"] },
   { prefixo: "/patrimonio", perm: ["patrimonio", "ver"] },
-  { prefixo: "/relatorios", perm: ["relatorios", "ver"] },
+  // Relatórios: o módulo de relatórios ou os relatórios do próprio módulo.
+  { prefixo: "/relatorios", ...ACESSO_RELATORIOS },
   { prefixo: "/configuracoes", perm: ["configuracao", "ver"] },
   { prefixo: "/utilizadores", perm: ["utilizadores", "ver"] },
 ];

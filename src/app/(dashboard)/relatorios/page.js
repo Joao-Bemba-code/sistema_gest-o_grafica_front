@@ -67,6 +67,12 @@ import { itensDe } from "@/components/relatorios/blocos";
 
 import { toNum, familias, normalizarFamilia, tiposItem, normalizarTipoItem } from "@/lib/estoque";
 
+import { useAuth } from "@/contexts/AuthContext";
+
+import { modulosRelatorioPermitidos, MODULOS_RELATORIO } from "@/lib/relatoriosModulos";
+
+import { pode } from "@/lib/permissoes";
+
 import { buscarOrganizacao } from "@/services/configuracoes";
 
 
@@ -571,7 +577,33 @@ function ConteudoRelatorios() {
   // A aba vem do URL (?tab=…), em sintonia com o submenu vertical de Relatórios.
   const abaUrl = useSearchParams().get("tab");
 
-  const aba = MODULOS_REL.some((m) => m.value === abaUrl) ? abaUrl : "comercial";
+  // Relatórios por módulo: sem a permissão do módulo de relatórios (dada pelo
+  // admin) vê-se apenas as abas dos módulos a que o utilizador tem acesso.
+  const { usuario } = useAuth();
+
+  const verTodosModulos = useMemo(() => pode(usuario, "relatorios", "ver"), [usuario]);
+
+  const modulosPermitidos = useMemo(
+    () => (verTodosModulos ? MODULOS_RELATORIO : modulosRelatorioPermitidos(usuario)),
+    [verTodosModulos, usuario]
+  );
+
+  const dadosPermitidos = useMemo(
+    () => new Set(modulosPermitidos.flatMap((m) => m.dados)),
+    [modulosPermitidos]
+  );
+
+  // Mantém a ordem dos módulos da página, mas só os permitidos ao utilizador.
+  const idsModulosPermitidos = useMemo(
+    () =>
+      MODULOS_REL.map((m) => m.value).filter((value) =>
+        modulosPermitidos.some((m) => m.value === value)
+      ),
+    [modulosPermitidos]
+  );
+
+  // Uma aba pedida (?tab=…) sem permissão cai na primeira disponível.
+  const aba = idsModulosPermitidos.includes(abaUrl) ? abaUrl : idsModulosPermitidos[0] || "comercial";
 
   const [subAbas, setSubAbas] = useState({ comercial: "resumo", stocks: "materiais" });
 
@@ -621,23 +653,25 @@ function ConteudoRelatorios() {
 
     try {
 
-            const [ords, clis, fats, mats, cats, o, tes, bs, peds, usrs, props, movts, lds, cmps, ctgs, pubs] = await Promise.all([
-        listarOrdens(),
-        listar(),
-        listarFaturas(),
-        listarMateriais(),
-        listarCategorias(),
-        buscarOrganizacao(),
-        resumoTesouraria().catch(() => null),
-        listarBens().catch(() => []),
-        listarPedidos().catch(() => []),
-        listarUsuarios().catch(() => []),
-        listarPropostas().catch(() => []),
-        listarMovimentos().catch(() => []),
-        listarLeads().catch(() => []),
-        listarCampanhas().catch(() => []),
-        listarCatalogos().catch(() => []),
-        listarPublicacoes().catch(() => []),
+            const vazio = [];
+    const permitido = (chave) => dadosPermitidos.has(chave);
+    const [ords, clis, fats, mats, cats, o, tes, bs, peds, usrs, props, movts, lds, cmps, ctgs, pubs] = await Promise.all([
+        permitido("ordens") ? listarOrdens().catch(() => []) : vazio,
+        permitido("clientes") ? listar().catch(() => []) : vazio,
+        permitido("faturas") ? listarFaturas().catch(() => []) : vazio,
+        permitido("materiais") ? listarMateriais().catch(() => []) : vazio,
+        permitido("categorias") ? listarCategorias().catch(() => []) : vazio,
+        buscarOrganizacao().catch(() => ({})),
+        permitido("movimentos") ? resumoTesouraria().catch(() => null) : null,
+        permitido("bens") ? listarBens().catch(() => []) : vazio,
+        permitido("pedidos") ? listarPedidos().catch(() => []) : vazio,
+        permitido("usuarios") ? listarUsuarios().catch(() => []) : vazio,
+        permitido("propostas") ? listarPropostas().catch(() => []) : vazio,
+        permitido("movimentos") ? listarMovimentos().catch(() => []) : vazio,
+        permitido("leads") ? listarLeads().catch(() => []) : vazio,
+        permitido("campanhas") ? listarCampanhas().catch(() => []) : vazio,
+        permitido("catalogos") ? listarCatalogos().catch(() => []) : vazio,
+        permitido("publicacoes") ? listarPublicacoes().catch(() => []) : vazio,
       ]);
 
       setOrdens(Array.isArray(ords) ? ords : ords?.ordens || []);
@@ -680,7 +714,7 @@ function ConteudoRelatorios() {
 
     }
 
-  }, [addToast]);
+  }, [addToast, dadosPermitidos]);
 
 
 

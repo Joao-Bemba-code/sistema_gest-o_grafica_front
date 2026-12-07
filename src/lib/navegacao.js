@@ -25,6 +25,14 @@ export const SUBITENS_COMERCIAL = [
   { nome: "Acompanhamento", tab: "acompanhamento", icone: "monitoring" },
 ];
 
+// Submenu de Marketing — as abas do módulo na vertical, como no Comercial.
+export const SUBITENS_MARKETING = [
+  { nome: "Leads & Triagem", tab: "leads", icone: "person_search" },
+  { nome: "Campanhas & Divulgação", tab: "campanhas", icone: "rocket_launch" },
+  { nome: "Catálogos & Portefólio B2", tab: "catalogos", icone: "category" },
+  { nome: "Redes Sociais", tab: "redes-sociais", icone: "share" },
+];
+
 // Submenu de Produção — as abas do módulo descem na vertical, como no Comercial.
 export const SUBITENS_PRODUCAO = [
   { nome: "Encomendas", tab: "encomendas", icone: "pending_actions" },
@@ -40,6 +48,7 @@ export const SUBITENS_COMPRAS = [
   { nome: "Encomendas", tab: "encomendas", icone: "shopping_cart" },
   { nome: "Recepções", tab: "recepcoes", icone: "inventory_2" },
   { nome: "Fornecedores", tab: "fornecedores", icone: "local_shipping" },
+  { nome: "Importação", tab: "importacao", icone: "flight_land" },
 ];
 
 // Submenu de Tesouraria — as abas do módulo descem na vertical, como no Comercial.
@@ -65,12 +74,21 @@ export const SUBITENS_RELATORIOS = [
   { nome: "Tesouraria", tab: "tesouraria", icone: "savings" },
   { nome: "Património", tab: "patrimonio", icone: "apartment" },
   { nome: "Recursos Humanos", tab: "rh", icone: "groups" },
+  { nome: "Marketing", tab: "marketing", icone: "campaign" },
 ];
 
 // Itens do menu lateral (com permissão associada)
 export const ITENS_NAVEGACAO = [
   { icone: LuHouse, nome: "Visão Geral", para: "/", perm: ["comercial", "ver"] },
-  { icone: LuMegaphone, nome: "Marketing", para: "/marketing", perm: ["marketing", "ver"] },
+  {
+    icone: LuMegaphone,
+    nome: "Marketing",
+    para: "/marketing",
+    perm: ["marketing", "ver"],
+    subitens: SUBITENS_MARKETING,
+    tabPadrao: "leads",
+    relatorio: "marketing",
+  },
   {
     icone: LuShoppingCart,
     nome: "Comercial",
@@ -78,6 +96,7 @@ export const ITENS_NAVEGACAO = [
     perm: ["comercial", "ver"],
     subitens: SUBITENS_COMERCIAL,
     tabPadrao: "clientes",
+    relatorio: "comercial",
   },
   {
     icone: LuCog,
@@ -88,6 +107,7 @@ export const ITENS_NAVEGACAO = [
     tabPadrao: "encomendas",
     // A rota /producao/ordens abre a aba Ordens do módulo.
     rotas: { "/producao/ordens": "ordens" },
+    relatorio: "producao",
   },
   { icone: LuBox, nome: "Stocks", para: "/estoque", perm: ["estoque", "ver"] },
   {
@@ -98,6 +118,7 @@ export const ITENS_NAVEGACAO = [
     permOu: [["compras", "ver"]],
     subitens: SUBITENS_COMPRAS,
     tabPadrao: "encomendas",
+    relatorio: "compras",
   },
   // O financeiro passou a fazer parte da tesouraria (aba "Financeiro").
   {
@@ -108,6 +129,7 @@ export const ITENS_NAVEGACAO = [
     permOu: [["financeiro", "ver"], ["faturacao", "ver"]],
     subitens: SUBITENS_TESOURARIA,
     tabPadrao: "movimentos",
+    relatorio: "tesouraria",
   },
   { icone: LuBuilding, nome: "Património", para: "/patrimonio", perm: ["patrimonio", "ver"] },
   { icone: LuUsers, nome: "Recursos Humanos", para: "/utilizadores", perm: ["utilizadores", "ver"] },
