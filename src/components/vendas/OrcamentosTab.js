@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/Ledger";
 import Paginacao, { usePaginacao } from "@/components/ui/Paginacao";
 import RowMenu from "@/components/ui/RowMenu";
+import BotaoPdfLista from "@/components/ui/BotaoPdfLista";
 
 const FILTRO_VAZIO = { cliente: "", artigo: "", estado: "" };
 
@@ -213,6 +214,31 @@ export default function OrcamentosTab({ orcamentos = [], onAbrir, onEditar, onAn
                 Limpar
               </button>
             )}
+
+            <BotaoPdfLista
+              className="ml-auto"
+              titulo="Comercial — Orçamentos"
+              resumo={[
+                `Orçamentos: ${filtrados.length}`,
+                `Aprovados: ${contagem.aprovado}`,
+                `Expirados: ${contagem.expirado}`,
+                `Valor total: ${formatKz(filtrados.reduce((s, o) => s + Number(o.total || 0), 0))}`,
+              ]}
+              cabecalhos={["Referência", "Cliente", "Artigo", "Quantidade", "Preço", "Margem", "Estado"]}
+              linhas={filtrados.map((o) => {
+                const margem = margemDe(o);
+                const quantidade = quantidadeDe(o);
+                return [
+                  o.numero || `#${o.id}`,
+                  o.cliente?.empresa || o.cliente?.nome || "—",
+                  artigoDe(o) || "—",
+                  quantidade != null ? quantidade.toLocaleString("pt-PT") : "—",
+                  formatKz(o.total),
+                  margem != null ? `${margem.toLocaleString("pt-PT", { maximumFractionDigits: 1 })}%` : "—",
+                  META_ESTADO[estadoOrcamento(o)].rotulo,
+                ];
+              })}
+            />
           </div>
         </div>
 

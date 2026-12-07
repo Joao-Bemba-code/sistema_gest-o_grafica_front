@@ -6,6 +6,7 @@ import Icon from "@/components/Icon";
 import { ListSkeleton } from "@/components/Skeleton";
 import { useToast } from "@/components/Toast";
 import Paginacao, { usePaginacao } from "@/components/ui/Paginacao";
+import BotaoPdfLista from "@/components/ui/BotaoPdfLista";
 import {
   Ledger,
   LedgerTable,
@@ -425,6 +426,27 @@ export default function EncomendasTab({
                 Limpar
               </button>
             )}
+
+            <BotaoPdfLista
+              className="ml-auto"
+              titulo="Comercial — Encomendas"
+              resumo={[
+                `Encomendas: ${filtradas.length}`,
+                `Em produção: ${contagem.producao}`,
+                `Atrasadas: ${contagem.atrasadas}`,
+                `Facturadas: ${contagem.facturada}`,
+              ]}
+              cabecalhos={["Código", "Cliente", "Emissão", "Estado", "Entrega", "Fatura", "Valor"]}
+              linhas={filtradas.map((o) => [
+                o.orcamento.numero || `#${o.orcamento.id}`,
+                o._cliente?.empresa || o._cliente?.nome || "—",
+                formatData(o._emissao),
+                (META_ESTADO[o._estado] || { rotulo: o._estado }).rotulo,
+                o._entrega ? formatData(o._entrega) : "—",
+                o._fatura ? o._fatura.numero || `#${o._fatura.id}` : "—",
+                formatKz(o._valor),
+              ])}
+            />
           </div>
         </div>
 

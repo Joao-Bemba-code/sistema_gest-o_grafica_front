@@ -14,6 +14,7 @@ import {
   LedgerEmpty,
 } from "@/components/ui/Ledger";
 import Paginacao, { usePaginacao } from "@/components/ui/Paginacao";
+import BotaoPdfLista from "@/components/ui/BotaoPdfLista";
 
 const FILTRO_VAZIO = { cliente: "", documento: "", estado: "" };
 
@@ -203,6 +204,27 @@ export default function FaturacaoTab({ faturas = [], todasFaturas = [], orcament
                 Limpar
               </button>
             )}
+
+            <BotaoPdfLista
+              className="ml-auto"
+              titulo="Comercial — Facturação"
+              resumo={[
+                `Documentos: ${filtradas.length}`,
+                `Facturado: ${formatKz(facturado)}`,
+                `Pendências: ${formatKz(pendencias)}`,
+                `Por facturar: ${formatKz(porFacturar)}`,
+              ]}
+              cabecalhos={["Referência", "Encomenda", "Cliente", "Tipo", "Valor", "Pago", "Estado"]}
+              linhas={filtradas.map((f) => [
+                f.numero || `#${f.id}`,
+                encomendaDe(f),
+                f.cliente?.empresa || f.cliente?.nome || "—",
+                TIPOS_DOC[f.tipo] || f.tipo || "Documento",
+                formatKz(valorDe(f)),
+                formatKz(pagoDe(f)),
+                (META_ESTADO[f.estado] || { rotulo: f.estado || "—" }).rotulo,
+              ])}
+            />
           </div>
         </div>
 

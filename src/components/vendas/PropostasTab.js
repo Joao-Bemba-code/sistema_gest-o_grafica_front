@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/Ledger";
 import Paginacao, { usePaginacao } from "@/components/ui/Paginacao";
 import RowMenu from "@/components/ui/RowMenu";
+import BotaoPdfLista from "@/components/ui/BotaoPdfLista";
 import { ESTADOS_PROPOSTA, META_ESTADO, TIPO_PROPOSTA_OPCOES, META_TIPO_PROPOSTA, classificarTipoProposta } from "@/services/propostas";
 
 const FILTRO_VAZIO = {
@@ -225,6 +226,27 @@ export default function PropostasTab({
                 Limpar
               </button>
             )}
+
+            <BotaoPdfLista
+              className="ml-auto"
+              titulo="Comercial — Propostas"
+              resumo={[
+                `Propostas: ${filtradas.length}`,
+                `Aprovadas: ${contagem.aprovada || 0}`,
+                `Em curso: ${(contagem.rascunho || 0) + (contagem.recebida || 0) + (contagem.enviada || 0)}`,
+                `Valor total: ${formatKz(filtradas.reduce((s, p) => s + Number(p.valor || 0), 0))}`,
+              ]}
+              cabecalhos={["Código", "Cliente", "Emissão", "Tipo", "Estado", "Valor", "Responsável"]}
+              linhas={filtradas.map((p) => [
+                p.numero || "—",
+                p.cliente?.empresa || p.cliente?.nome || "—",
+                formatarData(p.data_emissao || p.criada_em),
+                p.tipo || "—",
+                (META_ESTADO[p.estado] || META_ESTADO.rascunho).rotulo,
+                Number(p.valor) > 0 ? formatKz(p.valor) : "—",
+                p.responsavel_comercial || p.responsavel || "—",
+              ])}
+            />
           </div>
         </div>
 

@@ -17,8 +17,13 @@ import {
 } from "@/components/ui/Ledger";
 import { useToast } from "@/components/Toast";
 import { listarCampanhas, listarLeads, criarCampanha, atualizarCampanha, anularCampanha } from "@/services/marketing";
+import { listarUnidadesNegocio } from "@/services/unidadesNegocio";
+import { buscarOrganizacao } from "@/services/configuracoes";
+import { formatKz } from "@/lib/pdfEstilo";
+import { gerarFichaMarketing } from "@/lib/marketingPdf";
 import { podeAtual } from "@/lib/permissoes";
 import CampanhaModal from "./CampanhaModal";
+import FichaModal from "./FichaModal";
 import Indicadores from "./Indicadores";
 
 // Compara o mês de registo ("AAAA-MM-DD") sem depender do fuso horário.
@@ -96,22 +101,26 @@ export default function CampanhasTab() {
   const { addToast } = useToast();
   const [itens, setItens] = useState([]);
   const [leads, setLeads] = useState([]);
+  const [unidades, setUnidades] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [termo, setTermo] = useState("");
   const [modal, setModal] = useState({ open: false, item: null, sessao: 0 });
   const [anular, setAnular] = useState({ open: false, item: null });
   const [anulando, setAnulando] = useState(false);
+  const [detalhe, setDetalhe] = useState(null);
 
   const podeCriar = podeAtual("marketing", "criar");
   const podeEditar = podeAtual("marketing", "editar");
 
   const recarregar = useCallback(async () => {
-    const [r, l] = await Promise.all([
+    const [r, l, u] = await Promise.all([
       listarCampanhas().catch(() => []),
       listarLeads().catch(() => []),
+      listarUnidadesNegocio().catch(() => []),
     ]);
     setItens(Array.isArray(r) ? r : []);
     setLeads(Array.isArray(l) ? l : []);
+    setUnidades(Array.isArray(u) ? u : []);
   }, []);
 
   useEffect(() => {
@@ -159,13 +168,50 @@ export default function CampanhasTab() {
 
   const indicadores = useMemo(() => calcularIndicadores(itens, leads, carregando), [itens, leads, carregando]);
 
+  // Ficha do registo: alimenta o painel de detalhes e o PDF individual.
+  const fichaDe = (campanha) => {
+    const tipo = (t) => (t === "rede_social" ? "Rede Social" : t === "evento" ? "Evento" : "Campanha");
+    return {
+      titulo: `Ficha de Campanha — ${campanha.codigo || campanha.nome || ""}`,
+      campos: [
+          { label: "Código", valor: campanha.codigo },
+          { label: "Designação", valor: campanha.nome },
+          { label: "Tipo", valor: tipo(campanha.tipo) },
+          { label: "Unidade beneficiária", valor: campanha.unidade_beneficiaria },
+          { label: "Canal", valor: campanha.canal },
+          { label: "Público-alvo", valor: campanha.publico_alvo },
+          { label: "Objetivo", valor: campanha.objetivo },
+          { label: "Orçamento aprovado", valor: Number(campanha.orcamento) > 0 ? formatKz(campanha.orcamento) : "" },
+          { label: "Meta de alcance", valor: campanha.meta_alcance },
+          { label: "Meta de leads", valor: campanha.meta_leads },
+          { label: "Meta de amostras", valor: campanha.meta_amostras },
+          { label: "Meta de encomendas", valor: campanha.meta_encomendas },
+          { label: "Data de início", valor: dataStr(campanha.data_inicio) },
+          { label: "Data de término", valor: dataStr(campanha.data_fim) },
+          { label: "Estado", valor: (ESTADO[campanha.estado] || ESTADO.planeada).label },
+          { label: "Responsável", valor: campanha.responsavel },
+          { label: "Observações", valor: campanha.observacoes },
+      ],
+    };
+  };
+
+  const exportarFicha = async (campanha) => {
+    try {
+      const org = (await buscarOrganizacao().catch(() => null)) || {};
+      await gerarFichaMarketing({ org, ...fichaDe(campanha) });
+      addToast("Ficha da campanha gerada em PDF", "success");
+    } catch {
+      addToast("Erro ao gerar o PDF", "error");
+    }
+  };
+
   const carregandoInicial = carregando && itens.length === 0;
   const vazio = !carregandoInicial && listaFiltrada.length === 0;
 
   return (
     <>
       <Indicadores rotulo="Indicadores de campanhas e divulgação" itens={indicadores} />
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         {podeCriar && (
           <button type="button" onClick={abrirNovo} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
             <Icon name="add" className="text-base" /> Nova Campanha
@@ -182,8 +228,10 @@ export default function CampanhasTab() {
             <LedgerTable>
               <thead>
                 <tr className="border-b border-border">
+                  <LedgerTh>Código</LedgerTh>
                   <LedgerTh>Nome</LedgerTh>
                   <LedgerTh>Tipo</LedgerTh>
+                  <LedgerTh>Unidade</LedgerTh>
                   <LedgerTh>Canal</LedgerTh>
                   <LedgerTh>Período</LedgerTh>
                   <LedgerTh className="text-right">Orçamento (Kz)</LedgerTh>
@@ -194,15 +242,19 @@ export default function CampanhasTab() {
               <tbody>
                 {listaFiltrada.map((i) => {
                   const st = ESTADO[i.estado] || ESTADO.planeada;
-                  const itens = [];
+                  const itens = [
+                    { icone: "picture_as_pdf", rotulo: "PDF do registo", onClick: () => exportarFicha(i) },
+                  ];
                   if (podeEditar) {
                     itens.push({ icone: "edit", rotulo: "Editar", onClick: () => abrirEditar(i) });
                     itens.push({ icone: "cancel", rotulo: "Anular", danger: true, onClick: () => setAnular({ open: true, item: i }) });
                   }
                   return (
-                    <LedgerTr key={i.id}>
+                    <LedgerTr key={i.id} onClick={() => setDetalhe(i)}>
+                      <LedgerTd className="whitespace-nowrap font-mono text-xs text-muted-foreground">{i.codigo || "—"}</LedgerTd>
                       <LedgerTd className="max-w-40"><span className="block truncate font-medium">{i.nome}</span></LedgerTd>
                       <LedgerTd className="text-muted-foreground">{i.tipo === "rede_social" ? "Rede Social" : i.tipo === "evento" ? "Evento" : "Campanha"}</LedgerTd>
+                      <LedgerTd className="max-w-32 text-muted-foreground"><span className="block truncate">{i.unidade_beneficiaria || "—"}</span></LedgerTd>
                       <LedgerTd className="text-muted-foreground">{i.canal || "—"}</LedgerTd>
                       <LedgerTd className="whitespace-nowrap text-muted-foreground">{dataStr(i.data_inicio)} — {dataStr(i.data_fim)}</LedgerTd>
                       <LedgerTd className="tabular-nums text-right">{Number(i.orcamento || 0).toLocaleString("pt-AO")}</LedgerTd>
@@ -222,8 +274,18 @@ export default function CampanhasTab() {
         )}
       </Ledger>
 
-      <CampanhaModal key={`camp-${modal.sessao}`} open={modal.open} onClose={() => setModal((s) => ({ ...s, open: false }))} campanha={modal.item} onConfirm={confirmar} />
+      <CampanhaModal key={`camp-${modal.sessao}`} open={modal.open} onClose={() => setModal((s) => ({ ...s, open: false }))} campanha={modal.item} unidades={unidades} onConfirm={confirmar} />
       <ConfirmDialog open={anular.open} onClose={() => setAnular({ open: false, item: null })} onConfirm={confirmarAnular} loading={anulando} title="Anular campanha" description={anular.item ? `Tem a certeza que deseja anular a campanha "${anular.item.nome}"?` : ""} />
+      <FichaModal
+        open={Boolean(detalhe)}
+        onClose={() => setDetalhe(null)}
+        {...(detalhe ? fichaDe(detalhe) : {})}
+        onPdf={() => {
+          const registo = detalhe;
+          setDetalhe(null);
+          if (registo) exportarFicha(registo);
+        }}
+      />
     </>
   );
 }

@@ -21,15 +21,21 @@ const ESTADOS = [
   { valor: "cancelada", label: "Cancelada" },
 ];
 
-export default function PublicacaoModal({ open, onClose, publicacao, onConfirm }) {
+export default function PublicacaoModal({ open, onClose, publicacao, campanhas = [], onConfirm }) {
   const [form, setForm] = useState(() => ({
     plataforma: publicacao?.plataforma || "instagram",
+    campanha_id: publicacao?.campanha_id ? String(publicacao.campanha_id) : "",
     data_publicacao: publicacao?.data_publicacao || new Date().toISOString().slice(0, 10),
     hora_publicacao: publicacao?.hora_publicacao || "",
     conteudo: publicacao?.conteudo || "",
+    cta: publicacao?.cta || "",
     estado: publicacao?.estado || "agendada",
     alcance_meta: publicacao?.alcance_meta ?? "",
     alcance: publicacao?.alcance ?? "",
+    verba_paga: publicacao?.verba_paga ?? "",
+    ordem_pagamento: publicacao?.ordem_pagamento || "",
+    aprovado_por: publicacao?.aprovado_por || "",
+    checklist: publicacao?.checklist || "",
     responsavel: publicacao?.responsavel || "",
     observacoes: publicacao?.observacoes || "",
   }));
@@ -69,37 +75,76 @@ export default function PublicacaoModal({ open, onClose, publicacao, onConfirm }
         </>
       }
     >
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <FormField label="Plataforma" obrigatorio>
-            <select value={form.plataforma} onChange={(e) => set("plataforma", e.target.value)} className={inputCls}>
-              {PLATAFORMAS.map((o) => <option key={o.valor} value={o.valor}>{o.label}</option>)}
-            </select>
-          </FormField>
-          <FormField label="Estado">
-            <select value={form.estado} onChange={(e) => set("estado", e.target.value)} className={inputCls}>
-              {ESTADOS.map((o) => <option key={o.valor} value={o.valor}>{o.label}</option>)}
-            </select>
-          </FormField>
-          <FormField label="Data da Publicação" obrigatorio>
-            <input type="date" value={form.data_publicacao} onChange={(e) => set("data_publicacao", e.target.value)} className={inputCls} />
-          </FormField>
-          <FormField label="Hora">
-            <input type="time" value={form.hora_publicacao} onChange={(e) => set("hora_publicacao", e.target.value)} className={inputCls} />
-          </FormField>
-          <FormField label="Responsável">
-            <input value={form.responsavel} onChange={(e) => set("responsavel", e.target.value)} className={inputCls} placeholder="Responsável" />
-          </FormField>
-          <FormField label="Alcance pretendido" hint="Meta de contas a alcançar (o que planeou).">
-            <input type="number" min="0" value={form.alcance_meta} onChange={(e) => set("alcance_meta", e.target.value)} className={inputCls} placeholder="0" />
-          </FormField>
-          <FormField label="Alcance alcançado" hint="Nº real retirado das estatísticas da plataforma.">
-            <input type="number" min="0" value={form.alcance} onChange={(e) => set("alcance", e.target.value)} className={inputCls} placeholder="0" />
-          </FormField>
-        </div>
+      <div className="space-y-5">
+        <section className="space-y-3">
+          <h3 className="border-b border-border pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            1. Identificação da publicação
+          </h3>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField label="Código da Peça" hint="Gerado automaticamente (SOC-AAAA-0000).">
+              <input value={publicacao?.codigo || ""} readOnly disabled className={inputCls} placeholder="Automático" />
+            </FormField>
+            <FormField label="Plataforma" obrigatorio>
+              <select value={form.plataforma} onChange={(e) => set("plataforma", e.target.value)} className={inputCls}>
+                {PLATAFORMAS.map((o) => <option key={o.valor} value={o.valor}>{o.label}</option>)}
+              </select>
+            </FormField>
+            <FormField label="Campanha Associada">
+              <select value={form.campanha_id} onChange={(e) => set("campanha_id", e.target.value)} className={inputCls}>
+                <option value="">Sem campanha</option>
+                {campanhas.map((c) => (
+                  <option key={c.id} value={c.id}>{c.codigo ? `${c.codigo} — ` : ""}{c.nome}</option>
+                ))}
+              </select>
+            </FormField>
+            <FormField label="Estado">
+              <select value={form.estado} onChange={(e) => set("estado", e.target.value)} className={inputCls}>
+                {ESTADOS.map((o) => <option key={o.valor} value={o.valor}>{o.label}</option>)}
+              </select>
+            </FormField>
+            <FormField label="Data Programada" obrigatorio>
+              <input type="date" value={form.data_publicacao} onChange={(e) => set("data_publicacao", e.target.value)} className={inputCls} />
+            </FormField>
+            <FormField label="Hora">
+              <input type="time" value={form.hora_publicacao} onChange={(e) => set("hora_publicacao", e.target.value)} className={inputCls} />
+            </FormField>
+            <FormField label="Responsável pela Execução">
+              <input value={form.responsavel} onChange={(e) => set("responsavel", e.target.value)} className={inputCls} placeholder="Responsável" />
+            </FormField>
+            <FormField label="Aprovado Por">
+              <input value={form.aprovado_por} onChange={(e) => set("aprovado_por", e.target.value)} className={inputCls} placeholder="Aprovação (Bandeja 01)" />
+            </FormField>
+          </div>
+        </section>
 
-        <FormField label="Conteúdo" obrigatorio>
+        <section className="space-y-3">
+          <h3 className="border-b border-border pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            2. Alcance e tráfego pago
+          </h3>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <FormField label="Alcance Pretendido" hint="Meta de contas a alcançar.">
+              <input type="number" min="0" value={form.alcance_meta} onChange={(e) => set("alcance_meta", e.target.value)} className={inputCls} placeholder="0" />
+            </FormField>
+            <FormField label="Alcance Alcançado" hint="Nº real das estatísticas.">
+              <input type="number" min="0" value={form.alcance} onChange={(e) => set("alcance", e.target.value)} className={inputCls} placeholder="0" />
+            </FormField>
+            <FormField label="Verba Paga (Kz)">
+              <input type="number" min="0" value={form.verba_paga} onChange={(e) => set("verba_paga", e.target.value)} className={inputCls} placeholder="0,00" />
+            </FormField>
+            <FormField label="Ordem de Pagamento">
+              <input value={form.ordem_pagamento} onChange={(e) => set("ordem_pagamento", e.target.value)} className={inputCls} placeholder="Ex.: KSCP-TES-F03/____" />
+            </FormField>
+          </div>
+        </section>
+
+        <FormField label="Conteúdo / Legenda Oficial" obrigatorio>
           <textarea rows={4} value={form.conteudo} onChange={(e) => set("conteudo", e.target.value)} className={`${inputCls} resize-y`} placeholder="Escreva o conteúdo da publicação..." />
+        </FormField>
+        <FormField label="Chamada para Ação (CTA)">
+          <input value={form.cta} onChange={(e) => set("cta", e.target.value)} className={inputCls} placeholder="Ex.: WhatsApp 937 240 155 | comercial@kamatambu.com" />
+        </FormField>
+        <FormField label="Checklist antes de Publicar">
+          <textarea rows={2} value={form.checklist} onChange={(e) => set("checklist", e.target.value)} className={`${inputCls} resize-y`} placeholder="Arte final aprovada na Bandeja 01; logótipo discreto; domínio e telefone conferidos." />
         </FormField>
         <FormField label="Observações">
           <textarea rows={2} value={form.observacoes} onChange={(e) => set("observacoes", e.target.value)} className={`${inputCls} resize-y`} placeholder="Notas internas..." />

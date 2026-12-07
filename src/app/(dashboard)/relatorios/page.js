@@ -47,6 +47,8 @@ import { gerarRelatorioStockPDF, gerarRelatorioCadastrosPDF, gerarRelatorioCateg
 
 import { exportarRelatorioExcel, exportarRelatorioPDF } from "@/lib/relatoriosExport";
 
+import gerarRelatorioMarketing from "@/lib/marketingPdf";
+
 import RelatorioClientes, { camposEmFalta } from "@/components/relatorios/RelatorioClientes";
 
 import BarraContexto from "@/components/relatorios/BarraContexto";
@@ -2281,21 +2283,77 @@ export default function RelatoriosPage() {
       );
     }
     if (aba === "marketing") {
+      const convertidosMkt = leadsMkt.filter((l) => l.estado === "convertido").length;
+      const taxaMkt = leadsMkt.length ? Math.round((convertidosMkt / leadsMkt.length) * 100) : 0;
+      const investimentoMkt = campanhasMkt.reduce((s, c) => s + toNum(c.orcamento), 0);
+      const alcanceMkt = publicacoesMkt.reduce((s, p) => s + toNum(p.alcance), 0);
+      const valorMkt = leadsMkt.reduce((s, l) => s + toNum(l.valor_estimado), 0);
       return (
         <button
           type="button"
           onClick={() =>
-            exportarRelatorioPDF({
+            gerarRelatorioMarketing({
               titulo: "Relatório de Marketing",
               org,
-              cabecalhos: ["Lead", "Empresa", "Estado", "Origem"],
-              linhas: leadsMkt.map((l) => [
-                l.nome || "—",
-                l.empresa || "—",
-                l.estado || "—",
-                l.origem || "—",
-              ]),
-              resumo: [`Leads: ${leadsMkt.length}`, `Campanhas: ${campanhasMkt.length}`, `Catálogo: ${catalogosMkt.length}`, `Publicações: ${publicacoesMkt.length}`],
+              kpis: [
+                { label: "Leads", value: String(leadsMkt.length) },
+                { label: "Convertidos", value: `${convertidosMkt} · ${taxaMkt}%` },
+                { label: "Valor estimado", value: fmtKz(valorMkt) },
+                { label: "Investimento", value: fmtKz(investimentoMkt) },
+                { label: "Campanhas", value: String(campanhasMkt.length) },
+                { label: "Catálogo", value: String(catalogosMkt.length) },
+                { label: "Publicações", value: String(publicacoesMkt.length) },
+                { label: "Alcance", value: alcanceMkt.toLocaleString("pt-AO") },
+              ],
+              secoes: [
+                {
+                  titulo: "Leads e triagem",
+                  cabecalhos: ["Código", "Lead", "Empresa", "Canal", "Estado", "Valor estimado"],
+                  linhas: leadsMkt.map((l) => [
+                    l.codigo || "—",
+                    l.nome || "—",
+                    l.empresa || "—",
+                    l.canal || l.origem || "—",
+                    l.estado || "—",
+                    toNum(l.valor_estimado) ? fmtKz(l.valor_estimado) : "—",
+                  ]),
+                },
+                {
+                  titulo: "Campanhas e divulgação",
+                  cabecalhos: ["Código", "Campanha", "Unidade", "Período", "Orçamento", "Estado"],
+                  linhas: campanhasMkt.map((c) => [
+                    c.codigo || "—",
+                    c.nome || "—",
+                    c.unidade_beneficiaria || "—",
+                    `${c.data_inicio ? new Date(c.data_inicio).toLocaleDateString("pt-AO") : "—"} — ${c.data_fim ? new Date(c.data_fim).toLocaleDateString("pt-AO") : "—"}`,
+                    fmtKz(c.orcamento),
+                    c.estado || "—",
+                  ]),
+                },
+                {
+                  titulo: "Catálogo e portefólio B2",
+                  cabecalhos: ["Código", "Item", "Categoria", "Preço", "Estado"],
+                  linhas: catalogosMkt.map((c) => [
+                    c.codigo || "—",
+                    c.nome || "—",
+                    c.categoria || "—",
+                    fmtKz(c.preco),
+                    c.estado || "—",
+                  ]),
+                },
+                {
+                  titulo: "Redes sociais",
+                  cabecalhos: ["Código", "Plataforma", "Data", "Estado", "Alcance", "Verba"],
+                  linhas: publicacoesMkt.map((p) => [
+                    p.codigo || "—",
+                    p.plataforma || "—",
+                    p.data_publicacao ? new Date(p.data_publicacao).toLocaleDateString("pt-AO") : "—",
+                    p.estado || "—",
+                    toNum(p.alcance) ? toNum(p.alcance).toLocaleString("pt-AO") : "—",
+                    toNum(p.verba_paga) ? fmtKz(p.verba_paga) : "—",
+                  ]),
+                },
+              ],
             })
           }
           className={botaoPdfCls}
@@ -3529,6 +3587,183 @@ export default function RelatoriosPage() {
             </Bloco>
 
             <Bloco id="rh.relatorio" vista={vista}>
+              <CardRelatorioModulo relatorio={relatorioAtivo} onVer={setRelatorioVer} />
+            </Bloco>
+          </>
+        );
+      })()}
+
+      {!loading && !error && aba === "marketing" && (() => {
+        const ESTADOS_LEAD = [
+          { valor: "novo", label: "Novo" },
+          { valor: "contactado", label: "Contactado" },
+          { valor: "qualificado", label: "Qualificado" },
+          { valor: "convertido", label: "Convertido" },
+          { valor: "perdido", label: "Perdido" },
+        ];
+        const estadosLeads = ESTADOS_LEAD.map((e, i) => ({
+          name: e.label,
+          value: leadsMkt.filter((l) => l.estado === e.valor).length,
+          color: CORES_DONUT[i % CORES_DONUT.length],
+        }));
+        const convertidos = leadsMkt.filter((l) => l.estado === "convertido").length;
+        const taxaConversao = leadsMkt.length ? Math.round((convertidos / leadsMkt.length) * 100) : 0;
+        const valorEstimado = leadsMkt.reduce((s, l) => s + toNum(l.valor_estimado), 0);
+        const investimento = campanhasMkt.reduce((s, c) => s + toNum(c.orcamento), 0);
+        const alcanceTotal = publicacoesMkt.reduce((s, p) => s + toNum(p.alcance), 0);
+        const campanhasActivas = campanhasMkt.filter((c) => c.estado === "activa").length;
+
+        const porCanal = {};
+        leadsMkt.forEach((l) => {
+          const chave = l.canal || l.origem || "Sem canal";
+          porCanal[chave] = (porCanal[chave] || 0) + 1;
+        });
+        const canais = Object.entries(porCanal)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 6)
+          .map(([nome, valor], i) => ({ name: nome, value: valor, color: CORES_DONUT[i % CORES_DONUT.length] }));
+
+        return (
+          <>
+            <Bloco id="mkt.kpis" vista={vista}>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <KpiCard icon="person_search" label="Leads" value={leadsMkt.length} />
+                <KpiCard icon="handshake" label="Convertidos" value={`${convertidos} · ${taxaConversao}%`} />
+                <KpiCard icon="payments" label="Valor estimado" value={fmtKz(valorEstimado)} />
+                <KpiCard icon="campaign" label="Investimento em campanhas" value={fmtKz(investimento)} />
+              </div>
+            </Bloco>
+
+            <Bloco id="mkt.distribuicao" vista={vista}>
+              <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+                <CartaoGrafico icon="person_search" titulo="Leads por estado" sub="Situação dos leads registados">
+                  {leadsMkt.length === 0 ? (
+                    <p className="py-8 text-center text-sm text-muted-foreground">Sem leads registados.</p>
+                  ) : (
+                    <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
+                      <DonutGrafico dados={estadosLeads} centro={String(leadsMkt.length)} tooltipFormat={(v) => `${v} leads`} />
+                      <div className="space-y-2">
+                        {estadosLeads.map((d) => (
+                          <LinhaDonut key={d.name} cor={d.color} nome={d.name} valor={String(d.value)} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </CartaoGrafico>
+
+                <CartaoGrafico icon="call" titulo="Leads por canal" sub="Canal de origem da captação">
+                  {canais.length === 0 ? (
+                    <p className="py-8 text-center text-sm text-muted-foreground">Sem canais registados.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {canais.map((d) => (
+                        <LinhaDonut key={d.name} cor={d.color} nome={d.name} valor={String(d.value)} />
+                      ))}
+                    </div>
+                  )}
+                </CartaoGrafico>
+              </div>
+            </Bloco>
+
+            <Bloco id="mkt.leads-tabela" vista={vista}>
+              <Ledger rotulo="Leads ledger">
+                <LedgerHeader titulo="Leads e triagem" subtitulo={`${leadsMkt.length} leads registados · ${campanhasActivas} campanhas activas`} />
+                <LedgerTable>
+                  <thead>
+                    <tr className="border-b border-border">
+                      <LedgerTh>Código</LedgerTh>
+                      <LedgerTh>Lead</LedgerTh>
+                      <LedgerTh>Entidade</LedgerTh>
+                      <LedgerTh>Canal</LedgerTh>
+                      <LedgerTh className="text-right">Valor estimado</LedgerTh>
+                      <LedgerTh>Estado</LedgerTh>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {leadsMkt.map((l) => (
+                      <LedgerTr key={l.id}>
+                        <LedgerTd className="whitespace-nowrap font-mono text-xs text-muted-foreground">{l.codigo || "—"}</LedgerTd>
+                        <LedgerTd>{l.nome || "—"}</LedgerTd>
+                        <LedgerTd className="text-muted-foreground">{l.empresa || "—"}</LedgerTd>
+                        <LedgerTd className="text-muted-foreground">{l.canal || l.origem || "—"}</LedgerTd>
+                        <LedgerTd className="text-right tabular-nums">{l.valor_estimado ? fmtKz(l.valor_estimado) : "—"}</LedgerTd>
+                        <LedgerTd><StatusBadge>{ESTADOS_LEAD.find((e) => e.valor === l.estado)?.label || l.estado || "—"}</StatusBadge></LedgerTd>
+                      </LedgerTr>
+                    ))}
+                  </tbody>
+                </LedgerTable>
+                {leadsMkt.length === 0 && <LedgerEmpty icone="person_search">Nenhum lead registado</LedgerEmpty>}
+              </Ledger>
+            </Bloco>
+
+            <Bloco id="mkt.campanhas" vista={vista}>
+              <Ledger rotulo="Campanhas ledger">
+                <LedgerHeader titulo="Campanhas e divulgação" subtitulo={`${campanhasMkt.length} campanhas · investimento ${fmtKz(investimento)}`} />
+                <LedgerTable>
+                  <thead>
+                    <tr className="border-b border-border">
+                      <LedgerTh>Código</LedgerTh>
+                      <LedgerTh>Campanha</LedgerTh>
+                      <LedgerTh>Unidade</LedgerTh>
+                      <LedgerTh>Período</LedgerTh>
+                      <LedgerTh className="text-right">Orçamento</LedgerTh>
+                      <LedgerTh>Estado</LedgerTh>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {campanhasMkt.map((c) => (
+                      <LedgerTr key={c.id}>
+                        <LedgerTd className="whitespace-nowrap font-mono text-xs text-muted-foreground">{c.codigo || "—"}</LedgerTd>
+                        <LedgerTd>{c.nome || "—"}</LedgerTd>
+                        <LedgerTd className="text-muted-foreground">{c.unidade_beneficiaria || "—"}</LedgerTd>
+                        <LedgerTd className="whitespace-nowrap text-muted-foreground">
+                          {c.data_inicio ? new Date(c.data_inicio).toLocaleDateString("pt-AO") : "—"} —{" "}
+                          {c.data_fim ? new Date(c.data_fim).toLocaleDateString("pt-AO") : "—"}
+                        </LedgerTd>
+                        <LedgerTd className="text-right tabular-nums">{fmtKz(c.orcamento)}</LedgerTd>
+                        <LedgerTd><StatusBadge>{c.estado || "—"}</StatusBadge></LedgerTd>
+                      </LedgerTr>
+                    ))}
+                  </tbody>
+                </LedgerTable>
+                {campanhasMkt.length === 0 && <LedgerEmpty icone="rocket_launch">Nenhuma campanha registada</LedgerEmpty>}
+              </Ledger>
+            </Bloco>
+
+            <Bloco id="mkt.publicacoes" vista={vista}>
+              <Ledger rotulo="Publicações ledger">
+                <LedgerHeader titulo="Redes sociais" subtitulo={`${publicacoesMkt.length} publicações · alcance ${alcanceTotal.toLocaleString("pt-AO")}`} />
+                <LedgerTable>
+                  <thead>
+                    <tr className="border-b border-border">
+                      <LedgerTh>Código</LedgerTh>
+                      <LedgerTh>Plataforma</LedgerTh>
+                      <LedgerTh>Data</LedgerTh>
+                      <LedgerTh className="text-center">Estado</LedgerTh>
+                      <LedgerTh className="text-right">Alcance</LedgerTh>
+                      <LedgerTh className="text-right">Verba</LedgerTh>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {publicacoesMkt.map((p) => (
+                      <LedgerTr key={p.id}>
+                        <LedgerTd className="whitespace-nowrap font-mono text-xs text-muted-foreground">{p.codigo || "—"}</LedgerTd>
+                        <LedgerTd className="capitalize">{p.plataforma || "—"}</LedgerTd>
+                        <LedgerTd className="whitespace-nowrap text-muted-foreground">
+                          {p.data_publicacao ? new Date(p.data_publicacao).toLocaleDateString("pt-AO") : "—"}
+                        </LedgerTd>
+                        <LedgerTd className="text-center"><StatusBadge>{p.estado || "—"}</StatusBadge></LedgerTd>
+                        <LedgerTd className="text-right tabular-nums">{toNum(p.alcance) ? toNum(p.alcance).toLocaleString("pt-AO") : "—"}</LedgerTd>
+                        <LedgerTd className="text-right tabular-nums">{toNum(p.verba_paga) ? fmtKz(p.verba_paga) : "—"}</LedgerTd>
+                      </LedgerTr>
+                    ))}
+                  </tbody>
+                </LedgerTable>
+                {publicacoesMkt.length === 0 && <LedgerEmpty icone="share">Nenhuma publicação registada</LedgerEmpty>}
+              </Ledger>
+            </Bloco>
+
+            <Bloco id="mkt.relatorio" vista={vista}>
               <CardRelatorioModulo relatorio={relatorioAtivo} onVer={setRelatorioVer} />
             </Bloco>
           </>

@@ -18,8 +18,12 @@ import {
 import { useToast } from "@/components/Toast";
 import { listarLeads, listarPublicacoes, criarLead, atualizarLead, anularLead } from "@/services/marketing";
 import { listarUnidadesNegocio } from "@/services/unidadesNegocio";
+import { buscarOrganizacao } from "@/services/configuracoes";
+import { formatKz } from "@/lib/pdfEstilo";
+import { gerarFichaMarketing } from "@/lib/marketingPdf";
 import { podeAtual } from "@/lib/permissoes";
 import LeadModal from "./LeadModal";
+import FichaModal from "./FichaModal";
 import Indicadores from "./Indicadores";
 
 const HORA = 60 * 60 * 1000;
@@ -156,6 +160,7 @@ export default function LeadsTab() {
   const [modal, setModal] = useState({ open: false, lead: null, sessao: 0 });
   const [anular, setAnular] = useState({ open: false, lead: null });
   const [anulando, setAnulando] = useState(false);
+  const [detalhe, setDetalhe] = useState(null);
 
   const podeCriar = podeAtual("marketing", "criar");
   const podeEditar = podeAtual("marketing", "editar");
@@ -222,13 +227,67 @@ export default function LeadsTab() {
 
   const indicadores = useMemo(() => calcularIndicadores(leads, carregando), [leads, carregando]);
 
+  // Ficha do registo: alimenta o painel de detalhes e o PDF individual.
+  const fichaDe = (lead) => {
+    const pub = publicacoes.find((p) => p.id === lead.publicacao_id);
+    const CREDITO = { regular: "Regular", alerta: "Alerta (>120d)", bloqueado: "Bloqueado (>150d)" };
+    const TRIAGEM = { qualificado: "Qualificado", nutricao: "Em nutrição", descartado: "Descartado" };
+    return {
+      titulo: `Ficha de Lead — ${lead.codigo || lead.nome || ""}`,
+      campos: [
+          { label: "Código", valor: lead.codigo },
+          { label: "Nome do lead", valor: lead.nome },
+          { label: "Entidade / empresa", valor: lead.empresa },
+          { label: "NIF da entidade", valor: lead.nif },
+          { label: "Tipo de cliente", valor: lead.tipo_cliente },
+          { label: "Telefone", valor: lead.telefone },
+          { label: "Email", valor: lead.email },
+          { label: "Ponto focal / decisor", valor: lead.ponto_focal },
+          { label: "Cargo", valor: lead.cargo },
+          { label: "Departamento", valor: lead.departamento },
+          { label: "Canal de origem", valor: lead.canal },
+          { label: "Origem", valor: lead.origem },
+          {
+            label: "Publicação de origem",
+            valor: pub ? `${PLATAFORMAS[pub.plataforma] || "Outro"} · ${dataStr(pub.data_publicacao)}` : "",
+          },
+          { label: "Unidade de negócio executora", valor: lead.interesse },
+          { label: "Valor estimado", valor: Number(lead.valor_estimado) > 0 ? formatKz(lead.valor_estimado) : "" },
+          { label: "Consulta prévia de crédito", valor: CREDITO[lead.consulta_credito] || "" },
+          { label: "Modalidade de pagamento", valor: lead.modalidade_pagamento },
+          { label: "Amostra solicitada", valor: lead.amostra_solicitada ? "Sim" : "Não" },
+          { label: "Descrição do pedido", valor: lead.descricao_pedido },
+          { label: "Resultado da triagem", valor: TRIAGEM[lead.resultado_triagem] || "Ainda não triado" },
+          { label: "Gestor comercial", valor: lead.gestor_comercial },
+          { label: "Código gerado no comercial", valor: lead.codigo_gerado },
+          { label: "Estado", valor: (ESTADO_LEAD[lead.estado] || ESTADO_LEAD.novo).label },
+          { label: "Responsável", valor: lead.responsavel },
+          { label: "Data de registo", valor: dataStr(lead.data_registo) },
+          { label: "Prazo SLA", valor: dataStr(lead.prazo_sla) },
+          { label: "Data de contacto", valor: dataStr(lead.data_contacto) },
+          { label: "Cliente associado", valor: lead.cliente_id ? `#${lead.cliente_id}` : "" },
+          { label: "Notas", valor: lead.notas },
+      ],
+    };
+  };
+
+  const exportarFicha = async (lead) => {
+    try {
+      const org = (await buscarOrganizacao().catch(() => null)) || {};
+      await gerarFichaMarketing({ org, ...fichaDe(lead) });
+      addToast("Ficha do lead gerada em PDF", "success");
+    } catch {
+      addToast("Erro ao gerar o PDF", "error");
+    }
+  };
+
   const carregandoInicial = carregando && leads.length === 0;
   const vazio = !carregandoInicial && listaFiltrada.length === 0;
 
   return (
     <>
       <Indicadores rotulo="Indicadores de leads e triagem" itens={indicadores} />
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         {podeCriar && (
           <button type="button" onClick={abrirNovo} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
             <Icon name="add" className="text-base" /> Novo Lead
@@ -250,6 +309,7 @@ export default function LeadsTab() {
             <LedgerTable>
               <thead>
                 <tr className="border-b border-border">
+                  <LedgerTh>Código</LedgerTh>
                   <LedgerTh>Nome</LedgerTh>
                   <LedgerTh>Empresa</LedgerTh>
                   <LedgerTh>Contacto</LedgerTh>
@@ -264,15 +324,21 @@ export default function LeadsTab() {
                   const st = ESTADO_LEAD[l.estado] || ESTADO_LEAD.novo;
                   const sla = slaInfo(l);
                   const pub = publicacoes.find((p) => p.id === l.publicacao_id);
-                  const itens = [];
+                  const itens = [
+                    { icone: "picture_as_pdf", rotulo: "PDF do registo", onClick: () => exportarFicha(l) },
+                  ];
                   if (podeEditar) {
                     itens.push({ icone: "edit", rotulo: "Editar", onClick: () => abrirEditar(l) });
                     itens.push({ icone: "cancel", rotulo: "Anular", danger: true, onClick: () => setAnular({ open: true, lead: l }) });
                   }
                   return (
-                    <LedgerTr key={l.id}>
+                    <LedgerTr key={l.id} onClick={() => setDetalhe(l)}>
+                      <LedgerTd className="whitespace-nowrap font-mono text-xs text-muted-foreground">{l.codigo || "—"}</LedgerTd>
                       <LedgerTd className="max-w-40"><span className="block truncate font-medium">{l.nome}</span></LedgerTd>
-                      <LedgerTd className="max-w-40 text-muted-foreground"><span className="block truncate">{l.empresa || "—"}</span></LedgerTd>
+                      <LedgerTd className="max-w-40 text-muted-foreground">
+                        <span className="block truncate">{l.empresa || "—"}</span>
+                        {l.tipo_cliente && <span className="block truncate text-[10px]">{l.tipo_cliente}</span>}
+                      </LedgerTd>
                       <LedgerTd className="whitespace-nowrap text-muted-foreground">{l.telefone || l.email || "—"}</LedgerTd>
                       <LedgerTd className="text-muted-foreground">
                         {l.origem || "—"}
@@ -325,6 +391,16 @@ export default function LeadsTab() {
         loading={anulando}
         title="Anular lead"
         description={anular.lead ? `Tem a certeza que deseja anular o lead "${anular.lead.nome}"?` : ""}
+      />
+      <FichaModal
+        open={Boolean(detalhe)}
+        onClose={() => setDetalhe(null)}
+        {...(detalhe ? fichaDe(detalhe) : {})}
+        onPdf={() => {
+          const registo = detalhe;
+          setDetalhe(null);
+          if (registo) exportarFicha(registo);
+        }}
       />
     </>
   );

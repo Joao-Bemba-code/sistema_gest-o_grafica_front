@@ -9,6 +9,7 @@ import KpiCard from "@/components/ui/KpiCard";
 import { StatusBadge } from "@/components/ui/Ledger";
 import { useToast } from "@/components/Toast";
 import { ListSkeleton } from "@/components/Skeleton";
+import BotaoPdfLista from "@/components/ui/BotaoPdfLista";
 
 function kz(v) {
   return `Kz ${Number(v || 0).toLocaleString("pt-AO")}`;
@@ -92,6 +93,32 @@ export default function AcompanhamentoTab() {
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <BotaoPdfLista
+          titulo="Comercial — Acompanhamento"
+          resumo={[
+            `Facturas: ${faturas.length}`,
+            `Total facturado: ${kz(metricas.total)}`,
+            `A receber: ${kz(metricas.aReceber)}`,
+            `Vencidas: ${metricas.vencidas}`,
+          ]}
+          cabecalhos={["Factura", "Cliente", "Emissão", "Vencimento", "Total", "Saldo", "Estado"]}
+          linhas={faturas.map((f) => {
+            const saldo = Math.max(0, (Number(f.total) || Number(f.valor) || 0) - (Number(f.valor_pago) || 0));
+            const cfg = estadoCfg[f.estado] || { label: f.estado, tom: "neutral" };
+            return [
+              f.numero || `#${f.id}`,
+              f.cliente?.nome || f.cliente?.empresa || "—",
+              dataCurta(f.data_emissao),
+              dataCurta(f.data_vencimento),
+              kz(f.total || f.valor),
+              kz(saldo),
+              cfg.label,
+            ];
+          })}
+        />
+      </div>
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard icon="receipt_long" label="Total facturado" value={kz(metricas.total)} />
         <KpiCard icon="account_balance_wallet" tone="alert" label="A receber" value={kz(metricas.aReceber)} />

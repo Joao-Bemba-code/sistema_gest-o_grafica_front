@@ -74,6 +74,14 @@ export const BLOCOS = {
     { id: "rh.tabela", titulo: "Tabela de utilizadores", grupo: "tabelas", padrao: false },
     { id: "rh.relatorio", titulo: "Relatório do módulo", grupo: "graficos", padrao: true },
   ],
+  marketing: [
+    { id: "mkt.kpis", titulo: "Indicadores de marketing", grupo: "indicadores", padrao: true },
+    { id: "mkt.distribuicao", titulo: "Leads por estado e por canal", grupo: "graficos", padrao: true },
+    { id: "mkt.leads-tabela", titulo: "Tabela de leads", grupo: "tabelas", padrao: true },
+    { id: "mkt.campanhas", titulo: "Tabela de campanhas", grupo: "tabelas", padrao: true },
+    { id: "mkt.publicacoes", titulo: "Tabela de publicações", grupo: "tabelas", padrao: true },
+    { id: "mkt.relatorio", titulo: "Relatório do módulo", grupo: "graficos", padrao: true },
+  ],
 };
 
 export function itensDe(escopo) {

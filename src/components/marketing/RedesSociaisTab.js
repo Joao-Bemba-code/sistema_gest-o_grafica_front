@@ -16,9 +16,13 @@ import {
   LedgerEmpty,
 } from "@/components/ui/Ledger";
 import { useToast } from "@/components/Toast";
-import { listarPublicacoes, listarLeads, criarPublicacao, atualizarPublicacao, anularPublicacao } from "@/services/marketing";
+import { listarPublicacoes, listarLeads, listarCampanhas, criarPublicacao, atualizarPublicacao, anularPublicacao } from "@/services/marketing";
+import { buscarOrganizacao } from "@/services/configuracoes";
+import { formatKz } from "@/lib/pdfEstilo";
+import { gerarFichaMarketing } from "@/lib/marketingPdf";
 import { podeAtual } from "@/lib/permissoes";
 import PublicacaoModal from "./PublicacaoModal";
+import FichaModal from "./FichaModal";
 import Indicadores from "./Indicadores";
 
 const PLATAFORMA = {
@@ -120,22 +124,26 @@ export default function RedesSociaisTab() {
   const { addToast } = useToast();
   const [itens, setItens] = useState([]);
   const [leads, setLeads] = useState([]);
+  const [campanhas, setCampanhas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [termo, setTermo] = useState("");
   const [modal, setModal] = useState({ open: false, item: null, sessao: 0 });
   const [anular, setAnular] = useState({ open: false, item: null });
   const [anulando, setAnulando] = useState(false);
+  const [detalhe, setDetalhe] = useState(null);
 
   const podeCriar = podeAtual("marketing", "criar");
   const podeEditar = podeAtual("marketing", "editar");
 
   const recarregar = useCallback(async () => {
-    const [r, l] = await Promise.all([
+    const [r, l, c] = await Promise.all([
       listarPublicacoes().catch(() => []),
       listarLeads().catch(() => []),
+      listarCampanhas().catch(() => []),
     ]);
     setItens(Array.isArray(r) ? r : []);
     setLeads(Array.isArray(l) ? l : []);
+    setCampanhas(Array.isArray(c) ? c : []);
   }, []);
 
   useEffect(() => {
@@ -151,6 +159,47 @@ export default function RedesSociaisTab() {
   }, [itens, termo]);
 
   const indicadores = useMemo(() => calcularIndicadores(itens, leads, carregando), [itens, leads, carregando]);
+
+  // Ficha do registo: alimenta o painel de detalhes e o PDF individual.
+  const fichaDe = (pub) => {
+    const campanha = campanhas.find((c) => c.id === pub.campanha_id);
+    const meta = Number(pub.alcance_meta) || 0;
+    const alcance = Number(pub.alcance) || 0;
+    const nLeads = leads.filter((l) => l.publicacao_id === pub.id).length;
+    return {
+      titulo: `Ficha de Publicação — ${pub.codigo || ""}`,
+      campos: [
+          { label: "Código da peça", valor: pub.codigo },
+          { label: "Plataforma", valor: (PLATAFORMA[pub.plataforma] || PLATAFORMA.outro).label },
+          { label: "Campanha associada", valor: campanha ? `${campanha.codigo ? `${campanha.codigo} — ` : ""}${campanha.nome}` : "" },
+          { label: "Estado", valor: (ESTADO[pub.estado] || ESTADO.agendada).label },
+          { label: "Data programada", valor: dataStr(pub.data_publicacao) },
+          { label: "Hora", valor: pub.hora_publicacao },
+          { label: "Alcance pretendido", valor: meta > 0 ? meta.toLocaleString("pt-AO") : "" },
+          { label: "Alcance alcançado", valor: alcance > 0 ? alcance.toLocaleString("pt-AO") : "" },
+          { label: "Cumprimento da meta", valor: meta > 0 ? `${Math.round((alcance / meta) * 100)}%` : "" },
+          { label: "Verba paga", valor: Number(pub.verba_paga) > 0 ? formatKz(pub.verba_paga) : "" },
+          { label: "Ordem de pagamento", valor: pub.ordem_pagamento },
+          { label: "Aprovado por", valor: pub.aprovado_por },
+          { label: "Responsável pela execução", valor: pub.responsavel },
+          { label: "Leads gerados", valor: nLeads },
+          { label: "Conteúdo / legenda oficial", valor: pub.conteudo },
+          { label: "Chamada para ação (CTA)", valor: pub.cta },
+          { label: "Checklist antes de publicar", valor: pub.checklist },
+          { label: "Observações", valor: pub.observacoes },
+      ],
+    };
+  };
+
+  const exportarFicha = async (pub) => {
+    try {
+      const org = (await buscarOrganizacao().catch(() => null)) || {};
+      await gerarFichaMarketing({ org, ...fichaDe(pub) });
+      addToast("Ficha da publicação gerada em PDF", "success");
+    } catch {
+      addToast("Erro ao gerar o PDF", "error");
+    }
+  };
 
   const abrirNovo = () => setModal((s) => ({ open: true, item: null, sessao: s.sessao + 1 }));
   const abrirEditar = (item) => setModal((s) => ({ open: true, item, sessao: s.sessao + 1 }));
@@ -189,7 +238,7 @@ export default function RedesSociaisTab() {
   return (
     <>
       <Indicadores rotulo="Indicadores de redes sociais" itens={indicadores} />
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         {podeCriar && (
           <button type="button" onClick={abrirNovo} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
             <Icon name="add" className="text-base" /> Nova Publicação
@@ -206,6 +255,7 @@ export default function RedesSociaisTab() {
             <LedgerTable>
               <thead>
                 <tr className="border-b border-border">
+                  <LedgerTh>Código</LedgerTh>
                   <LedgerTh>Plataforma</LedgerTh>
                   <LedgerTh>Conteúdo</LedgerTh>
                   <LedgerTh>Data</LedgerTh>
@@ -221,13 +271,16 @@ export default function RedesSociaisTab() {
                   const st = ESTADO[i.estado] || ESTADO.agendada;
                   const pf = PLATAFORMA[i.plataforma] || PLATAFORMA.outro;
                   const nLeads = leads.filter((l) => l.publicacao_id === i.id).length;
-                  const itens = [];
+                  const itens = [
+                    { icone: "picture_as_pdf", rotulo: "PDF do registo", onClick: () => exportarFicha(i) },
+                  ];
                   if (podeEditar) {
                     itens.push({ icone: "edit", rotulo: "Editar", onClick: () => abrirEditar(i) });
                     itens.push({ icone: "cancel", rotulo: "Anular", danger: true, onClick: () => setAnular({ open: true, item: i }) });
                   }
                   return (
-                    <LedgerTr key={i.id}>
+                    <LedgerTr key={i.id} onClick={() => setDetalhe(i)}>
+                      <LedgerTd className="whitespace-nowrap font-mono text-xs text-muted-foreground">{i.codigo || "—"}</LedgerTd>
                       <LedgerTd className="whitespace-nowrap"><Icon name={pf.icon} className="mr-1.5 text-sm align-[-2px] text-muted-foreground" />{pf.label}</LedgerTd>
                       <LedgerTd className="max-w-60"><span className="block truncate text-muted-foreground">{i.conteudo}</span></LedgerTd>
                       <LedgerTd className="whitespace-nowrap text-muted-foreground">{dataStr(i.data_publicacao)}</LedgerTd>
@@ -255,8 +308,18 @@ export default function RedesSociaisTab() {
         )}
       </Ledger>
 
-      <PublicacaoModal key={`pub-${modal.sessao}`} open={modal.open} onClose={() => setModal((s) => ({ ...s, open: false }))} publicacao={modal.item} onConfirm={confirmar} />
+      <PublicacaoModal key={`pub-${modal.sessao}`} open={modal.open} onClose={() => setModal((s) => ({ ...s, open: false }))} publicacao={modal.item} campanhas={campanhas} onConfirm={confirmar} />
       <ConfirmDialog open={anular.open} onClose={() => setAnular({ open: false, item: null })} onConfirm={confirmarAnular} loading={anulando} title="Anular publicação" description={anular.item ? `Tem a certeza que deseja anular esta publicação de ${anular.item.plataforma}?` : ""} />
+      <FichaModal
+        open={Boolean(detalhe)}
+        onClose={() => setDetalhe(null)}
+        {...(detalhe ? fichaDe(detalhe) : {})}
+        onPdf={() => {
+          const registo = detalhe;
+          setDetalhe(null);
+          if (registo) exportarFicha(registo);
+        }}
+      />
     </>
   );
 }

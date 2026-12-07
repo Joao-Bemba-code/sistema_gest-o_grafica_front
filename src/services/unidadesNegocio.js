@@ -1,4 +1,4 @@
-import { api } from "./api";
+import api from "./api";
 
 export async function listarUnidadesNegocio() {
   const { data } = await api.get("/unidades-negocio");

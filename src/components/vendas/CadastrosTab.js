@@ -13,6 +13,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import Avatar from "@/components/ui/Avatar";
 import RowMenu from "@/components/ui/RowMenu";
 import Paginacao, { usePaginacao } from "@/components/ui/Paginacao";
+import BotaoPdfLista from "@/components/ui/BotaoPdfLista";
 import {
   Ledger,
   LedgerHeader,
@@ -740,6 +741,44 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                 Limpar
               </button>
             )}
+
+            <BotaoPdfLista
+              className="ml-auto"
+              titulo={`Comercial — ${titulo}`}
+              resumo={[
+                `${titulo}: ${resultado.length}`,
+                `Activos: ${resultado.filter((c) => c.ativo !== false && !c.anulado).length}`,
+                `Inactivos: ${resultado.filter((c) => c.ativo === false).length}`,
+                `Anulados: ${resultado.filter((c) => Boolean(c.anulado)).length}`,
+              ]}
+              cabecalhos={
+                ehCliente
+                  ? ["Código", "Cliente", "Tipo", "NIF", "Contacto", "Unidade", "Província", "Estado"]
+                  : ["Código", "Fornecedor", "NIF", "Contacto", "Estado"]
+              }
+              linhas={resultado.map((c) => {
+                const estado = c.anulado ? "Anulado" : c.ativo === false ? "Inativo" : "Activo";
+                if (!ehCliente) {
+                  return [
+                    c.codigo || "—",
+                    c.nome || "—",
+                    c.nif || "—",
+                    c.telefone || c.whatsapp || c.email || "—",
+                    estado,
+                  ];
+                }
+                return [
+                  c.codigo || "—",
+                  c.nome || "—",
+                  c.tipo_cliente || "—",
+                  c.nif || "—",
+                  c.telefone || c.email || "—",
+                  c.unidade_negocio || "—",
+                  c.provincia || "—",
+                  estado,
+                ];
+              })}
+            />
           </div>
         </div>
         {carregando ? (
