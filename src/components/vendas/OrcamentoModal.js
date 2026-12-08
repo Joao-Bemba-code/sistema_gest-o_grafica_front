@@ -23,6 +23,8 @@ import { listar as listarClientes } from "@/services/clientes";
 import { listar as listarMateriais } from "@/services/materiais";
 import { listar as listarServicos } from "@/services/servicos";
 import { buscarOrganizacao } from "@/services/configuracoes";
+import { pedirDesbloqueioCredito } from "@/services/tesouraria";
+import { inputCls } from "@/lib/estoque";
 
 function formatKz(v) {
   return `Kz ${Number(v || 0).toLocaleString("pt-AO")}`;
@@ -55,8 +57,11 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
   const [servicosCatalogo, setServicosCatalogo] = useState([]);
   const [valorHoraServicos, setValorHoraServicos] = useState(0);
   const [limiteInfo, setLimiteInfo] = useState(null);
+  const [motivoPedido, setMotivoPedido] = useState("");
+  const [pedindo, setPedindo] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
+  const ehAdmin = getUsuario()?.perfil === "admin";
   const [form, setForm] = useState({ ...blankForm, itens: [{ ...blankItem, materiais: [{ ...blankMaterial }] }], servicos: [{ ...blankServico }] });
 
   useEffect(() => {
@@ -64,6 +69,7 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
     let ativo = true;
     (async () => {
       setCarregando(true);
+      setMotivoPedido("");
       setForm({ ...blankForm, itens: [{ ...blankItem, materiais: [{ ...blankMaterial }] }], servicos: [{ ...blankServico }] });
       try {
         const [cliData, matData, srvData, orgData] = await Promise.all([
@@ -249,6 +255,7 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
 
   const handleClienteSelect = (e) => {
     const id = e.target.value;
+    setMotivoPedido("");
     if (!id) {
       setForm((p) => ({ ...p, cliente_id: "", cliente: "", empresa: "", nif: "", telefone: "", email: "" }));
       return;
@@ -275,10 +282,48 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
   const ivaCalc = Number(form.iva) || 0;
   const totalCalc = subtotalCalc - descontoCalc + aumentoCalc + ivaCalc;
 
+  // O Comercial não desbloqueia o cliente: pede autorização à Administração,
+  // com o motivo, e o pedido cai na campainha do administrador.
+  const pedirAutorizacao = async () => {
+    if (!form.cliente_id) return;
+    const motivo = motivoPedido.trim();
+    if (!motivo) {
+      addToast("Indique o motivo do pedido de autorização", "error");
+      return;
+    }
+    setPedindo(true);
+    try {
+      await pedirDesbloqueioCredito(form.cliente_id, motivo);
+      addToast("Pedido de autorização enviado à Administração", "success");
+      setMotivoPedido("");
+      const info = await consultarSaldoCliente(form.cliente_id).catch(() => null);
+      if (info) setLimiteInfo(info);
+    } catch (err) {
+      addToast(err.response?.data?.erro || "Erro ao enviar o pedido", "error");
+    } finally {
+      setPedindo(false);
+    }
+  };
+
+  const atualizarEstadoCredito = async () => {
+    if (!form.cliente_id) return;
+    setPedindo(true);
+    try {
+      const info = await consultarSaldoCliente(form.cliente_id).catch(() => null);
+      if (info) setLimiteInfo(info);
+    } finally {
+      setPedindo(false);
+    }
+  };
+
   const aoSubmeter = async (e) => {
     e.preventDefault();
-    if (!editingId && limiteInfo?.bloqueado && getUsuario()?.perfil !== "admin") {
+    if (!editingId && limiteInfo?.bloqueado && !ehAdmin) {
       addToast(limiteInfo.mensagem || "Cliente atingiu o limite de dívida", "error");
+      return;
+    }
+    if (!editingId && limiteInfo?.pedidoEstado === "pendente" && !ehAdmin) {
+      addToast("O pedido de autorização deste cliente está pendente de decisão da Administração", "error");
       return;
     }
     setSalvando(true);
@@ -394,7 +439,41 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 space-y-4">
+            {limiteInfo?.bloqueado && !ehAdmin && (
+              <div className="space-y-3 rounded-[14px] border border-warning/40 bg-warning/10 p-4">
+                <p className="flex items-center gap-2 text-sm font-semibold text-warning-ink">
+                  <Icon name="lock" className="text-base" /> Cliente com crédito bloqueado
+                </p>
+                <p className="text-xs text-foreground/80">{limiteInfo.mensagem}</p>
+                {limiteInfo.pedidoEstado === "pendente" ? (
+                  <div className="space-y-2">
+                    <p className="flex items-center gap-2 text-xs font-medium text-warning-ink">
+                      <Icon name="hourglass_top" className="text-base" /> Pedido de autorização enviado — a aguardar decisão da Administração.
+                    </p>
+                    <Button type="button" variant="outline" onClick={atualizarEstadoCredito} loading={pedindo}>
+                      <Icon name="refresh" className="text-base" /> Verificar estado
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <label className="block text-xs font-medium text-foreground">
+                      Motivo do pedido de autorização
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={motivoPedido}
+                      onChange={(e) => setMotivoPedido(e.target.value)}
+                      className={`${inputCls} resize-y`}
+                      placeholder="Explique por que este orçamento deve ser autorizado..."
+                    />
+                    <Button type="button" variant="outline" onClick={pedirAutorizacao} loading={pedindo}>
+                      <Icon name="send" className="text-base" /> Pedir autorização à Administração
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
             <OrcamentoForm
               formId="form-orcamento"
               form={form}
