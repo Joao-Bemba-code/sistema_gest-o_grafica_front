@@ -62,8 +62,8 @@ const initialForm = {
   // Ficha de registro de clientes (COM-CLI-01)
   tipo_cliente: "", nome_comercial: "", segmento: "", unidade_negocio: "",
   unidades_secundarias: [], pais: "Angola", provincia: "", municipio: "", bairro: "",
-  rua: "", numero_porta: "", categoria: "", setor_atividade: "", fonte_origem: "",
-  referencia_interna: "", responsavel_comercial: "", observacoes: "", ativo: true,
+  rua: "", numero_porta: "",   categoria: "", setor_atividade: "", fonte_origem: "",
+  referencia_interna: "", responsavel_comercial: "", limite_credito: 0, observacoes: "", ativo: true,
 };
 
 const FILTRO_VAZIO = {
@@ -537,6 +537,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
       categoria: item.categoria || "", setor_atividade: item.setor_atividade || "",
       fonte_origem: item.fonte_origem || "", referencia_interna: item.referencia_interna || "",
       responsavel_comercial: item.responsavel_comercial || "",
+      limite_credito: item.limite_credito ?? 0,
       observacoes: item.observacoes || "", ativo: item.ativo !== false,
     });
     setFicheirosForm([]);

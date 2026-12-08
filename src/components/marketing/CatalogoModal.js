@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import Icon from "@/components/Icon";
 import { inputCls } from "@/lib/estoque";
+import PassosIndicador from "./PassosIndicador";
 
 const ESTADOS = [
   { valor: "activo", label: "Activo" },
@@ -16,6 +17,12 @@ const UNIDADES = [
   "UN-02 Academia Kamatambu",
   "UN-03 Ateliê Tecnológico",
   "UN-04 Catálogo HORECA",
+];
+
+const PASSOS = [
+  "Identificação no portefólio B2B",
+  "Condições comerciais padrão",
+  "Conformidade editorial",
 ];
 
 export default function CatalogoModal({ open, onClose, item, onConfirm }) {
@@ -42,6 +49,7 @@ export default function CatalogoModal({ open, onClose, item, onConfirm }) {
   }));
   const [erro, setErro] = useState("");
   const [submetendo, setSubmetendo] = useState(false);
+  const [passo, setPasso] = useState(1);
 
   const set = (campo, valor) => setForm((f) => ({ ...f, [campo]: valor }));
 
@@ -68,14 +76,24 @@ export default function CatalogoModal({ open, onClose, item, onConfirm }) {
       size="lg"
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={confirmar} loading={submetendo}>
-            <Icon name="check" className="text-lg" /> Guardar Item
+          <Button variant="outline" onClick={() => (passo === 1 ? onClose() : setPasso((p) => p - 1))}>
+            {passo === 1 ? "Cancelar" : "Anterior"}
           </Button>
+          {passo < 3 ? (
+            <Button onClick={() => setPasso((p) => Math.min(3, p + 1))}>
+              Próximo <Icon name="arrow_forward" className="text-lg" />
+            </Button>
+          ) : (
+            <Button onClick={confirmar} loading={submetendo}>
+              <Icon name="check" className="text-lg" /> Guardar Item
+            </Button>
+          )}
         </>
       }
     >
       <div className="space-y-5">
+        <PassosIndicador titulos={PASSOS} passo={passo} setPasso={setPasso} />
+        {passo === 1 && (
         <section className="space-y-3">
           <h3 className="border-b border-border pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             1. Identificação no portefólio B2B
@@ -106,7 +124,9 @@ export default function CatalogoModal({ open, onClose, item, onConfirm }) {
             <textarea rows={3} value={form.especificacoes} onChange={(e) => set("especificacoes", e.target.value)} className={`${inputCls} resize-y`} placeholder="Ex.: B5 (176 × 250 mm), papel 75 g/m², 336 págs., capa dura 2,0–2,5 mm..." />
           </FormField>
         </section>
+        )}
 
+        {passo === 2 && (
         <section className="space-y-3">
           <h3 className="border-b border-border pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             2. Condições comerciais padrão
@@ -139,7 +159,10 @@ export default function CatalogoModal({ open, onClose, item, onConfirm }) {
             <textarea rows={2} value={form.regra_adjudicacao} onChange={(e) => set("regra_adjudicacao", e.target.value)} className={`${inputCls} resize-y`} placeholder="Ex.: Nota de cabimentação SIGFE assinada ou sinal de 50% a 60% após aprovação da amostra." />
           </FormField>
         </section>
+        )}
 
+        {passo === 3 && (
+        <>
         <section className="space-y-3">
           <h3 className="border-b border-border pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             3. Conformidade editorial
@@ -158,13 +181,14 @@ export default function CatalogoModal({ open, onClose, item, onConfirm }) {
             </FormField>
           </div>
         </section>
-
         <FormField label="Descrição">
           <textarea rows={2} value={form.descricao} onChange={(e) => set("descricao", e.target.value)} className={`${inputCls} resize-y`} placeholder="Descrição detalhada do item..." />
         </FormField>
         <FormField label="Observações">
           <textarea rows={2} value={form.observacoes} onChange={(e) => set("observacoes", e.target.value)} className={`${inputCls} resize-y`} placeholder="Notas internas..." />
         </FormField>
+        </>
+        )}
 
         {erro && (
           <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-destructive bg-destructive/10 rounded-xl px-3 py-2.5">

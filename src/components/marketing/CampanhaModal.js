@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import Icon from "@/components/Icon";
 import { inputCls } from "@/lib/estoque";
+import PassosIndicador from "./PassosIndicador";
 
 const TIPOS = [
   { valor: "campanha", label: "Campanha" },
@@ -17,6 +18,12 @@ const ESTADOS = [
   { valor: "activa", label: "Activa" },
   { valor: "concluida", label: "Concluída" },
   { valor: "cancelada", label: "Cancelada" },
+];
+
+const PASSOS = [
+  "Identificação da campanha",
+  "Metas do mapa semanal",
+  "Objetivo e observações",
 ];
 
 export default function CampanhaModal({ open, onClose, campanha, unidades = [], onConfirm }) {
@@ -40,6 +47,7 @@ export default function CampanhaModal({ open, onClose, campanha, unidades = [], 
   }));
   const [erro, setErro] = useState("");
   const [submetendo, setSubmetendo] = useState(false);
+  const [passo, setPasso] = useState(1);
 
   const set = (campo, valor) => setForm((f) => ({ ...f, [campo]: valor }));
 
@@ -70,14 +78,24 @@ export default function CampanhaModal({ open, onClose, campanha, unidades = [], 
       size="lg"
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={confirmar} loading={submetendo}>
-            <Icon name="check" className="text-lg" /> Guardar Campanha
+          <Button variant="outline" onClick={() => (passo === 1 ? onClose() : setPasso((p) => p - 1))}>
+            {passo === 1 ? "Cancelar" : "Anterior"}
           </Button>
+          {passo < 3 ? (
+            <Button onClick={() => setPasso((p) => Math.min(3, p + 1))}>
+              Próximo <Icon name="arrow_forward" className="text-lg" />
+            </Button>
+          ) : (
+            <Button onClick={confirmar} loading={submetendo}>
+              <Icon name="check" className="text-lg" /> Guardar Campanha
+            </Button>
+          )}
         </>
       }
     >
       <div className="space-y-5">
+        <PassosIndicador titulos={PASSOS} passo={passo} setPasso={setPasso} />
+        {passo === 1 && (
         <section className="space-y-3">
           <h3 className="border-b border-border pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             1. Identificação da campanha
@@ -129,7 +147,9 @@ export default function CampanhaModal({ open, onClose, campanha, unidades = [], 
             <textarea rows={2} value={form.publico_alvo} onChange={(e) => set("publico_alvo", e.target.value)} className={`${inputCls} resize-y`} placeholder="Ex.: Tribunais, procuradorias, escritórios de advocacia, ministérios..." />
           </FormField>
         </section>
+        )}
 
+        {passo === 2 && (
         <section className="space-y-3">
           <h3 className="border-b border-border pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             2. Metas do mapa semanal
@@ -149,13 +169,18 @@ export default function CampanhaModal({ open, onClose, campanha, unidades = [], 
             </FormField>
           </div>
         </section>
+        )}
 
+        {passo === 3 && (
+        <div className="space-y-5">
         <FormField label="Objetivo">
           <textarea rows={2} value={form.objetivo} onChange={(e) => set("objetivo", e.target.value)} className={`${inputCls} resize-y`} placeholder="Objectivo da campanha..." />
         </FormField>
         <FormField label="Observações">
           <textarea rows={2} value={form.observacoes} onChange={(e) => set("observacoes", e.target.value)} className={`${inputCls} resize-y`} placeholder="Notas internas..." />
         </FormField>
+        </div>
+        )}
 
         {erro && (
           <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-destructive bg-destructive/10 rounded-xl px-3 py-2.5">

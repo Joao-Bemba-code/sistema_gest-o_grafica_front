@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/Toast";
+import { inputCls } from "@/lib/estoque";
 import OrcamentoForm, {
   blankForm,
   blankItem,
@@ -22,6 +23,7 @@ import {
   saldoCliente as consultarSaldoCliente,
 } from "@/services/orcamentos";
 import { getUsuario } from "@/services/auth";
+import { pedirDesbloqueioCredito } from "@/services/tesouraria";
 import { listar as listarClientes } from "@/services/clientes";
 import { listar as listarMateriais } from "@/services/materiais";
 import { listar as listarServicos } from "@/services/servicos";
@@ -52,6 +54,8 @@ function NovoOrcamentoInner() {
   const [servicosCatalogo, setServicosCatalogo] = useState([]);
   const [valorHoraServicos, setValorHoraServicos] = useState(0);
   const [limiteInfo, setLimiteInfo] = useState(null);
+  const [motivoPedido, setMotivoPedido] = useState("");
+  const [pedindo, setPedindo] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [form, setForm] = useState({ ...blankForm, itens: [{ ...blankItem, materiais: [{ ...blankMaterial }] }], servicos: [{ ...blankServico }] });
@@ -155,9 +159,12 @@ function NovoOrcamentoInner() {
 
   const setField = (name, val) => setForm((p) => ({ ...p, [name]: val }));
 
+  const ehAdmin = getUsuario()?.perfil === "admin";
+
   const handleClienteSelect = async (e) => {
     const id = e.target.value;
     setLimiteInfo(null);
+    setMotivoPedido("");
     if (!id) {
       setForm((p) => ({ ...p, cliente_id: "", cliente: "", empresa: "", nif: "", telefone: "", email: "" }));
       return;
@@ -181,6 +188,38 @@ function NovoOrcamentoInner() {
     }
   };
 
+  const pedirAutorizacao = async () => {
+    if (!form.cliente_id) return;
+    const motivo = motivoPedido.trim();
+    if (!motivo) {
+      addToast("Indique o motivo do pedido de autorização", "error");
+      return;
+    }
+    setPedindo(true);
+    try {
+      await pedirDesbloqueioCredito(form.cliente_id, motivo);
+      addToast("Pedido de autorização enviado à Administração", "success");
+      setMotivoPedido("");
+      const info = await consultarSaldoCliente(form.cliente_id).catch(() => null);
+      if (info) setLimiteInfo(info);
+    } catch (err) {
+      addToast(err.response?.data?.erro || "Erro ao enviar o pedido", "error");
+    } finally {
+      setPedindo(false);
+    }
+  };
+
+  const atualizarEstadoCredito = async () => {
+    if (!form.cliente_id) return;
+    setPedindo(true);
+    try {
+      const info = await consultarSaldoCliente(form.cliente_id).catch(() => null);
+      if (info) setLimiteInfo(info);
+    } finally {
+      setPedindo(false);
+    }
+  };
+
   const subtotalCalc = form.itens.reduce((s, it) => s + (Number(it.total) || 0), 0) + (form.servicos || []).reduce((s, sv) => s + (Number(sv.total) || 0), 0);
   const descontoPct = Number(form.descontoPercentual) || 0;
   const descontoCalc = subtotalCalc * (descontoPct / 100);
@@ -189,8 +228,12 @@ function NovoOrcamentoInner() {
 
   const aoSubmeter = async (e) => {
     e.preventDefault();
-    if (!editandoId && limiteInfo?.bloqueado && getUsuario()?.perfil !== "admin") {
+    if (!editandoId && limiteInfo?.bloqueado && !ehAdmin) {
       addToast(limiteInfo.mensagem || "Cliente atingiu o limite de dívida", "error");
+      return;
+    }
+    if (!editandoId && limiteInfo?.pedidoEstado === "pendente" && !ehAdmin) {
+      addToast("O pedido de autorização deste cliente está pendente de decisão da Administração", "error");
       return;
     }
     setSalvando(true);
@@ -311,6 +354,40 @@ function NovoOrcamentoInner() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
         <div className="lg:col-span-2">
+          {limiteInfo?.bloqueado && !ehAdmin && (
+            <div className="mb-4 space-y-3 rounded-[14px] border border-warning/40 bg-warning/10 p-4">
+              <p className="flex items-center gap-2 text-sm font-semibold text-warning-ink">
+                <Icon name="lock" className="text-base" /> Cliente com crédito bloqueado
+              </p>
+              <p className="text-xs text-foreground/80">{limiteInfo.mensagem}</p>
+              {limiteInfo.pedidoEstado === "pendente" ? (
+                <div className="space-y-2">
+                  <p className="flex items-center gap-2 text-xs font-medium text-warning-ink">
+                    <Icon name="hourglass_top" className="text-base" /> Pedido de autorização enviado — a aguardar decisão da Administração.
+                  </p>
+                  <Button variant="outline" onClick={atualizarEstadoCredito} loading={pedindo}>
+                    <Icon name="refresh" className="text-base" /> Verificar estado
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <label className="block text-xs font-medium text-foreground">
+                    Motivo do pedido de autorização
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={motivoPedido}
+                    onChange={(e) => setMotivoPedido(e.target.value)}
+                    className={`${inputCls} resize-y`}
+                    placeholder="Explique por que este orçamento deve ser autorizado..."
+                  />
+                  <Button variant="outline" onClick={pedirAutorizacao} loading={pedindo}>
+                    <Icon name="send" className="text-base" /> Pedir autorização à Administração
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
           <div className="rounded-[14px] border border-border bg-card shadow-sm overflow-hidden">
             <div className="p-5 sm:p-6">
               {carregando ? (

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import Icon from "@/components/Icon";
 import { inputCls } from "@/lib/estoque";
+import PassosIndicador from "./PassosIndicador";
 
 const PLATAFORMAS = [
   { valor: "instagram", label: "Instagram" },
@@ -19,6 +20,12 @@ const ESTADOS = [
   { valor: "agendada", label: "Agendada" },
   { valor: "publicada", label: "Publicada" },
   { valor: "cancelada", label: "Cancelada" },
+];
+
+const PASSOS = [
+  "Identificação da publicação",
+  "Alcance e tráfego pago",
+  "Conteúdo e checklist",
 ];
 
 export default function PublicacaoModal({ open, onClose, publicacao, campanhas = [], onConfirm }) {
@@ -41,6 +48,7 @@ export default function PublicacaoModal({ open, onClose, publicacao, campanhas =
   }));
   const [erro, setErro] = useState("");
   const [submetendo, setSubmetendo] = useState(false);
+  const [passo, setPasso] = useState(1);
 
   const set = (campo, valor) => setForm((f) => ({ ...f, [campo]: valor }));
 
@@ -68,14 +76,24 @@ export default function PublicacaoModal({ open, onClose, publicacao, campanhas =
       size="lg"
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={confirmar} loading={submetendo}>
-            <Icon name="check" className="text-lg" /> Guardar Publicação
+          <Button variant="outline" onClick={() => (passo === 1 ? onClose() : setPasso((p) => p - 1))}>
+            {passo === 1 ? "Cancelar" : "Anterior"}
           </Button>
+          {passo < 3 ? (
+            <Button onClick={() => setPasso((p) => Math.min(3, p + 1))}>
+              Próximo <Icon name="arrow_forward" className="text-lg" />
+            </Button>
+          ) : (
+            <Button onClick={confirmar} loading={submetendo}>
+              <Icon name="check" className="text-lg" /> Guardar Publicação
+            </Button>
+          )}
         </>
       }
     >
       <div className="space-y-5">
+        <PassosIndicador titulos={PASSOS} passo={passo} setPasso={setPasso} />
+        {passo === 1 && (
         <section className="space-y-3">
           <h3 className="border-b border-border pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             1. Identificação da publicação
@@ -116,7 +134,9 @@ export default function PublicacaoModal({ open, onClose, publicacao, campanhas =
             </FormField>
           </div>
         </section>
+        )}
 
+        {passo === 2 && (
         <section className="space-y-3">
           <h3 className="border-b border-border pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
             2. Alcance e tráfego pago
@@ -136,7 +156,10 @@ export default function PublicacaoModal({ open, onClose, publicacao, campanhas =
             </FormField>
           </div>
         </section>
+        )}
 
+        {passo === 3 && (
+        <div className="space-y-5">
         <FormField label="Conteúdo / Legenda Oficial" obrigatorio>
           <textarea rows={4} value={form.conteudo} onChange={(e) => set("conteudo", e.target.value)} className={`${inputCls} resize-y`} placeholder="Escreva o conteúdo da publicação..." />
         </FormField>
@@ -149,6 +172,8 @@ export default function PublicacaoModal({ open, onClose, publicacao, campanhas =
         <FormField label="Observações">
           <textarea rows={2} value={form.observacoes} onChange={(e) => set("observacoes", e.target.value)} className={`${inputCls} resize-y`} placeholder="Notas internas..." />
         </FormField>
+        </div>
+        )}
 
         {erro && (
           <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-destructive bg-destructive/10 rounded-xl px-3 py-2.5">

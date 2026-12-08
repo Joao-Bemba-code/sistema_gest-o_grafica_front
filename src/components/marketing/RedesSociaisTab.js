@@ -188,6 +188,41 @@ export default function RedesSociaisTab() {
           { label: "Checklist antes de publicar", valor: pub.checklist },
           { label: "Observações", valor: pub.observacoes },
       ],
+      secoesCampos: [
+        {
+          titulo: "Identificação da publicação",
+          campos: [
+            { label: "Código da peça", valor: pub.codigo },
+            { label: "Plataforma", valor: (PLATAFORMA[pub.plataforma] || PLATAFORMA.outro).label },
+            { label: "Campanha associada", valor: campanha ? `${campanha.codigo ? `${campanha.codigo} — ` : ""}${campanha.nome}` : "" },
+            { label: "Estado", valor: (ESTADO[pub.estado] || ESTADO.agendada).label },
+            { label: "Data programada", valor: dataStr(pub.data_publicacao) },
+            { label: "Hora", valor: pub.hora_publicacao },
+            { label: "Responsável pela execução", valor: pub.responsavel },
+            { label: "Aprovado por", valor: pub.aprovado_por },
+          ],
+        },
+        {
+          titulo: "Alcance e tráfego pago",
+          campos: [
+            { label: "Alcance pretendido", valor: meta > 0 ? meta.toLocaleString("pt-AO") : "" },
+            { label: "Alcance alcançado", valor: alcance > 0 ? alcance.toLocaleString("pt-AO") : "" },
+            { label: "Cumprimento da meta", valor: meta > 0 ? `${Math.round((alcance / meta) * 100)}%` : "" },
+            { label: "Verba paga", valor: Number(pub.verba_paga) > 0 ? formatKz(pub.verba_paga) : "" },
+            { label: "Ordem de pagamento", valor: pub.ordem_pagamento },
+            { label: "Leads gerados", valor: nLeads },
+          ],
+        },
+        {
+          titulo: "Conteúdo e checklist",
+          campos: [
+            { label: "Conteúdo / legenda oficial", valor: pub.conteudo },
+            { label: "Chamada para ação (CTA)", valor: pub.cta },
+            { label: "Checklist antes de publicar", valor: pub.checklist },
+            { label: "Observações", valor: pub.observacoes },
+          ],
+        },
+      ],
     };
   };
 

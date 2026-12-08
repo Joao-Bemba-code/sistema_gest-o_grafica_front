@@ -236,6 +236,19 @@ export default function ClienteForm({
                 icon="factory"
               />
             </Campo>
+            <Campo label="Limite de Crédito Próprio (Kz)">
+              <input
+                type="number"
+                min="0"
+                value={form.limite_credito ?? ""}
+                onChange={(e) => onChange("limite_credito", e.target.value)}
+                className={inputCls}
+                placeholder="0,00"
+              />
+              <p className="mt-1 text-xs text-muted-foreground">
+                Limite individual deste cliente. 0 usa o limite global da empresa.
+              </p>
+            </Campo>
             <div className="flex flex-col gap-1.5">
               <span className="text-sm font-medium leading-5 text-foreground">Estado do Cadastro</span>
               <div className="flex gap-3 pt-1">

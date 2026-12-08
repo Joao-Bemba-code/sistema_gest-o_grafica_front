@@ -87,6 +87,10 @@ function ConteudoCompras() {
   // a página navegam em sintonia, e o separador sobrevive ao recarregar.
   const abaUrl = useSearchParams().get("tab");
   const aba = TABS.some((t) => t.id === abaUrl) ? abaUrl : "encomendas";
+
+  const tabBase = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
+  const tabAtiva = "bg-accent text-foreground";
+  const tabInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
   const [pedidos, setPedidos] = useState([]);
   const [cotacoesLista, setCotacoesLista] = useState([]);
   const [carregandoCotacoes, setCarregandoCotacoes] = useState(false);

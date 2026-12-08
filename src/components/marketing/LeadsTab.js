@@ -268,6 +268,52 @@ export default function LeadsTab() {
           { label: "Cliente associado", valor: lead.cliente_id ? `#${lead.cliente_id}` : "" },
           { label: "Notas", valor: lead.notas },
       ],
+      secoesCampos: [
+        {
+          titulo: "Identificação do lead e origem da captação",
+          campos: [
+            { label: "Código", valor: lead.codigo },
+            { label: "Nome do lead", valor: lead.nome },
+            { label: "Entidade / empresa", valor: lead.empresa },
+            { label: "NIF da entidade", valor: lead.nif },
+            { label: "Tipo de cliente", valor: lead.tipo_cliente },
+            { label: "Telefone", valor: lead.telefone },
+            { label: "Email", valor: lead.email },
+            { label: "Ponto focal / decisor", valor: lead.ponto_focal },
+            { label: "Cargo", valor: lead.cargo },
+            { label: "Departamento", valor: lead.departamento },
+            { label: "Canal de origem", valor: lead.canal },
+            { label: "Origem", valor: lead.origem },
+            { label: "Publicação de origem", valor: pub ? `${PLATAFORMAS[pub.plataforma] || "Outro"} · ${dataStr(pub.data_publicacao)}` : "" },
+            { label: "Unidade de negócio executora", valor: lead.interesse },
+          ],
+        },
+        {
+          titulo: "Triagem técnica e enquadramento financeiro",
+          campos: [
+            { label: "Valor estimado", valor: Number(lead.valor_estimado) > 0 ? formatKz(lead.valor_estimado) : "" },
+            { label: "Consulta prévia de crédito", valor: CREDITO[lead.consulta_credito] || "" },
+            { label: "Modalidade de pagamento", valor: lead.modalidade_pagamento },
+            { label: "Amostra solicitada", valor: lead.amostra_solicitada ? "Sim" : "Não" },
+            { label: "Descrição do pedido", valor: lead.descricao_pedido },
+          ],
+        },
+        {
+          titulo: "Decisão de triagem e encaminhamento comercial",
+          campos: [
+            { label: "Resultado da triagem", valor: TRIAGEM[lead.resultado_triagem] || "Ainda não triado" },
+            { label: "Gestor comercial", valor: lead.gestor_comercial },
+            { label: "Código gerado no comercial", valor: lead.codigo_gerado },
+            { label: "Estado", valor: (ESTADO_LEAD[lead.estado] || ESTADO_LEAD.novo).label },
+            { label: "Responsável", valor: lead.responsavel },
+            { label: "Data de registo", valor: dataStr(lead.data_registro) },
+            { label: "Prazo SLA", valor: dataStr(lead.prazo_sla) },
+            { label: "Data de contacto", valor: dataStr(lead.data_contacto) },
+            { label: "Cliente associado", valor: lead.cliente_id ? `#${lead.cliente_id}` : "" },
+            { label: "Notas", valor: lead.notas },
+          ],
+        },
+      ],
     };
   };
 

@@ -59,6 +59,29 @@ export async function bloquearCredito(clienteId) {
   return data;
 }
 
+// O Comercial pede autorização (com motivo) para orçamentar um cliente bloqueado.
+export async function pedirDesbloqueioCredito(clienteId, motivo) {
+  const { data } = await api.post(`/tesouraria/credito/${clienteId}/pedido`, { motivo });
+  return data;
+}
+
+// A Administração aprova ou rejeita o pedido.
+export async function aprovarDesbloqueioCredito(clienteId) {
+  const { data } = await api.put(`/tesouraria/credito/${clienteId}/pedido/aprovar`);
+  return data;
+}
+
+export async function rejeitarDesbloqueioCredito(clienteId) {
+  const { data } = await api.put(`/tesouraria/credito/${clienteId}/pedido/rejeitar`);
+  return data;
+}
+
+// Limite de crédito próprio de cada cliente (0 = usa o limite global).
+export async function atualizarLimiteCredito(clienteId, limite) {
+  const { data } = await api.put(`/tesouraria/credito/${clienteId}/limite`, { limite });
+  return data;
+}
+
 export async function exportarTesouraria(params = {}) {
   const { data } = await api.get("/tesouraria/exportar", { params, responseType: "blob" });
   return data;

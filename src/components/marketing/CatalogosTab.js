@@ -166,6 +166,42 @@ export default function CatalogosTab() {
           { label: "Responsável", valor: item.responsavel },
           { label: "Observações", valor: item.observacoes },
       ],
+      secoesCampos: [
+        {
+          titulo: "Identificação no portefólio B2B",
+          campos: [
+            { label: "Código do artigo B2B", valor: item.codigo },
+            { label: "Designação comercial", valor: item.nome },
+            { label: "Versão editorial", valor: item.versao_editorial },
+            { label: "Unidade / linha de portefólio", valor: item.unidade_portfolio },
+            { label: "Categoria", valor: item.categoria },
+            { label: "Setor", valor: item.setor },
+            { label: "Especificações técnicas", valor: item.especificacoes },
+          ],
+        },
+        {
+          titulo: "Condições comerciais padrão",
+          campos: [
+            { label: "Preço base", valor: Number(item.preco) > 0 ? formatKz(item.preco) : "" },
+            { label: "Unidade de venda", valor: item.unidade },
+            { label: "Tiragem mínima", valor: item.tiragem_minima },
+            { label: "Prazo de entrega", valor: item.prazo_entrega },
+            { label: "Amostra prévia", valor: item.amostra_previa ? "Sim (1 unidade gratuita)" : "Não" },
+            { label: "Regra de adjudicação", valor: item.regra_adjudicacao },
+          ],
+        },
+        {
+          titulo: "Conformidade editorial",
+          campos: [
+            { label: "Checklist editorial", valor: item.checklist },
+            { label: "Destaque B2", valor: item.destaque_b2 ? "Sim" : "Não" },
+            { label: "Estado", valor: (ESTADO[item.estado] || ESTADO.activo).label },
+            { label: "Responsável", valor: item.responsavel },
+            { label: "Descrição", valor: item.descricao },
+            { label: "Observações", valor: item.observacoes },
+          ],
+        },
+      ],
     };
   };
 

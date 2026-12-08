@@ -67,7 +67,7 @@ export default async function gerarRelatorioMarketing({ titulo, org = {}, kpis =
 // Ficha PDF de um único registo (lead, campanha, catálogo ou publicação).
 // `campos`: [{ label, valor }] — desenhados em etiqueta/valor.
 // `secoes`: [{ titulo, cabecalhos, linhas }] — tabelas ligadas ao registo.
-export async function gerarFichaMarketing({ titulo, org = {}, campos = [], secoes = [] }) {
+export async function gerarFichaMarketing({ titulo, org = {}, campos = [], secoes = [], secoesCampos = [] }) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
 
   const { yInicio, logo } = await desenharCabecalhoMarca(doc, {
@@ -79,18 +79,47 @@ export async function gerarFichaMarketing({ titulo, org = {}, campos = [], secoe
 
   let y = yInicio + 4;
   const lista = (Array.isArray(campos) ? campos : []).filter((c) => c && c.label);
+  const grupos = (Array.isArray(secoesCampos) ? secoesCampos : []).filter(
+    (g) => g && Array.isArray(g.campos) && g.campos.length
+  );
+  const fmt = (v) => (v === null || v === undefined || v === "" ? "—" : String(v));
 
-  y = tituloSecaoMarca(doc, "Dados do registo", MARGEM_MARCA, y) + 4;
-  autoTable(doc, {
-    startY: y,
-    body: lista.length
-      ? lista.map((c) => [c.label, c.valor === null || c.valor === undefined || c.valor === "" ? "—" : String(c.valor)])
-      : [["Sem dados", "—"]],
-    ...TEMA_TABELA_MARCA,
-    tableWidth: LARGURA_UTIL_MARCA,
-    columnStyles: { 0: { cellWidth: 55, fontStyle: "bold" } },
-  });
-  y = (doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY : y) + 8;
+  if (grupos.length) {
+    // Igual à ficha do Comercial: secções numeradas (01, 02, 03…) com os
+    // campos em duas colunas etiqueta/valor, espelhando os passos do registo.
+    grupos.forEach((grupo, gi) => {
+      y = tituloSecaoMarca(doc, `${String(gi + 1).padStart(2, "0")} · ${grupo.titulo || "Dados"}`, MARGEM_MARCA, y) + 4;
+      const linhas = [];
+      for (let i = 0; i < grupo.campos.length; i += 2) {
+        const a = grupo.campos[i];
+        const b = grupo.campos[i + 1];
+        linhas.push([a.label, fmt(a.valor), b ? b.label : "", b ? fmt(b.valor) : ""]);
+      }
+      autoTable(doc, {
+        startY: y,
+        body: linhas,
+        ...TEMA_TABELA_MARCA,
+        tableWidth: LARGURA_UTIL_MARCA,
+        columnStyles: {
+          0: { cellWidth: 32, fontStyle: "bold" },
+          2: { cellWidth: 32, fontStyle: "bold" },
+        },
+      });
+      y = (doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY : y) + 8;
+    });
+  } else {
+    y = tituloSecaoMarca(doc, "Dados do registo", MARGEM_MARCA, y) + 4;
+    autoTable(doc, {
+      startY: y,
+      body: lista.length
+        ? lista.map((c) => [c.label, fmt(c.valor)])
+        : [["Sem dados", "—"]],
+      ...TEMA_TABELA_MARCA,
+      tableWidth: LARGURA_UTIL_MARCA,
+      columnStyles: { 0: { cellWidth: 55, fontStyle: "bold" } },
+    });
+    y = (doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY : y) + 8;
+  }
 
   const tabelas = (Array.isArray(secoes) ? secoes : []).filter((s) => s && s.cabecalhos);
   tabelas.forEach((secao) => {

@@ -192,6 +192,40 @@ export default function CampanhasTab() {
           { label: "Responsável", valor: campanha.responsavel },
           { label: "Observações", valor: campanha.observacoes },
       ],
+      secoesCampos: [
+        {
+          titulo: "Identificação da campanha",
+          campos: [
+            { label: "Código", valor: campanha.codigo },
+            { label: "Designação", valor: campanha.nome },
+            { label: "Tipo", valor: tipo(campanha.tipo) },
+            { label: "Unidade beneficiária", valor: campanha.unidade_beneficiaria },
+            { label: "Canal", valor: campanha.canal },
+            { label: "Público-alvo", valor: campanha.publico_alvo },
+            { label: "Data de início", valor: dataStr(campanha.data_inicio) },
+            { label: "Data de término", valor: dataStr(campanha.data_fim) },
+            { label: "Estado", valor: (ESTADO[campanha.estado] || ESTADO.planeada).label },
+            { label: "Responsável", valor: campanha.responsavel },
+          ],
+        },
+        {
+          titulo: "Metas do mapa semanal",
+          campos: [
+            { label: "Orçamento aprovado", valor: Number(campanha.orcamento) > 0 ? formatKz(campanha.orcamento) : "" },
+            { label: "Meta de alcance", valor: campanha.meta_alcance },
+            { label: "Meta de leads", valor: campanha.meta_leads },
+            { label: "Meta de amostras", valor: campanha.meta_amostras },
+            { label: "Meta de encomendas", valor: campanha.meta_encomendas },
+          ],
+        },
+        {
+          titulo: "Objetivo e observações",
+          campos: [
+            { label: "Objetivo", valor: campanha.objetivo },
+            { label: "Observações", valor: campanha.observacoes },
+          ],
+        },
+      ],
     };
   };
 

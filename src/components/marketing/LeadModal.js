@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import Icon from "@/components/Icon";
 import { inputCls } from "@/lib/estoque";
+import PassosIndicador from "./PassosIndicador";
 
 const ORIGENS = ["Website", "Redes Sociais", "Indicação", "Evento", "Telefone", "Email", "Outro"];
 const CANAIS = [
@@ -66,7 +67,14 @@ const ESTADOS = [
   { valor: "perdido", label: "Perdido" },
 ];
 
-function Secao({ titulo, children }) {
+const PASSOS = [
+  "Identificação do lead e origem da captação",
+  "Triagem técnica e enquadramento financeiro",
+  "Decisão de triagem e encaminhamento comercial",
+];
+
+function Secao({ titulo, activo = true, children }) {
+  if (!activo) return null;
   return (
     <section className="space-y-3">
       <h3 className="border-b border-border pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -108,6 +116,7 @@ export default function LeadModal({ open, onClose, lead, publicacoes = [], unida
   }));
   const [erro, setErro] = useState("");
   const [submetendo, setSubmetendo] = useState(false);
+  const [passo, setPasso] = useState(1);
 
   const set = (campo, valor) => setForm((f) => ({ ...f, [campo]: valor }));
 
@@ -138,15 +147,24 @@ export default function LeadModal({ open, onClose, lead, publicacoes = [], unida
       size="lg"
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={confirmar} loading={submetendo}>
-            <Icon name="check" className="text-lg" /> Guardar Lead
+          <Button variant="outline" onClick={() => (passo === 1 ? onClose() : setPasso((p) => p - 1))}>
+            {passo === 1 ? "Cancelar" : "Anterior"}
           </Button>
+          {passo < 3 ? (
+            <Button onClick={() => setPasso((p) => Math.min(3, p + 1))}>
+              Próximo <Icon name="arrow_forward" className="text-lg" />
+            </Button>
+          ) : (
+            <Button onClick={confirmar} loading={submetendo}>
+              <Icon name="check" className="text-lg" /> Guardar Lead
+            </Button>
+          )}
         </>
       }
     >
       <div className="space-y-5">
-        <Secao titulo="1. Identificação do lead e origem da captação">
+        <PassosIndicador titulos={PASSOS} passo={passo} setPasso={setPasso} />
+        <Secao titulo="1. Identificação do lead e origem da captação" activo={passo === 1}>
           <FormField label="Código do Registo" hint="Gerado automaticamente (LEAD-AAAA-0000).">
             <input value={form.codigo} readOnly disabled className={inputCls} placeholder="Automático" />
           </FormField>
@@ -199,7 +217,7 @@ export default function LeadModal({ open, onClose, lead, publicacoes = [], unida
           </FormField>
         </Secao>
 
-        <Secao titulo="2. Triagem técnica e enquadramento financeiro">
+        <Secao titulo="2. Triagem técnica e enquadramento financeiro" activo={passo === 2}>
           <FormField label="Unidade de Negócio Executora" hint="Unidade do cliente quando o lead for convertido.">
             <select value={form.interesse} onChange={(e) => set("interesse", e.target.value)} className={inputCls}>
               {(unidades.length ? unidades.map((u) => u.nome) : INTERESSES).map((o) => <option key={o} value={o}>{o}</option>)}
@@ -231,7 +249,7 @@ export default function LeadModal({ open, onClose, lead, publicacoes = [], unida
           </div>
         </Secao>
 
-        <Secao titulo="3. Decisão de triagem e encaminhamento comercial">
+        <Secao titulo="3. Decisão de triagem e encaminhamento comercial" activo={passo === 3}>
           <FormField label="Resultado da Triagem">
             <select value={form.resultado_triagem} onChange={(e) => set("resultado_triagem", e.target.value)} className={inputCls}>
               {TRIAGEM.map((t) => <option key={t.valor || "vazio"} value={t.valor}>{t.label}</option>)}
@@ -256,9 +274,11 @@ export default function LeadModal({ open, onClose, lead, publicacoes = [], unida
           </FormField>
         </Secao>
 
-        <FormField label="Notas">
-          <textarea rows={2} value={form.notas} onChange={(e) => set("notas", e.target.value)} className={`${inputCls} resize-y`} placeholder="Informações adicionais sobre o lead..." />
-        </FormField>
+        {passo === 3 && (
+          <FormField label="Notas">
+            <textarea rows={2} value={form.notas} onChange={(e) => set("notas", e.target.value)} className={`${inputCls} resize-y`} placeholder="Informações adicionais sobre o lead..." />
+          </FormField>
+        )}
 
         {erro && (
           <p role="alert" className="flex items-center gap-2 text-xs font-semibold text-destructive bg-destructive/10 rounded-xl px-3 py-2.5">
