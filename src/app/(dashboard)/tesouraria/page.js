@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import TesourariaTab from "@/components/vendas/TesourariaTab";
 import ContasBancariasTab from "@/components/tesouraria/ContasBancariasTab";
 import ComprovativosTab from "@/components/tesouraria/ComprovativosTab";
+import ComissoesTab from "@/components/tesouraria/ComissoesTab";
 import DividasClientesTab from "@/components/tesouraria/DividasClientesTab";
 import ConciliacaoTab from "@/components/tesouraria/ConciliacaoTab";
 import CaixaTab from "@/components/tesouraria/CaixaTab";
@@ -22,6 +23,7 @@ const ABAS = [
   { id: "conciliacao", label: "Reconciliação", icon: "fact_check" },
   { id: "caixa", label: "Abertura e fecho", icon: "lock_open" },
   { id: "comprovativos", label: "Comprovativos", icon: "receipt_long" },
+  { id: "comissoes", label: "Comissões", icon: "percent" },
   { id: "dividas", label: "Dívidas", icon: "money_off" },
 ];
 
@@ -60,6 +62,7 @@ function ConteudoTesouraria() {
         {abaVisivel === "conciliacao" && <ConciliacaoTab />}
         {abaVisivel === "caixa" && <CaixaTab />}
         {abaVisivel === "comprovativos" && <ComprovativosTab />}
+        {abaVisivel === "comissoes" && <ComissoesTab />}
         {abaVisivel === "dividas" && <DividasClientesTab />}
       </TesourariaTab>
     </div>

@@ -66,8 +66,8 @@ export async function pedirDesbloqueioCredito(clienteId, motivo) {
 }
 
 // A Administração aprova ou rejeita o pedido.
-export async function aprovarDesbloqueioCredito(clienteId) {
-  const { data } = await api.put(`/tesouraria/credito/${clienteId}/pedido/aprovar`);
+export async function aprovarDesbloqueioCredito(clienteId, motivo) {
+  const { data } = await api.put(`/tesouraria/credito/${clienteId}/pedido/aprovar`, { motivo });
   return data;
 }
 

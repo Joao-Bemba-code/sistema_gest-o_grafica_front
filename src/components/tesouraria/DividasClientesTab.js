@@ -21,7 +21,7 @@ import Modal from "@/components/Modal";
 import NumeroInput from "@/components/ui/NumeroInput";
 import { StatusBadge, LedgerEmpty } from "@/components/ui/Ledger";
 import { useToast } from "@/components/Toast";
-import { inputCls } from "@/lib/estoque";
+import { inputCls, textareaCls } from "@/lib/estoque";
 import { ListSkeleton } from "@/components/Skeleton";
 
 const NIVEL = {
@@ -392,16 +392,22 @@ export default function DividasClientesTab() {
           <p className="text-xs text-muted-foreground">
             {pedidoDe ? `Cliente: ${pedidoDe.nome}.` : ""} A Administração decidirá se pode orçamentar este cliente.
           </p>
-          <label className="block text-xs font-medium text-foreground">
-            Motivo do pedido de autorização
-          </label>
-          <textarea
-            rows={3}
-            value={pedidoMotivo}
-            onChange={(e) => setPedidoMotivo(e.target.value)}
-            className={`${inputCls} resize-y`}
-            placeholder="Explique por que este orçamento deve ser autorizado..."
-          />
+          <div className="space-y-1.5">
+            <label htmlFor="dividas-motivo" className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+              Motivo do pedido de autorização
+              <span className="font-normal text-destructive" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="dividas-motivo"
+              rows={3}
+              required
+              value={pedidoMotivo}
+              onChange={(e) => setPedidoMotivo(e.target.value)}
+              className={`${textareaCls} min-h-[96px]`}
+              placeholder="Ex.: Encomenda urgente de 500 cartões; cliente regular com pagamento em atraso."
+            />
+            <p className="text-[11px] text-muted-foreground">O motivo segue para a Administração junto com o pedido.</p>
+          </div>
         </div>
       </Modal>
     </div>

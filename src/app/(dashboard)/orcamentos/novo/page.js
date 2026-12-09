@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/Toast";
-import { inputCls } from "@/lib/estoque";
 import OrcamentoForm, {
   blankForm,
   blankItem,
@@ -15,6 +14,7 @@ import OrcamentoForm, {
   totalQuantidadeItem,
   recalcularServico,
 } from "@/components/orcamentos/OrcamentoForm";
+import CartaoCreditoBloqueado from "@/components/orcamentos/CartaoCreditoBloqueado";
 import {
   listar as listarOrcamentos,
   buscarPorId,
@@ -23,7 +23,7 @@ import {
   saldoCliente as consultarSaldoCliente,
 } from "@/services/orcamentos";
 import { getUsuario } from "@/services/auth";
-import { pedirDesbloqueioCredito } from "@/services/tesouraria";
+import { pedirDesbloqueioCredito, aprovarDesbloqueioCredito } from "@/services/tesouraria";
 import { listar as listarClientes } from "@/services/clientes";
 import { listar as listarMateriais } from "@/services/materiais";
 import { listar as listarServicos } from "@/services/servicos";
@@ -209,6 +209,24 @@ function NovoOrcamentoInner() {
     }
   };
 
+  // A Administração pode autorizar o orçamento directamente, sem passar pelo
+  // pedido pendente da aba Dívidas.
+  const autorizarOrcamento = async () => {
+    if (!form.cliente_id) return;
+    setPedindo(true);
+    try {
+      await aprovarDesbloqueioCredito(form.cliente_id, motivoPedido.trim());
+      addToast("Orçamento autorizado — já pode guardar", "success");
+      setMotivoPedido("");
+      const info = await consultarSaldoCliente(form.cliente_id).catch(() => null);
+      if (info) setLimiteInfo(info);
+    } catch (err) {
+      addToast(err.response?.data?.erro || "Erro ao autorizar o orçamento", "error");
+    } finally {
+      setPedindo(false);
+    }
+  };
+
   const atualizarEstadoCredito = async () => {
     if (!form.cliente_id) return;
     setPedindo(true);
@@ -325,6 +343,11 @@ function NovoOrcamentoInner() {
   };
 
   const primeiroItem = form.itens[0];
+  // A pré-visualização só mostra itens com conteúdo: linhas em branco criadas
+  // pelo botão "Adicionar Item" não devem ocupar a lista.
+  const itensPreview = form.itens
+    .map((it, index) => ({ it, index }))
+    .filter(({ it }) => String(it.descricao || "").trim() || Number(it.quantidade) > 0);
 
   return (
     <div className="space-y-5">
@@ -354,40 +377,17 @@ function NovoOrcamentoInner() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
         <div className="lg:col-span-2">
-          {limiteInfo?.bloqueado && !ehAdmin && (
-            <div className="mb-4 space-y-3 rounded-[14px] border border-warning/40 bg-warning/10 p-4">
-              <p className="flex items-center gap-2 text-sm font-semibold text-warning-ink">
-                <Icon name="lock" className="text-base" /> Cliente com crédito bloqueado
-              </p>
-              <p className="text-xs text-foreground/80">{limiteInfo.mensagem}</p>
-              {limiteInfo.pedidoEstado === "pendente" ? (
-                <div className="space-y-2">
-                  <p className="flex items-center gap-2 text-xs font-medium text-warning-ink">
-                    <Icon name="hourglass_top" className="text-base" /> Pedido de autorização enviado — a aguardar decisão da Administração.
-                  </p>
-                  <Button variant="outline" onClick={atualizarEstadoCredito} loading={pedindo}>
-                    <Icon name="refresh" className="text-base" /> Verificar estado
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <label className="block text-xs font-medium text-foreground">
-                    Motivo do pedido de autorização
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={motivoPedido}
-                    onChange={(e) => setMotivoPedido(e.target.value)}
-                    className={`${inputCls} resize-y`}
-                    placeholder="Explique por que este orçamento deve ser autorizado..."
-                  />
-                  <Button variant="outline" onClick={pedirAutorizacao} loading={pedindo}>
-                    <Icon name="send" className="text-base" /> Pedir autorização à Administração
-                  </Button>
-                </div>
-              )}
-            </div>
-          )}
+          <CartaoCreditoBloqueado
+            limiteInfo={limiteInfo}
+            ehAdmin={ehAdmin}
+            motivo={motivoPedido}
+            setMotivo={setMotivoPedido}
+            onPedir={pedirAutorizacao}
+            onAutorizar={autorizarOrcamento}
+            onVerificar={atualizarEstadoCredito}
+            loading={pedindo}
+            idPrefix="novo-orcamento"
+          />
           <div className="rounded-[14px] border border-border bg-card shadow-sm overflow-hidden">
             <div className="p-5 sm:p-6">
               {carregando ? (
@@ -431,8 +431,8 @@ materiais={materiais}
             <PreviewLinha label="Empresa" valor={form.empresa} />
             <PreviewLinha label="NIF" valor={form.nif} />
             <PreviewLinha label="Telefone" valor={form.telefone} />
-            {form.itens.map((it, i) => (
-              <PreviewLinha key={i} label={`Item ${i + 1}`} valor={`${it.descricao || "—"} · ${it.quantidade || 0}× ${formatKz(it.valorUnitario)} = ${formatKz(it.total || 0)}`} />
+            {itensPreview.map(({ it, index }) => (
+              <PreviewLinha key={index} label={`Item ${index + 1}`} valor={`${it.descricao || "—"} · ${it.quantidade || 0}× ${formatKz(it.valorUnitario)} = ${formatKz(it.total || 0)}`} />
             ))}
             {(form.servicos || []).filter((sv) => sv.descricao).map((sv, i) => (
               <PreviewLinha key={`sv-${i}`} label={`Serviço ${i + 1}`} valor={`${sv.descricao} · ${sv.mob || 1}×${sv.duracaoHoras || 8}h · ${formatKz(sv.total || 0)}`} />

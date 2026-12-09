@@ -304,6 +304,48 @@ export default function useEstoque() {
     }
   }, [addToast, carregar]);
 
+  // Acerto de inventário: a contagem física corrige o stock. Cada diferença
+  // entra como entrada (contou mais) ou saída (contou menos), com o motivo
+  // próprio para o extrato distinguir este acerto de uma venda ou compra.
+  const ajustarInventario = useCallback(async (ajustes) => {
+    const movimentos = [];
+    for (const { material, quantidade } of ajustes) {
+      if (!material || String(quantidade ?? "").trim() === "") continue;
+      const contada = Number(quantidade);
+      if (!Number.isFinite(contada)) continue;
+      const sistema = toNum(material.quantidade);
+      const diff = Number((contada - sistema).toFixed(4));
+      if (diff === 0) continue;
+      const unidade = material.unidade || "un";
+      movimentos.push({
+        material_id: material.id,
+        tipo: diff > 0 ? "entrada" : "saida",
+        quantidade: Math.abs(diff),
+        motivo: "Inventário físico — acerto de contagem",
+        observacoes: `Contagem física: ${contada} ${unidade} · Sistema: ${sistema} ${unidade}`,
+      });
+    }
+    if (movimentos.length === 0) {
+      addToast("A contagem não tem diferenças para guardar", "warning");
+      return true;
+    }
+    try {
+      for (const mov of movimentos) await movimentar(mov);
+      await carregar();
+      addToast(
+        movimentos.length === 1
+          ? "Inventário actualizado — 1 ajuste registado"
+          : `Inventário actualizado — ${movimentos.length} ajustes registados`,
+        "success"
+      );
+      return true;
+    } catch (err) {
+      addToast(err.response?.data?.erro || "Erro ao guardar a contagem do inventário", "error");
+      await carregar();
+      return false;
+    }
+  }, [addToast, carregar]);
+
   const alertas = useMemo(
     () => materiais.filter((i) => i.mover_estoque !== false && (i.status === "repor" || i.status === "esgotado")),
     [materiais]
@@ -321,7 +363,7 @@ export default function useEstoque() {
   return {
     materiais, categorias, fornecedores, clientes, org, formatos,
     carregando, erro, carregar, nomeUsuario, totais, alertas,
-    salvarMaterial, registrarMovimentacao, registrarTransferencia, converterFormatos,
+    salvarMaterial, registrarMovimentacao, registrarTransferencia, converterFormatos, ajustarInventario,
     carregarReservas, cancelarReservaDe, reservarMaterial,
   };
 }

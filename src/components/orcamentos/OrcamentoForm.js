@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Icon from "@/components/Icon";
 import NumeroInput from "@/components/ui/NumeroInput";
 import SugestaoSelect from "@/components/ui/SugestaoSelect";
@@ -267,7 +267,19 @@ export default function OrcamentoForm({ formId = "form-orcamento", form, setFiel
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valorHoraServicos]);
 
-  const addItem = () => setForm((p) => ({ ...p, itens: [...p.itens, { ...blankItem, materiais: [{ ...blankMaterial }] }] }));
+  // Rola o formulário até ao fim para o item novo ficar visível quando a lista
+  // já é longa.
+  const scrollRef = useRef(null);
+  const rolarParaFim = () => {
+    setTimeout(() => {
+      const el = scrollRef.current;
+      if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }, 50);
+  };
+  const addItem = () => {
+    setForm((p) => ({ ...p, itens: [...p.itens, { ...blankItem, materiais: [{ ...blankMaterial }] }] }));
+    rolarParaFim();
+  };
   const removeItem = (idx) => setForm((p) => ({ ...p, itens: p.itens.filter((_, i) => i !== idx) }));
 
   const setItem = (idx, key, val) => {
@@ -479,8 +491,8 @@ return (
         ))}
       </div>
 
-      <div className="rounded-[14px] border border-border bg-card shadow-sm overflow-hidden h-[640px]">
-        <div className="px-4 sm:px-5 py-4 overflow-y-auto">
+      <div className="flex h-[640px] max-h-[calc(100svh-11rem)] flex-col overflow-hidden rounded-[14px] border border-border bg-card shadow-sm">
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5 custom-scrollbar">
           
           {tab === "cliente" && (
           <div className="rounded-[14px] border border-border bg-card shadow-sm p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -511,6 +523,9 @@ return (
                 )}
                 {limiteInfo.bloqueado && (
                   <p className="mt-1">{limiteInfo.mensagem}</p>
+                )}
+                {!limiteInfo.bloqueado && limiteInfo.desbloqueado && (
+                  <p className="mt-1 font-medium text-success-ink">Crédito autorizado pela Administração.</p>
                 )}
               </div>
             )}

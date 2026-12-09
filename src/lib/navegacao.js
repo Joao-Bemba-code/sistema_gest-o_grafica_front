@@ -61,6 +61,7 @@ export const SUBITENS_TESOURARIA = [
   { nome: "Reconciliação", tab: "conciliacao", icone: "fact_check" },
   { nome: "Abertura e fecho", tab: "caixa", icone: "lock_open" },
   { nome: "Comprovativos", tab: "comprovativos", icone: "receipt_long" },
+  { nome: "Comissões", tab: "comissoes", icone: "percent" },
   { nome: "Dívidas", tab: "dividas", icone: "money_off", perm: ["dividas", "ver"] },
 ];
 

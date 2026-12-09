@@ -28,6 +28,7 @@ import KpiGrid from "@/components/estoque/KpiGrid";
 import MovimentacaoModal from "@/components/estoque/MovimentacaoModal";
 import MovimentacoesModal from "@/components/estoque/MovimentacoesModal";
 import ConversorModal from "@/components/estoque/ConversorModal";
+import InventarioModal from "@/components/estoque/InventarioModal";
 import ReservasModal from "@/components/estoque/ReservasModal";
 import EditMaterialModal from "@/components/estoque/EditMaterialModal";
 import TransferModal from "@/components/estoque/TransferModal";
@@ -115,7 +116,7 @@ function ConteudoEstoque() {
   const {
     materiais, categorias, fornecedores, clientes, org, formatos,
     carregando, erro, carregar, nomeUsuario, totais, alertas,
-    salvarMaterial, registrarMovimentacao, registrarTransferencia, converterFormatos,
+    salvarMaterial, registrarMovimentacao, registrarTransferencia, converterFormatos, ajustarInventario,
     carregarReservas, cancelarReservaDe, reservarMaterial,
   } = useEstoque();
   const movs = useMovimentacoes({ org });
@@ -143,6 +144,7 @@ function ConteudoEstoque() {
   const [editSessao, setEditSessao] = useState(0);
   const [convOpen, setConvOpen] = useState(false);
   const [convSessao, setConvSessao] = useState(0);
+  const [invOpen, setInvOpen] = useState(false);
   const [res, setRes] = useState({ open: false, item: null, reservas: [], carregando: false });
   const [eliminar, setEliminar] = useState(null);
   const [deletando, setDeletando] = useState(false);
@@ -446,6 +448,7 @@ function ConteudoEstoque() {
   const carregandoInicial = carregando && materiais.length === 0;
 
   const acoesTopo = [
+    { icon: "inventory", label: "Inventário", onClick: () => setInvOpen(true) },
     { icon: "inventory_2", label: "Requisições", onClick: abrirRequisicoes },
     { icon: "calculate", label: "Conversor", onClick: abrirConversor },
   ];
@@ -721,6 +724,15 @@ function ConteudoEstoque() {
         podeAprovar={podeAtual("estoque", "editar")}
         onAprovar={confirmarAprovacaoRequisicao}
         onRejeitar={confirmarRejeicaoRequisicao}
+      />
+
+      <InventarioModal
+        open={invOpen}
+        onClose={() => setInvOpen(false)}
+        materiais={materiais}
+        categorias={categorias}
+        org={org}
+        onGuardar={ajustarInventario}
       />
 
       <ConversorModal

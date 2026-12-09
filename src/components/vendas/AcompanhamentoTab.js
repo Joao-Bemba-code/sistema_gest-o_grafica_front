@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { listarFaturas } from "@/services/faturacao";
-import { alertasDividas } from "@/services/tesouraria";
+import { alertasDividas, pedirDesbloqueioCredito } from "@/services/tesouraria";
 import Icon from "@/components/Icon";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import KpiCard from "@/components/ui/KpiCard";
@@ -10,6 +10,10 @@ import { StatusBadge } from "@/components/ui/Ledger";
 import { useToast } from "@/components/Toast";
 import { ListSkeleton } from "@/components/Skeleton";
 import BotaoPdfLista from "@/components/ui/BotaoPdfLista";
+import { Button } from "@/components/ui/Button";
+import Modal from "@/components/Modal";
+import { getUsuario } from "@/services/auth";
+import { textareaCls } from "@/lib/estoque";
 
 function kz(v) {
   return `Kz ${Number(v || 0).toLocaleString("pt-AO")}`;
@@ -55,6 +59,10 @@ export default function AcompanhamentoTab() {
   const [faturas, setFaturas] = useState([]);
   const [alertas, setAlertas] = useState({ resumo: {}, clientes: [] });
   const [carregando, setCarregando] = useState(true);
+  const [pedidoCliente, setPedidoCliente] = useState(null);
+  const [motivoPedido, setMotivoPedido] = useState("");
+  const [enviandoPedido, setEnviandoPedido] = useState(false);
+  const ehAdmin = getUsuario()?.perfil === "admin";
 
   useEffect(() => {
     let ativo = true;
@@ -88,6 +96,34 @@ export default function AcompanhamentoTab() {
       valorVencido: vencidas.reduce((s, f) => s + ((Number(f.total) || 0) - (Number(f.valor_pago) || 0)), 0),
     };
   }, [faturas]);
+
+  const pedirAutorizacao = async () => {
+    if (!pedidoCliente?.clienteId) return;
+    const motivo = motivoPedido.trim();
+    if (!motivo) {
+      addToast?.("Indique o motivo do pedido de autorização", "error");
+      return;
+    }
+    setEnviandoPedido(true);
+    try {
+      await pedirDesbloqueioCredito(pedidoCliente.clienteId, motivo);
+      addToast?.("Pedido enviado à Administração", "success");
+      setAlertas((prev) => ({
+        ...prev,
+        clientes: (prev.clientes || []).map((c) =>
+          c.clienteId === pedidoCliente.clienteId
+            ? { ...c, pedidoEstado: "pendente", pedidoMotivo: motivo }
+            : c
+        ),
+      }));
+      setPedidoCliente(null);
+      setMotivoPedido("");
+    } catch (err) {
+      addToast?.(err.response?.data?.erro || "Erro ao enviar o pedido", "error");
+    } finally {
+      setEnviandoPedido(false);
+    }
+  };
 
   if (carregando) return <ListSkeleton count={6} />;
 
@@ -150,7 +186,29 @@ export default function AcompanhamentoTab() {
                       {Number(c.juro) > 0 ? ` · juro ${kz(c.juro)}` : ""}
                     </p>
                   </div>
-                  <StatusBadge tom={nivel.tom}>{nivel.label}</StatusBadge>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge tom={nivel.tom}>{nivel.label}</StatusBadge>
+                    {c.bloqueado && c.pedidoEstado === "pendente" && (
+                      <StatusBadge tom="warning">Pedido pendente</StatusBadge>
+                    )}
+                    {c.bloqueado && c.pedidoEstado !== "pendente" && !ehAdmin && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => { setPedidoCliente(c); setMotivoPedido(""); }}
+                      >
+                        <Icon name="send" className="text-sm" /> Pedir autorização
+                      </Button>
+                    )}
+                    {c.bloqueado && ehAdmin && (
+                      <a
+                        href="/tesouraria?tab=dividas"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-input bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                      >
+                        <Icon name="fact_check" className="text-sm" /> Permitir/Rejeitar
+                      </a>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -210,6 +268,45 @@ export default function AcompanhamentoTab() {
           )}
         </CardContent>
       </Card>
+
+      <Modal
+        open={Boolean(pedidoCliente)}
+        onClose={() => setPedidoCliente(null)}
+        title="Pedido de autorização"
+        icon="send"
+        size="sm"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setPedidoCliente(null)}>Cancelar</Button>
+            <Button onClick={pedirAutorizacao} loading={enviandoPedido}>
+              <Icon name="send" className="text-sm" /> Enviar pedido
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-muted-foreground">
+            {pedidoCliente ? `Cliente: ${pedidoCliente.nome}. ` : ""}
+            O cliente atingiu o limite de crédito. O pedido segue para a Administração, que decide se pode orçamentar.
+          </p>
+          <div className="space-y-1.5">
+            <label htmlFor="acompanhamento-motivo" className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+              Motivo do pedido de autorização
+              <span className="font-normal text-destructive" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="acompanhamento-motivo"
+              rows={3}
+              required
+              value={motivoPedido}
+              onChange={(e) => setMotivoPedido(e.target.value)}
+              className={`${textareaCls} min-h-[96px]`}
+              placeholder="Ex.: Encomenda urgente de 500 cartões; cliente regular com pagamento em atraso."
+            />
+            <p className="text-[11px] text-muted-foreground">O motivo segue para a Administração junto com o pedido.</p>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
