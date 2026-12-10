@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import { listarMovimentos, criarMovimento, anularMovimento, resumoTesouraria, exportarTesouraria, anexarFicheiros } from "@/services/tesouraria";
 import { listarContas, criarConta } from "@/services/contasBancarias";
 import { resumo as resumoDividas } from "@/services/dividas";
+import { buscarOrganizacao } from "@/services/configuracoes";
 import { podeAtual } from "@/lib/permissoes";
 import AnexosModal from "@/components/vendas/AnexosModal";
 import Icon from "@/components/Icon";
@@ -26,7 +27,7 @@ import {
   LedgerEmpty,
 } from "@/components/ui/Ledger";
 import { inputCls } from "@/lib/estoque";
-import gerarRelatorioTesourariaPdf from "@/lib/tesourariaPdf";
+import { gerarSaidasTesourariaPdf, gerarMovimentosTesourariaPdf } from "@/lib/tesourariaPdf";
 import { ListSkeleton } from "@/components/Skeleton";
 
 const tipoCfg = {
@@ -155,6 +156,7 @@ export default function TesourariaTab({ aba = "movimentos", children, painel }) 
   const [filtroMes, setFiltroMes] = useState("");
   const [ordem, setOrdem] = useState({ chave: "", dir: 1 });
   const [filtrosAbertos, setFiltrosAbertos] = useState(true);
+  const [aGerarPdf, setAGerarPdf] = useState("");
   const { addToast } = useToast();
 
   const carregarResumo = async () => {
@@ -429,6 +431,81 @@ export default function TesourariaTab({ aba = "movimentos", children, painel }) 
     }
   };
 
+  // Texto dos filtros activos na lista, para o cabeçalho do PDF.
+  const descreverFiltros = (contagem) => {
+    const partes = [];
+    if (filtro.termo.trim()) partes.push(`Pesquisa: ${filtro.termo.trim()}`);
+    if (filtroRapido !== "todos") {
+      partes.push(`Tipo: ${filterConfig.find((f) => f.value === filtroRapido)?.label || filtroRapido}`);
+    }
+    const conta = filtroConta ? contasPorId[String(filtroConta)] : null;
+    if (conta) partes.push(`Conta: ${rotuloConta(conta)}`);
+    else if (filtroContaTipo) partes.push(`Conta: ${filtroContaTipo === "caixa" ? "Caixa" : "Bancos"}`);
+    if (filtroMes) {
+      const [ano, mes] = filtroMes.split("-");
+      partes.push(`Mês: ${mes}/${ano}`);
+    }
+    return [
+      `${contagem} movimento(s)`,
+      partes.length ? partes.join("  ·  ") : "Todos os registos",
+      `Gerado em ${new Date().toLocaleDateString("pt-BR")}`,
+    ];
+  };
+
+  // Junta o nome da conta/caixa a cada movimento, para aparecer no PDF.
+  const comNomeConta = (lista) => lista.map((m) => {
+    const c = contasPorId[String(m.conta_bancaria_id)];
+    return { ...m, conta_nome: c ? rotuloConta(c) : m.conta?.banco_nome || "—" };
+  });
+
+  // PDF das saídas com os filtros activos na lista (pesquisa, tipo, mês e conta).
+  const handlePdfSaidas = async () => {
+    if (aGerarPdf) return;
+    const saidas = filtrados.filter((m) => m.tipo === "saida");
+    if (saidas.length === 0) {
+      addToast("Não há saídas para os filtros aplicados", "warning");
+      return;
+    }
+    setAGerarPdf("saidas");
+    try {
+      const org = (await buscarOrganizacao().catch(() => null)) || {};
+      await gerarSaidasTesourariaPdf({
+        movimentos: comNomeConta(saidas),
+        empresa: org,
+        filtros: descreverFiltros(`Saídas: ${saidas.length}`),
+      });
+      addToast("PDF das saídas gerado", "success");
+    } catch {
+      addToast("Erro ao gerar o PDF das saídas", "error");
+    } finally {
+      setAGerarPdf("");
+    }
+  };
+
+  // PDF de todos os movimentos (entradas, saídas e transferências) com os
+  // mesmos filtros da lista.
+  const handlePdfMovimentos = async () => {
+    if (aGerarPdf) return;
+    if (filtrados.length === 0) {
+      addToast("Não há movimentos para os filtros aplicados", "warning");
+      return;
+    }
+    setAGerarPdf("movimentos");
+    try {
+      const org = (await buscarOrganizacao().catch(() => null)) || {};
+      await gerarMovimentosTesourariaPdf({
+        movimentos: comNomeConta(filtrados),
+        empresa: org,
+        filtros: descreverFiltros(`Movimentos: ${filtrados.length}`),
+      });
+      addToast("PDF das entradas e saídas gerado", "success");
+    } catch {
+      addToast("Erro ao gerar o PDF das entradas e saídas", "error");
+    } finally {
+      setAGerarPdf("");
+    }
+  };
+
   const handleExportar = async () => {
     try {
       const blob = await exportarTesouraria({ formato: "xlsx" });
@@ -451,6 +528,22 @@ export default function TesourariaTab({ aba = "movimentos", children, painel }) 
       {aba === "movimentos" && (
         <>
       <div className="flex flex-wrap justify-end gap-2.5">
+        <button
+          type="button"
+          onClick={handlePdfMovimentos}
+          disabled={aGerarPdf || loading}
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60 disabled:pointer-events-none disabled:opacity-50"
+        >
+          <Icon name="picture_as_pdf" className="text-base" /> {aGerarPdf === "movimentos" ? "A gerar…" : "PDF entradas e saídas"}
+        </button>
+        <button
+          type="button"
+          onClick={handlePdfSaidas}
+          disabled={aGerarPdf || loading}
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60 disabled:pointer-events-none disabled:opacity-50"
+        >
+          <Icon name="picture_as_pdf" className="text-base" /> {aGerarPdf === "saidas" ? "A gerar…" : "PDF saídas"}
+        </button>
         <button
           type="button"
           onClick={handleExportar}

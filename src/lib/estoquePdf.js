@@ -1010,3 +1010,63 @@ export async function gerarRelatorioProducaoPDF(ordens = [], org = {}, filtros =
   finalizarComRodapeMarca(doc);
   doc.save(`Relatorio_Producao_${new Date().toISOString().slice(0, 10)}.pdf`);
 }
+export async function gerarRelatorioMovimentosStockPDF(movimentos = [], org = {}, filtrosTexto = "") {
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const direitos = [filtrosTexto, `Emissão: ${formatarData(new Date())}`].filter(Boolean);
+  const { yInicio, logo } = await desenharCabecalhoMarca(doc, {
+    titulo: "Relatório de Movimentos de Stock",
+    empresa: org,
+    direitos,
+  });
+  desenharMarcaDeAgua(doc, logo);
+
+  const totalEntradas = movimentos.filter((m) => m.tipo === "entrada").reduce((s, m) => s + (Number(m.quantidade) || 0), 0);
+  const totalSaidas = movimentos.filter((m) => ["saida", "perda", "desperdicio"].includes(m.tipo)).reduce((s, m) => s + (Number(m.quantidade) || 0), 0);
+
+  let y = desenharKpisMarca(doc, yInicio + 3, [
+    { label: "Movimentos", value: String(movimentos.length) },
+    { label: "Qtd. entradas", value: formatNumero(totalEntradas) },
+    { label: "Qtd. saídas/perdas", value: formatNumero(totalSaidas) },
+  ]);
+
+  y = tituloSecaoMarca(doc, "Movimentos", MARGEM_MARCA, y) + 4;
+
+  const tipoLabel = (t) => ({ entrada: "Entrada", saida: "Saída", transferencia: "Transferência", perda: "Perda", desperdicio: "Desperdício" }[t] || t || "—");
+
+  autoTable(doc, {
+    startY: y,
+    head: [["Data", "Tipo", "Material", "Qtd.", "Responsável", "Detalhe"]],
+    body: movimentos.map((m) => {
+      const mat = m.material || {};
+      const req = identificarRequisicaoStock(m);
+      const detalhe = m.tipo === "entrada"
+        ? `Fornecedor: ${m.fornecedor_nome || "—"}`
+        : m.tipo === "transferencia"
+          ? `Destino: ${m.material_destino_id || "—"}`
+          : m.tipo === "saida"
+            ? (req.interna ? `Interna — ${req.destino || "Consumo interno"}` : `Cliente: ${m.cliente_nome || "—"}`)
+            : `Motivo: ${m.motivo || "—"}`;
+      const dt = m.createdAt ? new Date(m.createdAt) : null;
+      const dataStr = dt && !isNaN(dt.getTime()) ? dt.toLocaleDateString("pt-PT") : "—";
+      return [
+        dataStr,
+        tipoLabel(m.tipo),
+        mat.nome || "—",
+        `${formatNumero(m.quantidade)} ${mat.unidade || "un"}`,
+        m.solicitado_por || "—",
+        detalhe,
+      ];
+    }),
+    ...TEMA_TABELA_MARCA,
+    tableWidth: LARGURA_UTIL_MARCA,
+    styles: { ...TEMA_TABELA_MARCA.styles, fontSize: 7.5 },
+    headStyles: { ...TEMA_TABELA_MARCA.headStyles, fontSize: 7.5 },
+    columnStyles: colunasProporcionaisMarca(
+      [1.2, 1.2, 2.4, 1.1, 1.6, 2.5],
+      { 3: { halign: "right" } }
+    ),
+  });
+
+  finalizarComRodapeMarca(doc);
+  doc.save(`Movimentos_Stock_${new Date().toISOString().slice(0, 10)}.pdf`);
+}

@@ -24,7 +24,7 @@ const filtros = [
   ["desperdicio", "Desperdício"],
 ];
 
-export default function MovimentacoesModal({ open, onClose, movimentos, filtrados, visiveis, temMais, carregarMais, carregando, filtro, setFiltro, busca, setBusca, gerarPDF, pdfId }) {
+export default function MovimentacoesModal({ open, onClose, movimentos, filtrados, visiveis, temMais, carregarMais, carregando, filtro, setFiltro, busca, setBusca, gerarPDF, gerarPDFLista, pdfId }) {
   return (
     <Modal
       open={open}
@@ -32,7 +32,19 @@ export default function MovimentacoesModal({ open, onClose, movimentos, filtrado
       title="Movimentações — Estoque"
       icon="swap_vert"
       size="lg"
-      footer={<Button variant="outline" onClick={onClose}>Fechar</Button>}
+      footer={
+        <div className="flex w-full items-center justify-between gap-2">
+          <Button
+            variant="outline"
+            onClick={gerarPDFLista}
+            loading={pdfId === "lista"}
+            disabled={carregando || filtrados.length === 0}
+          >
+            <Icon name="picture_as_pdf" className="text-sm" /> PDF das movimentações
+          </Button>
+          <Button variant="outline" onClick={onClose}>Fechar</Button>
+        </div>
+      }
     >
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center gap-2">

@@ -50,6 +50,7 @@ import { gerarRelatorioStockPDF, gerarRelatorioCadastrosPDF, gerarRelatorioCateg
 import { exportarRelatorioExcel, exportarRelatorioPDF } from "@/lib/relatoriosExport";
 
 import gerarRelatorioMarketing from "@/lib/marketingPdf";
+import { gerarSaidasTesourariaPdf, gerarMovimentosTesourariaPdf } from "@/lib/tesourariaPdf";
 
 import RelatorioClientes, { camposEmFalta } from "@/components/relatorios/RelatorioClientes";
 
@@ -619,6 +620,9 @@ function ConteudoRelatorios() {
 
   const [filtroTiposFatura, setFiltroTiposFatura] = useState([]);
 
+  // Tipo de movimento no relatório de tesouraria: vazio = entradas e saídas.
+  const [filtroTiposMov, setFiltroTiposMov] = useState([]);
+
   const [filtroEstadosOrdem, setFiltroEstadosOrdem] = useState([]);
 
   const [filtroStatusMaterial, setFiltroStatusMaterial] = useState([]);
@@ -745,6 +749,11 @@ function ConteudoRelatorios() {
   const movimentosPeriodo = useMemo(
     () => registosDoPeriodo(movimentosValidos, ultimosMeses, ["data_movimento", "data"]),
     [movimentosValidos, ultimosMeses]
+  );
+  // Movimentos que respeitam o filtro de tipo do relatório de tesouraria.
+  const movimentosTesouraria = useMemo(
+    () => movimentosPeriodo.filter((m) => filtroTiposMov.length === 0 || filtroTiposMov.includes(m.tipo)),
+    [movimentosPeriodo, filtroTiposMov]
   );
 
   const contagemEstadosFatura = useMemo(() => {
@@ -1130,6 +1139,38 @@ function ConteudoRelatorios() {
     return counts;
 
   }, [movimentosValidos, ultimosMeses]);
+
+  // Série mensal já filtrada por tipo, para os gráficos do relatório de
+  // tesouraria mostrarem apenas o que o filtro deixa passar.
+  const tesourariaPorMesTipos = useMemo(() => {
+
+    const counts = ultimosMeses.map((m) => ({ chave: m.chave, label: m.label, mes: m.mes, entradas: 0, saidas: 0 }));
+
+    const indice = new Map(ultimosMeses.map((m, i) => [m.chave, i]));
+
+    movimentosTesouraria.forEach((mov) => {
+
+      const raw = mov.data_movimento || mov.data;
+
+      const d = raw ? new Date(raw) : null;
+
+      if (!d || isNaN(d.getTime())) return;
+
+      const idx = indice.get(chaveMes(d));
+
+      if (idx === undefined) return;
+
+      const v = Number(mov.valor) || 0;
+
+      if (mov.tipo === "entrada") counts[idx].entradas += v;
+
+      else if (mov.tipo === "saida") counts[idx].saidas += v;
+
+    });
+
+    return counts;
+
+  }, [movimentosTesouraria, ultimosMeses]);
 
 
 
@@ -1988,6 +2029,15 @@ function ConteudoRelatorios() {
         })
       );
     }
+    if (aba === "tesouraria") {
+      filtroTiposMov.forEach((v) =>
+        lista.push({
+          id: `tm-${v}`,
+          label: `Tipo: ${v === "entrada" ? "Entradas" : "Saídas"}`,
+          onRemove: () => setFiltroTiposMov((p) => p.filter((x) => x !== v)),
+        })
+      );
+    }
     if (aba === "producao") {
       filtroEstadosOrdem.forEach((v) =>
         lista.push({
@@ -2030,7 +2080,7 @@ function ConteudoRelatorios() {
       );
     }
     return lista;
-  }, [aba, subAbas, filtroEstadosFatura, filtroTiposFatura, filtroEstadosOrdem, filtroStatusMaterial, filtroFamiliasMateriais, filtroGrupos, filtroFamilias]);
+  }, [aba, subAbas, filtroEstadosFatura, filtroTiposFatura, filtroTiposMov, filtroEstadosOrdem, filtroStatusMaterial, filtroFamiliasMateriais, filtroGrupos, filtroFamilias]);
 
   const resumo = useMemo(() => {
     if (aba === "comercial" && subAbas.comercial === "clientes") {
@@ -2072,12 +2122,12 @@ function ConteudoRelatorios() {
     }
     if (aba === "tesouraria") {
       const total = movimentosValidos.length;
-      return { mostrados: movimentosPeriodo.length, total, rotulo: "movimentos", descricao: "No período selecionado" };
+      return { mostrados: movimentosTesouraria.length, total, rotulo: "movimentos", descricao: "No período selecionado" };
     }
     if (aba === "patrimonio") return { mostrados: bens.length, total: bens.length, rotulo: "bens", descricao: "Posição atual do património" };
     if (aba === "rh") return { mostrados: usuarios.length, total: usuarios.length, rotulo: "utilizadores", descricao: "Situação atual das contas" };
     return null;
-  }, [aba, subAbas, carteiraClientes, clientesPeriodo, cadastrosFiltrados, faturasFiltradas, faturas, faturasPeriodo, ordensFiltradas, ordens, ordensPeriodo, materiaisFiltrados, materiais, categoriasFiltradas, categorias, pedidosPeriodo, pedidos, movimentosPeriodo, movimentosValidos, bens, usuarios]);
+  }, [aba, subAbas, carteiraClientes, clientesPeriodo, cadastrosFiltrados, faturasFiltradas, faturas, faturasPeriodo, ordensFiltradas, ordens, ordensPeriodo, materiaisFiltrados, materiais, categoriasFiltradas, categorias, pedidosPeriodo, pedidos, movimentosTesouraria, movimentosValidos, bens, usuarios]);
 
   // A carteira é uma fotografia atual. O intervalo só identifica os novos clientes.
   const resumoClientes = useMemo(() => {
@@ -2120,7 +2170,8 @@ function ConteudoRelatorios() {
     (aba === "comercial" && subAbas.comercial === "resumo") ||
     aba === "financeiro" ||
     aba === "producao" ||
-    aba === "stocks";
+    aba === "stocks" ||
+    aba === "tesouraria";
 
   const limparFiltros = () => {
     if ((aba === "comercial" && subAbas.comercial === "resumo") || aba === "financeiro") {
@@ -2128,6 +2179,7 @@ function ConteudoRelatorios() {
       setFiltroTiposFatura([]);
     }
     if (aba === "producao") setFiltroEstadosOrdem([]);
+    if (aba === "tesouraria") setFiltroTiposMov([]);
     if (aba === "stocks" && subAbas.stocks === "materiais") {
       setFiltroStatusMaterial([]);
       setFiltroFamiliasMateriais([]);
@@ -2219,33 +2271,66 @@ function ConteudoRelatorios() {
       );
     }
     if (aba === "tesouraria") {
-      const movs = movimentosPeriodo;
+      const movs = movimentosTesouraria;
+      const saidas = movs.filter((m) => m.tipo === "saida");
+      const contasPorId = Object.fromEntries(contasTesouraria.map((c) => [String(c.id), c]));
+      const comNomeConta = (lista) => lista.map((m) => {
+        const c = contasPorId[String(m.conta_bancaria_id)];
+        return { ...m, conta_nome: c?.nome || c?.banco_nome || "—" };
+      });
+      const descreverFiltros = (contagem) => [
+        contagem,
+        filtroTiposMov.length === 1 ? `Tipo: ${filtroTiposMov[0] === "entrada" ? "Entradas" : filtroTiposMov[0] === "saida" ? "Saídas" : "Transferências"}` : "Entradas e saídas",
+        `Gerado em ${new Date().toLocaleDateString("pt-AO")}`,
+      ];
+      const gerarPdfMovimentos = async () => {
+        if (movs.length === 0) return;
+        try {
+          await gerarMovimentosTesourariaPdf({
+            movimentos: comNomeConta(movs),
+            empresa: org,
+            filtros: descreverFiltros(`Movimentos: ${movs.length}`),
+          });
+          addToast("PDF das entradas e saídas gerado", "success");
+        } catch {
+          addToast("Erro ao gerar o PDF de tesouraria", "error");
+        }
+      };
+      const gerarPdfSaidas = async () => {
+        if (saidas.length === 0) {
+          addToast("Não há saídas para os filtros aplicados", "warning");
+          return;
+        }
+        try {
+          await gerarSaidasTesourariaPdf({
+            movimentos: comNomeConta(saidas),
+            empresa: org,
+            filtros: descreverFiltros(`Saídas: ${saidas.length}`),
+          });
+          addToast("PDF das saídas gerado", "success");
+        } catch {
+          addToast("Erro ao gerar o PDF das saídas", "error");
+        }
+      };
       return (
-        <button
-          type="button"
-          disabled={movs.length === 0}
-          onClick={() =>
-            exportarRelatorioPDF({
-              titulo: "Relatório de Tesouraria",
-              org,
-              cabecalhos: ["Data", "Tipo", "Descrição", "Valor"],
-              linhas: movs.map((m) => {
-                const raw = m.data_movimento || m.data;
-                const d = raw ? new Date(raw) : null;
-                return [
-                  d && !isNaN(d.getTime()) ? d.toLocaleDateString("pt-AO") : "—",
-                  m.tipo === "entrada" ? "Entrada" : "Saída",
-                  m.descricao || m.descricao_movimento || m.observacao || "—",
-                  fmtKz(m.valor),
-                ];
-              }),
-              resumo: [`Movimentos: ${movs.length}`],
-            })
-          }
-          className={botaoPdfCls}
-        >
-          <Icon name="picture_as_pdf" className="text-sm" /> PDF
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={movs.length === 0}
+            onClick={gerarPdfMovimentos}
+            className={botaoPdfCls}
+          >
+            <Icon name="picture_as_pdf" className="text-sm" /> PDF entradas e saídas
+          </button>
+          <button
+            type="button"
+            disabled={saidas.length === 0}
+            onClick={gerarPdfSaidas}
+            className={botaoPdfCls}
+          >
+            <Icon name="picture_as_pdf" className="text-sm" /> PDF saídas
+          </button>
+        </div>
       );
     }
     if (aba === "patrimonio") {
@@ -2470,6 +2555,19 @@ function ConteudoRelatorios() {
                 limparLabel="Todos"
               />
             </>
+          )}
+          {aba === "tesouraria" && (
+            <FiltroChips
+              icon="swap_horiz"
+              titulo="Tipo de movimento"
+              opcoes={[
+                { value: "entrada", label: "Entradas", icon: "south_west", count: movimentosPeriodo.filter((m) => m.tipo === "entrada").length },
+                { value: "saida", label: "Saídas", icon: "north_east", count: movimentosPeriodo.filter((m) => m.tipo === "saida").length },
+              ]}
+              valor={filtroTiposMov}
+              onChange={setFiltroTiposMov}
+              limparLabel="Todos"
+            />
           )}
           {aba === "producao" && (
             <FiltroChips
@@ -3295,14 +3393,14 @@ function ConteudoRelatorios() {
       })()}
 
       {!loading && !error && aba === "tesouraria" && (() => {
-        const movs = movimentosPeriodo;
-        const totalEntradas = tesourariaPorMes.reduce((s, m) => s + m.entradas, 0);
-        const totalSaidas = tesourariaPorMes.reduce((s, m) => s + m.saidas, 0);
+        const movs = movimentosTesouraria;
+        const totalEntradas = tesourariaPorMesTipos.reduce((s, m) => s + m.entradas, 0);
+        const totalSaidas = tesourariaPorMesTipos.reduce((s, m) => s + m.saidas, 0);
         const saldoTotal = contasTesouraria.reduce((s, c) => s + (Number(c.saldo_atual) || 0), 0);
         const fluxo = ultimosMeses.map((m, i) => ({
           label: m.label,
-          entradas: tesourariaPorMes[i]?.entradas || 0,
-          saidas: tesourariaPorMes[i]?.saidas || 0,
+          entradas: tesourariaPorMesTipos[i]?.entradas || 0,
+          saidas: tesourariaPorMesTipos[i]?.saidas || 0,
         }));
         const contas = contasTesouraria
           .map((c) => ({ nome: c.nome || `Conta #${c.id}`, saldo: Number(c.saldo_atual) || 0 }))

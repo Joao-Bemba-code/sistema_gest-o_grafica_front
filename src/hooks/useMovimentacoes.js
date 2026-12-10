@@ -3,7 +3,7 @@
 import { useState, useCallback, useMemo } from "react";
 import { extrato } from "@/services/materiais";
 import { listar as listarRequisicoes } from "@/services/requisicoesMaterial";
-import { gerarRequisicaoPDF } from "@/lib/estoquePdf";
+import { gerarRequisicaoPDF, gerarRelatorioMovimentosStockPDF } from "@/lib/estoquePdf";
 import { identificarRequisicaoStock } from "@/lib/requisicaoStock";
 import { useToast } from "@/components/Toast";
 
@@ -74,6 +74,26 @@ export default function useMovimentacoes({ org }) {
       .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
   }, [movimentos, filtro, busca]);
 
+  const gerarPDFLista = useCallback(async () => {
+    if (filtrados.length === 0) {
+      addToast("Não há movimentos para os filtros aplicados", "warning");
+      return;
+    }
+    setPdfId("lista");
+    try {
+      const rotulos = { todos: "Todos os tipos", entrada: "Entradas", saida: "Saídas", transferencia: "Transferências", perda: "Perdas", desperdicio: "Desperdícios" };
+      const partes = [`Tipo: ${rotulos[filtro] || filtro}`];
+      if (busca.trim()) partes.push(`Pesquisa: ${busca.trim()}`);
+      partes.push(`${filtrados.length} movimento(s)`);
+      await gerarRelatorioMovimentosStockPDF(filtrados, org || {}, partes.join(" · "));
+      addToast("PDF das movimentações gerado", "success");
+    } catch {
+      addToast("Erro ao gerar PDF das movimentações", "error");
+    } finally {
+      setPdfId(null);
+    }
+  }, [filtrados, filtro, busca, org, addToast]);
+
   const visiveis = filtrados.slice(0, limite);
   const temMais = visiveis.length < filtrados.length;
   const carregarMais = useCallback(() => setLimite((l) => l + 10), []);
@@ -81,6 +101,6 @@ export default function useMovimentacoes({ org }) {
   return {
     open, abrir, fechar, filtro, setFiltro, busca, setBusca,
     movimentos, filtrados, visiveis, temMais, carregarMais,
-    carregando, gerarPDF, pdfId,
+    carregando, gerarPDF, gerarPDFLista, pdfId,
   };
 }
