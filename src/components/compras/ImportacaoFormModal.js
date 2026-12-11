@@ -251,6 +251,17 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
       }
     >
       <div className="space-y-6">
+        {form.estado === "desalfandegado" && (
+          <FormField label="Estado do processo">
+            <select className={inputCls} value={form.estado} onChange={(e) => set("estado", e.target.value)}>
+              {ESTADOS_IMPORTACAO.map((e) => (
+                <option key={e.valor} value={e.valor}>{e.label}</option>
+              ))}
+            </select>
+          </FormField>
+        )}
+
+        {form.estado !== "desalfandegado" && (
         <section className="space-y-3">
           <h3 className="text-sm font-semibold text-foreground">1. Identificação do processo</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -389,7 +400,9 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
             </FormField>
           </div>
         </section>
+        )}
 
+        {form.estado !== "desalfandegado" && (
         <section className="space-y-3">
           <h3 className="text-sm font-semibold text-foreground">2. Estrutura de custos (landed cost)</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -459,6 +472,7 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
             </div>
           </div>
         </section>
+        )}
 
         {(form.estado === "desalfandegado" || form.estado === "concluida") && (
         <section className="space-y-3">
@@ -563,6 +577,7 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
         </section>
         )}
 
+        {form.estado !== "desalfandegado" && (
         <section className="space-y-2">
           <h3 className="text-sm font-semibold text-foreground">4. Checklist de documentos</h3>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -575,11 +590,14 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
             ))}
           </div>
         </section>
+        )}
 
+        {form.estado !== "desalfandegado" && (
         <FormField label="Observações">
           <textarea rows={2} className={inputCls} value={form.observacoes}
             onChange={(e) => set("observacoes", e.target.value)} placeholder="Notas do processo..." />
         </FormField>
+        )}
 
         {erro && <p className="rounded-lg bg-error/10 px-3 py-2 text-sm text-error-ink">{erro}</p>}
       </div>
