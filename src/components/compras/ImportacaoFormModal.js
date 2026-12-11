@@ -331,7 +331,7 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
             <FormField label="Taxa de câmbio">
               <NumeroInput className={inputCls} value={form.cambio} onChange={(e) => set("cambio", e.target.value)} placeholder="0" />
             </FormField>
-            <FormField label="Valor mercadoria CIF (moeda)">
+            <FormField label="Valor mercadoria CIF">
               <NumeroInput className={inputCls} value={form.valor_cif_moeda} onChange={(e) => set("valor_cif_moeda", e.target.value)} placeholder="0" />
             </FormField>
           </div>
