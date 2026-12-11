@@ -173,6 +173,12 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
   const custoTotal =
     valorKz + totalEncargos + totalDespachante + toNum(form.armazenagem_transporte) + toNum(form.taxas_terminal);
 
+  // Cada estado mostra só as secções que lhe pertencem.
+  const mostraIdentificacao = form.estado !== "concluida";
+  const mostraCustos = form.estado === "em_desalfandegamento" || form.estado === "desalfandegado";
+  const mostraDespacho = form.estado === "desalfandegado" || form.estado === "concluida";
+  const mostraDocumentos = form.estado === "em_desalfandegamento" || form.estado === "desalfandegado";
+
   const confirmar = async () => {
     setErro("");
     if (!form.pedido_id) {
@@ -251,6 +257,18 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
       }
     >
       <div className="space-y-6">
+        <FormField label="Estado do processo">
+          <select className={inputCls} value={form.estado} onChange={(e) => set("estado", e.target.value)}>
+            {ESTADOS_IMPORTACAO.map((e) => (
+              <option key={e.valor} value={e.valor}>{e.label}</option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-muted-foreground">
+            O formulário mostra só os campos do estado escolhido.
+          </p>
+        </FormField>
+
+        {mostraIdentificacao && (
         <section className="space-y-3">
           <h3 className="text-sm font-semibold text-foreground">1. Identificação do processo</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -301,18 +319,6 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
                   </p>
                 ) : null;
               })()}
-            </FormField>
-            <FormField label="Estado do processo">
-              <select className={inputCls} value={form.estado} onChange={(e) => set("estado", e.target.value)}>
-                {ESTADOS_IMPORTACAO.map((e) => (
-                  <option key={e.valor} value={e.valor}>{e.label}</option>
-                ))}
-              </select>
-              {(form.estado === "desalfandegado" || form.estado === "concluida") && (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Preencha a secção 3 (desalfandegamento) antes de guardar.
-                </p>
-              )}
             </FormField>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -389,7 +395,9 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
             </FormField>
           </div>
         </section>
+        )}
 
+        {mostraCustos && (
         <section className="space-y-3">
           <h3 className="text-sm font-semibold text-foreground">2. Estrutura de custos (landed cost)</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -459,8 +467,9 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
             </div>
           </div>
         </section>
+        )}
 
-        {(form.estado === "desalfandegado" || form.estado === "concluida") && (
+        {mostraDespacho && (
         <section className="space-y-3">
           <h3 className="text-sm font-semibold text-foreground">3. Desalfandegamento e libertação</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -563,6 +572,7 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
         </section>
         )}
 
+        {mostraDocumentos && (
         <section className="space-y-2">
           <h3 className="text-sm font-semibold text-foreground">4. Checklist de documentos</h3>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -575,6 +585,7 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
             ))}
           </div>
         </section>
+        )}
 
         <FormField label="Observações">
           <textarea rows={2} className={inputCls} value={form.observacoes}
