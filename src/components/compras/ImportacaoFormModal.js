@@ -308,6 +308,11 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
                   <option key={e.valor} value={e.valor}>{e.label}</option>
                 ))}
               </select>
+              {(form.estado === "desalfandegado" || form.estado === "concluida") && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Preencha a secção 3 (desalfandegamento) antes de guardar.
+                </p>
+              )}
             </FormField>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -455,6 +460,7 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
           </div>
         </section>
 
+        {(form.estado === "desalfandegado" || form.estado === "concluida") && (
         <section className="space-y-3">
           <h3 className="text-sm font-semibold text-foreground">3. Desalfandegamento e libertação</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -555,6 +561,7 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
             O estado Concluída lança a mercadoria no stock com o custo nacionalizado.
           </p>
         </section>
+        )}
 
         <section className="space-y-2">
           <h3 className="text-sm font-semibold text-foreground">4. Checklist de documentos</h3>
