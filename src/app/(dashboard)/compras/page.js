@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
 import RowMenu from "@/components/ui/RowMenu";
@@ -28,6 +28,7 @@ import PedidoFormModal from "@/components/estoque/PedidoFormModal";
 import PedidoReceberModal from "@/components/estoque/PedidoReceberModal";
 import PedidoPagarModal from "@/components/estoque/PedidoPagarModal";
 import CadastrosTab from "@/components/vendas/CadastrosTab";
+import ImportacaoTab from "@/components/compras/ImportacaoTab";
 import {
   listar as listarPedidos,
   criar as criarPedido,
@@ -141,6 +142,9 @@ function ConteudoCompras() {
   useEffect(() => {
     if (aba === "cotacoes") void carregarCotacoes();
   }, [aba, carregarCotacoes]);
+
+  const podeCriarImportacao = podeAtual("compras", "criar");
+  const novaImportacaoRef = useRef(null);
 
   const podeEditar = podeAtual("estoque", "editar");
   const podeCriarEncomenda = podeAtual("estoque", "criar") || podeAtual("compras", "criar");
@@ -333,7 +337,16 @@ function ConteudoCompras() {
               <Icon name="add" className="text-base" /> Nova Cotação
             </button>
           )}
-          {aba !== "cotacoes" && podeCriarEncomenda && (
+          {aba === "importacao" && podeCriarImportacao && (
+            <button
+              type="button"
+              onClick={() => novaImportacaoRef.current?.abrirNovo()}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+            >
+              <Icon name="add" className="text-base" /> Nova Importação
+            </button>
+          )}
+          {["encomendas", "recepcoes"].includes(aba) && podeCriarEncomenda && (
             <button
               type="button"
               onClick={abrirNovoPedido}
@@ -354,9 +367,7 @@ function ConteudoCompras() {
       {aba === "fornecedores" ? (
         <CadastrosTab apenas="fornecedor" />
       ) : aba === "importacao" ? (
-        <div className="rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground">
-          Módulo de importação — em desenvolvimento.
-        </div>
+        <ImportacaoTab ref={novaImportacaoRef} pedidos={pedidos} fornecedores={fornecedores} />
       ) : (
       <>
       <Ledger rotulo="Compras ledger">

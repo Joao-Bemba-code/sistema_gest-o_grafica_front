@@ -55,7 +55,7 @@ import ClienteDetalhes from "./ClienteDetalhes";
 import ClienteHistoricoModal from "./ClienteHistoricoModal";
 
 const initialForm = {
-  tipo: "cliente", nome: "", empresa: "", nif: "", telefone: "",
+  tipo: "cliente", ambito: "nacional", despachante_aduaneiro: false, nome: "", empresa: "", nif: "", telefone: "",
   whatsapp: "", email: "", endereco: "",
   pessoa_contacto: "", pessoa_funcao: "", pessoa_telefone: "", pessoa_email: "",
   dataCadastro: new Date().toISOString().split("T")[0],
@@ -67,7 +67,7 @@ const initialForm = {
 };
 
 const FILTRO_VAZIO = {
-  termo: "", tipo: "", estado: "",
+  termo: "", tipo: "", estado: "", ambito: "",
   periodoDe: "", periodoAte: "",
   unidade: "", situacao: "", categoria: "", setor: "", provincia: "", municipio: "",
 };
@@ -331,6 +331,9 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
     if (filtro.tipo) {
       res = res.filter((c) => (c.tipo === "fornecedor" ? "fornecedor" : "cliente") === filtro.tipo);
     }
+    if (filtro.ambito) {
+      res = res.filter((c) => (c.ambito === "internacional" ? "internacional" : "nacional") === filtro.ambito);
+    }
     if (filtro.estado === "ativo") res = res.filter((c) => c.ativo !== false);
     if (filtro.estado === "inativo") res = res.filter((c) => c.ativo === false);
     return res;
@@ -341,7 +344,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
         filtro.periodoDe || filtro.periodoAte || filtro.unidade || filtro.situacao ||
         filtro.categoria || filtro.setor || filtro.provincia || filtro.municipio
       )
-    : Boolean(filtro.termo || filtro.tipo || filtro.estado);
+    : Boolean(filtro.termo || filtro.tipo || filtro.estado || filtro.ambito);
   const limpar = () => setFiltro(FILTRO_VAZIO);
 
   const pag = usePaginacao({ items: resultado });
@@ -410,6 +413,10 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
   const handleSubmit = async (e) => {
     e.preventDefault();
     const rotulo = form.tipo === "fornecedor" ? "Fornecedor" : "Cliente";
+    if (form.tipo === "fornecedor" && form.ambito === "internacional" && !String(form.pais || "").trim()) {
+      addToast("Indique o país de origem do fornecedor internacional", "error");
+      return;
+    }
     try {
       // A morada é escrita directamente no formulário; os campos antigos
       // (rua, bairro, porta) ficam guardados mas já não são editáveis.
@@ -523,7 +530,9 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
 
   const handleEdit = (item) => {
     setForm({
-      tipo: item.tipo || tipoPadrao, codigo: item.codigo || "", nome: item.nome || "", empresa: item.empresa || "",
+      tipo: item.tipo || tipoPadrao, ambito: item.ambito === "internacional" ? "internacional" : "nacional",
+      despachante_aduaneiro: Boolean(item.despachante_aduaneiro),
+      codigo: item.codigo || "", nome: item.nome || "", empresa: item.empresa || "",
       nif: item.nif || "", telefone: item.telefone || "", whatsapp: item.whatsapp || "",
       email: item.email || "", endereco: item.endereco || "",
       pessoa_contacto: item.pessoa_contacto || "", pessoa_funcao: item.pessoa_funcao || "",
@@ -717,6 +726,21 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                   </select>
                 </label>
 
+                {apenas === "fornecedor" && (
+                  <label className="flex min-w-36 flex-1 flex-col gap-1 sm:flex-none">
+                    <span className="text-xs font-medium text-muted-foreground">Âmbito</span>
+                    <select
+                      value={filtro.ambito}
+                      onChange={(e) => setFiltro((f) => ({ ...f, ambito: e.target.value }))}
+                      className={campoCls}
+                    >
+                      <option value="">Todos</option>
+                      <option value="nacional">Nacional</option>
+                      <option value="internacional">Internacional</option>
+                    </select>
+                  </label>
+                )}
+
                 <label className="flex min-w-32 flex-1 flex-col gap-1 sm:flex-none">
                   <span className="text-xs font-medium text-muted-foreground">Estado</span>
                   <select
@@ -755,7 +779,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
               cabecalhos={
                 ehCliente
                   ? ["Código", "Cliente", "Tipo", "NIF", "Contacto", "Unidade", "Província", "Estado"]
-                  : ["Código", "Fornecedor", "NIF", "Contacto", "Estado"]
+                  : ["Código", "Fornecedor", "Âmbito", "NIF", "Contacto", "Estado"]
               }
               linhas={resultado.map((c) => {
                 const estado = c.anulado ? "Anulado" : c.ativo === false ? "Inativo" : "Activo";
@@ -763,6 +787,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                   return [
                     c.codigo || "—",
                     c.nome || "—",
+                    c.ambito === "internacional" ? "Internacional" : "Nacional",
                     c.nif || "—",
                     c.telefone || c.whatsapp || c.email || "—",
                     estado,
@@ -800,6 +825,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                     </>
                   ) : (
                     <>
+                      <LedgerTh>Âmbito</LedgerTh>
                       <LedgerTh>NIF</LedgerTh>
                       <LedgerTh>Contacto</LedgerTh>
                       <LedgerTh>Estado</LedgerTh>
@@ -839,6 +865,11 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                       </>
                     ) : (
                       <>
+                        <LedgerTd>
+                          <StatusBadge tom={item.ambito === "internacional" ? "info" : "neutral"}>
+                            {item.ambito === "internacional" ? "Internacional" : "Nacional"}
+                          </StatusBadge>
+                        </LedgerTd>
                         <LedgerTd className="whitespace-nowrap font-mono text-xs text-muted-foreground">{item.nif || "—"}</LedgerTd>
                         <LedgerTd className="max-w-44 whitespace-nowrap">
                           <span className="block truncate">{item.telefone || item.whatsapp || item.email || "—"}</span>
@@ -908,6 +939,51 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                 </div>
               </div>
               )}
+              <div className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium leading-5 text-foreground">Âmbito do fornecedor <span className="text-destructive">*</span></span>
+                <div className="flex gap-2">
+                  {[
+                    { value: "nacional", label: "Nacional", icone: "storefront" },
+                    { value: "internacional", label: "Internacional", icone: "local_shipping" },
+                  ].map((a) => (
+                    <button key={a.value} type="button" onClick={() => setForm((f) => ({ ...f, ambito: a.value }))}
+                      className={`flex h-9 flex-1 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
+                        form.ambito === a.value
+                          ? "border-border bg-card text-foreground shadow-sm"
+                          : "border-input bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      }`}>
+                      <Icon name={a.icone} className="text-base" />
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Nacional: compra dentro do país. Internacional: compra fora do país, ligada à Importação.
+                </p>
+                {form.ambito === "internacional" && (
+                  <div className="mt-1 flex flex-col gap-1.5">
+                    <label className="text-sm font-medium leading-5 text-foreground">País de origem *</label>
+                    <input name="pais" value={form.pais} onChange={handleChange} className={inputCls} placeholder="Ex: China" required />
+                  </div>
+                )}
+                {form.tipo === "fornecedor" && (
+                  <div className="mt-1 flex flex-col gap-1.5">
+                    <label className="text-sm font-medium leading-5 text-foreground">Perfil aduaneiro</label>
+                    <select
+                      value={form.despachante_aduaneiro ? "despachante" : "fornecedor"}
+                      onChange={(e) => setForm((f) => ({ ...f, despachante_aduaneiro: e.target.value === "despachante" }))}
+                      className={inputCls}
+                    >
+                      <option value="fornecedor">Fornecedor</option>
+                      <option value="despachante">Despachante aduaneiro (transitário)</option>
+                    </select>
+                    <p className="text-xs text-muted-foreground">
+                      Despachante aduaneiro: trata do desembaraço das importações. Pode ser nacional ou internacional.
+                    </p>
+                  </div>
+                )}
+              </div>
+
               <div className="flex flex-col gap-3">
                 {[
                   { name: "nome", label: "Nome Completo / Razão Social *", placeholder: form.tipo === "cliente" ? "Ex: João Matos" : "Ex: Papelaria Angola Lda", required: true },
@@ -1045,6 +1121,11 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
               {[
                 { label: "Código", value: detalhes.codigo },
                 { label: "Tipo", value: detalhes.tipo === "fornecedor" ? "Fornecedor" : "Cliente" },
+                { label: "Âmbito", value: detalhes.ambito === "internacional" ? "Internacional" : "Nacional" },
+                ...(detalhes.tipo === "fornecedor" && detalhes.pais ? [{ label: "País", value: detalhes.pais }] : []),
+                ...(detalhes.tipo === "fornecedor"
+                  ? [{ label: "Perfil aduaneiro", value: detalhes.despachante_aduaneiro ? "Despachante aduaneiro" : "Fornecedor" }]
+                  : []),
                 { label: "Estado", value: detalhes.anulado ? "Anulado" : detalhes.ativo === false ? "Inativo" : "Ativo" },
                 ...(detalhes.anulado
                   ? [
@@ -1096,10 +1177,12 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                     {linha.label}
                   </dt>
                   <dd className="min-w-0 truncate text-right font-medium text-foreground">
-                    {linha.label === "Tipo" || linha.label === "Estado" ? (
+                    {linha.label === "Tipo" || linha.label === "Estado" || linha.label === "Âmbito" ? (
                       <StatusBadge
                         tom={
-                          linha.label === "Tipo"
+                          linha.label === "Âmbito"
+                            ? detalhes.ambito === "internacional" ? "info" : "neutral"
+                            : linha.label === "Tipo"
                             ? detalhes.tipo === "fornecedor" ? "info" : "success"
                             : detalhes.anulado ? "error" : detalhes.ativo === false ? "neutral" : "success"
                         }

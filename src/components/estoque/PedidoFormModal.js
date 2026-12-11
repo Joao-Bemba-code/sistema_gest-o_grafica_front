@@ -38,6 +38,8 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
       }];
   const [form, setForm] = useState(() => ({
     fornecedor: inicial.fornecedor || "",
+    moeda: inicial.moeda || "AOA",
+    cambio: inicial.cambio != null ? String(inicial.cambio) : "1",
     solicitado_por: nomeUsuario || "",
     observacoes: inicial.observacoes || "",
     forma_pagamento: "a_vista",
@@ -80,6 +82,9 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
     }));
 
   const itensValidos = form.itens.filter((i) => i.material_id && toNum(i.quantidade) > 0);
+  const fornecedorSelecionado = (fornecedores || []).find((f) => String(f.nome || f.razao_social || "").trim().toLowerCase() === String(form.fornecedor || "").trim().toLowerCase());
+  const moedaHabilitada = !!fornecedorSelecionado && (fornecedorSelecionado.ambito === "internacional" || fornecedorSelecionado.despachante_aduaneiro === true || fornecedorSelecionado.despachante_aduaneiro === 1 || fornecedorSelecionado.despachante_aduaneiro === "1" || fornecedorSelecionado.despachante_aduaneiro === "true");
+  const moedaExibida = moedaHabilitada ? (form.moeda || "AOA") : "AOA";
   const totalPedido = itensValidos.reduce((s, i) => s + toNum(i.quantidade) * toNum(i.preco_unit), 0);
 
   const valida = () => {
@@ -106,7 +111,7 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
     const itens = itensValidos.map((i) => ({
       material_id: Number(i.material_id),
       quantidade: String(i.quantidade),
-      preco_unit: String(i.preco_unit),
+      preco_unit: String(toNum(i.preco_unit)),
     }));
     setSubmetendo(true);
     const ok = await onConfirm({
@@ -114,6 +119,8 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
       fornecedor_nome: fornecedorNome,
       solicitado_por: form.solicitado_por,
       observacoes: form.observacoes,
+      moeda: moedaExibida,
+      cambio: 1,
       forma_pagamento: form.forma_pagamento,
       data_vencimento: form.forma_pagamento === "credito" ? form.data_vencimento : null,
       itens,
@@ -139,7 +146,7 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
       }
     >
       <div className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <FormField label="Fornecedor" obrigatorio>
             <FornecedorSelect
               value={form.fornecedor}
@@ -152,6 +159,15 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
           <FormField label="Solicitado por">
             <input value={form.solicitado_por} onChange={(e) => setForm((f) => ({ ...f, solicitado_por: e.target.value }))} className={inputCls} placeholder="Responsável pelo pedido" />
           </FormField>
+          {moedaHabilitada && (
+            <FormField label="Moeda">
+              <select value={form.moeda} onChange={(e) => setForm((f) => ({ ...f, moeda: e.target.value }))} className={inputCls}>
+                <option value="AOA">AOA — Kwanza</option>
+                <option value="EUR">EUR — Euro</option>
+                <option value="USD">USD — Dólar</option>
+              </select>
+            </FormField>
+          )}
         </div>
 
         <div className="rounded-xl border border-border/60 overflow-hidden">
@@ -182,12 +198,12 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
                   <NumeroInput value={item.quantidade} onChange={(e) => setItem(idx, "quantidade", e.target.value)} className={inputCls} placeholder="0" />
                 </div>
                 <div className="sm:col-span-3">
-                  <span className="text-[10px] font-semibold text-muted-foreground tracking-wider block mb-1.5">Preço unit. (Kz) *</span>
+                  <span className="text-[10px] font-semibold text-muted-foreground tracking-wider block mb-1.5">Preço unit. ({moedaExibida}) *</span>
                   <NumeroInput value={item.preco_unit} onChange={(e) => setItem(idx, "preco_unit", e.target.value)} className={inputCls} placeholder="0,00" />
                 </div>
                 <div className="sm:col-span-2">
-                  <span className="text-[10px] font-semibold text-muted-foreground tracking-wider block mb-1.5">Total (Kz)</span>
-                  <input readOnly value={toNum(toNum(item.quantidade) * toNum(item.preco_unit)).toLocaleString("pt-AO")} className={`${inputCls} tabular-nums`} />
+                  <span className="text-[10px] font-semibold text-muted-foreground tracking-wider block mb-1.5">Total ({moedaExibida})</span>
+                  <input readOnly value={toNum(toNum(item.quantidade) * toNum(item.preco_unit)).toLocaleString("pt-AO", { maximumFractionDigits: 2 })} className={`${inputCls} tabular-nums`} />
                 </div>
                 <div className="sm:col-span-1 flex justify-end">
                   {form.itens.length > 1 && (
@@ -206,11 +222,11 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
           </div>
           <div className="flex items-center justify-between px-4 py-2.5 border-t border-border/60 bg-muted/30">
             <span className="text-xs font-medium text-muted-foreground tracking-wider">Total da compra</span>
-            <span className="text-sm font-bold tabular-nums text-foreground">{totalPedido.toLocaleString("pt-AO")} Kz</span>
+            <span className="text-sm font-bold tabular-nums text-foreground">{totalPedido.toLocaleString("pt-AO", { maximumFractionDigits: 2 })} {moedaExibida}</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <FormField label="Forma de pagamento" obrigatorio>
             <select value={form.forma_pagamento} onChange={(e) => alterarPagamento(e.target.value)} className={inputCls}>
               <option value="a_vista">À vista (paga agora)</option>

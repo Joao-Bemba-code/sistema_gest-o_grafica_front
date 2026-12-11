@@ -15,6 +15,11 @@ export default function FornecedorSelect({ value = "", onChange, fornecedores = 
   const termo = String(value || "").trim().toLowerCase();
 
   const nomes = [...new Set([...(fornecedores || []), ...extras].map((f) => f.nome || f.razao_social || "").filter(Boolean))];
+  const ambitoPorNome = new Map(
+    [...(fornecedores || []), ...extras]
+      .filter((f) => f && (f.nome || f.razao_social))
+      .map((f) => [String(f.nome || f.razao_social).toLowerCase(), f.ambito === "internacional" ? "internacional" : "nacional"])
+  );
   const filtrados = termo ? nomes.filter((n) => n.toLowerCase().includes(termo)) : nomes;
   const ehNovo = termo && !nomes.some((n) => n.toLowerCase() === termo);
   const visiveis = filtrados.slice(0, 8);
@@ -107,6 +112,11 @@ export default function FornecedorSelect({ value = "", onChange, fornecedores = 
               >
                 <Icon name="local_shipping" className="text-sm text-primary shrink-0" />
                 <span className="truncate">{nome}</span>
+                {ambitoPorNome.get(nome.toLowerCase()) === "internacional" && (
+                  <span className="ml-auto shrink-0 rounded-full bg-info/15 px-1.5 py-0.5 text-[10px] font-semibold text-info-ink">
+                    Internacional
+                  </span>
+                )}
               </button>
             </li>
           ))}

@@ -90,7 +90,7 @@ export default function CotacaoFormModal({ open, onClose, fornecedores, materiai
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <FormField label="Valor total (Kz)">
-            <NumeroInput className={inputCls} min={0} value={form.valor_total} onChange={(v) => set("valor_total", v)} placeholder="0" />
+            <NumeroInput className={inputCls} min={0} value={form.valor_total} onChange={(e) => set("valor_total", e.target.value)} placeholder="0" />
           </FormField>
           <FormField label="Prazo de entrega">
             <input className={inputCls} value={form.prazo_entrega} onChange={(e) => set("prazo_entrega", e.target.value)} placeholder="Ex.: 3 dias" />
