@@ -207,7 +207,10 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
                   fornecedor_id: !id ? f.fornecedor_id : doCadastro ? String(doCadastro.id) : "",
                   fornecedor_internacional: !id ? f.fornecedor_internacional : (doCadastro?.nome || pedido?.fornecedor_nome || ""),
                   moeda: !id ? f.moeda : moedaPedido,
-                  valor_cif_moeda: !id ? f.valor_cif_moeda : (pedido?.total != null ? String(pedido.total) : f.valor_cif_moeda),
+                  // Encomendas de importação não têm preço: o valor CIF é escrito aqui.
+                  valor_cif_moeda: !id
+                    ? f.valor_cif_moeda
+                    : (toNum(pedido?.total) > 0 ? String(pedido.total) : ""),
                   cambio: !id ? f.cambio : (pedido?.cambio != null && Number(pedido.cambio) > 0 ? String(pedido.cambio) : (moedaPedido === "AOA" ? "1" : (f.cambio || "1"))),
                 }));
               }}>
@@ -223,6 +226,14 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
                   Não há ordens de compra aprovadas. Aprove a encomenda na aba Encomendas primeiro.
                 </p>
               )}
+              {(() => {
+                const p = (pedidos || []).find((x) => String(x.id) === String(form.pedido_id || ""));
+                return p?.importacao && !form.valor_cif_moeda ? (
+                  <p className="mt-1 text-xs text-info-ink">
+                    Esta encomenda não tem preço. Indique aqui o valor da mercadoria (CIF).
+                  </p>
+                ) : null;
+              })()}
             </FormField>
             <FormField label="Estado do processo">
               <select className={inputCls} value={form.estado} onChange={(e) => set("estado", e.target.value)}>

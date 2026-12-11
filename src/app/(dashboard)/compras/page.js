@@ -509,7 +509,8 @@ function ConteudoCompras() {
                       if (p.estado === "enviado" && podeEditar) {
                         itens.push({ icone: "download", rotulo: p.compra_direta ? "Registar receção (sem stock)" : "Registar receção/entrada", onClick: () => abrirReceber(p) });
                       }
-                      if (!p.pago && !["cancelado", "pendente", "rejeitado"].includes(p.estado) && podeEditar) {
+                      // Encomenda de importação: o pagamento é tratado no processo de importação.
+                      if (!p.pago && !p.importacao && !["cancelado", "pendente", "rejeitado"].includes(p.estado) && podeEditar) {
                         itens.push({ icone: "payments", rotulo: "Registar pagamento", onClick: () => abrirPagar(p) });
                       }
                       if (["pendente", "aprovado", "enviado"].includes(p.estado) && podeCancelar) {
@@ -521,8 +522,17 @@ function ConteudoCompras() {
                             <IdCell id={p.numero} meta={p.solicitado_por || "—"} />
                           </LedgerTd>
                           <LedgerTd className="whitespace-nowrap text-muted-foreground">{dataStr(p.data_pedido)}</LedgerTd>
-                          <LedgerTd className="max-w-40"><span className="block truncate">{p.fornecedor_nome}</span></LedgerTd>
-                          <LedgerTd className="tabular-nums whitespace-nowrap">{toNum(p.total).toLocaleString("pt-AO")}</LedgerTd>
+                          <LedgerTd className="max-w-40">
+                            <span className="block truncate">{p.fornecedor_nome}</span>
+                            {p.importacao && (
+                              <StatusBadge tom="info" className="mt-1">Importação</StatusBadge>
+                            )}
+                          </LedgerTd>
+                          <LedgerTd className="tabular-nums whitespace-nowrap">
+                            {p.importacao && !toNum(p.total)
+                              ? <span className="text-xs font-medium text-muted-foreground">Na importação</span>
+                              : toNum(p.total).toLocaleString("pt-AO")}
+                          </LedgerTd>
                           <LedgerTd className="text-center">
                             <div className="flex flex-col items-center gap-1">
                               <StatusBadge tom="neutral" className={st.badge}>{st.label}</StatusBadge>
@@ -537,9 +547,13 @@ function ConteudoCompras() {
                             </div>
                           </LedgerTd>
                           <LedgerTd className="text-center">
-                            <StatusBadge tom={p.pago ? "success" : "warning"}>
-                              {p.pago ? "Pago" : `${toNum(p.saldo).toLocaleString("pt-AO")} Kz por pagar`}
-                            </StatusBadge>
+                            {p.importacao && !p.pago ? (
+                              <StatusBadge tom="info">Via importação</StatusBadge>
+                            ) : (
+                              <StatusBadge tom={p.pago ? "success" : "warning"}>
+                                {p.pago ? "Pago" : `${toNum(p.saldo).toLocaleString("pt-AO")} Kz por pagar`}
+                              </StatusBadge>
+                            )}
                           </LedgerTd>
                           <LedgerTd><RowMenu ariaLabel="Ações da compra" itens={itens} /></LedgerTd>
                         </LedgerTr>
@@ -565,7 +579,7 @@ function ConteudoCompras() {
                   <tbody>
                     {visiveis.map((p) => {
                       const acoes = [{ icone: "print", rotulo: "Imprimir (PDF)", onClick: () => pedidoPdf(p) }];
-                      if (!p.pago && podeEditar) {
+                      if (!p.pago && !p.importacao && podeEditar) {
                         acoes.push({ icone: "payments", rotulo: "Registar pagamento", onClick: () => abrirPagar(p) });
                       }
                       return (
