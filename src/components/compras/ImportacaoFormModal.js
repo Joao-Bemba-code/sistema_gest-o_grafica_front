@@ -328,7 +328,7 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
                 <option value="AOA">AOA — Kwanza</option>
               </select>
             </FormField>
-            <FormField label="Taxa de câmbio (Kz)">
+            <FormField label="Taxa de câmbio (moeda)">
               <NumeroInput className={inputCls} value={form.cambio} onChange={(e) => set("cambio", e.target.value)} placeholder="0" />
             </FormField>
             <FormField label="Valor mercadoria CIF (moeda)">
@@ -336,7 +336,7 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
             </FormField>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Armazenagem e transporte (Kz)">
+            <FormField label="Armazenagem e transporte (moeda)">
               <NumeroInput className={inputCls} value={form.armazenagem_transporte} onChange={(e) => set("armazenagem_transporte", e.target.value)} placeholder="0" />
             </FormField>
           </div>
