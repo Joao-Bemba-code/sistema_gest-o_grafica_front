@@ -31,6 +31,7 @@ const METODOS = [
   { value: "dinheiro", label: "Dinheiro" },
   { value: "deposito", label: "Depósito" },
   { value: "multicaixa", label: "Multicaixa" },
+  { value: "ordem_saida", label: "Ordem de Saque" },
   { value: "cheque", label: "Cheque" },
   { value: "tpa", label: "TPA" },
 ];
@@ -70,7 +71,17 @@ export default function FacturasAReceberTab() {
   const [carregando, setCarregando] = useState(true);
   const [termo, setTermo] = useState("");
   const [modalPagar, setModalPagar] = useState(null);
-  const [pagamento, setPagamento] = useState({ valor: "", data_pagamento: HOJE, conta_bancaria_id: "", metodo_pagamento: "transferencia" });
+  const [pagamento, setPagamento] = useState({
+    valor: "",
+    data_pagamento: HOJE,
+    conta_bancaria_id: "",
+    metodo_pagamento: "transferencia",
+    os_numero: "",
+    os_data_emissao: HOJE,
+    recibo_numero: "",
+    recibo_data_emissao: HOJE,
+    imposto_valor: "",
+  });
   const [salvando, setSalvando] = useState(false);
 
   const carregar = () => Promise.all([listarFaturas(), listarContas({ ativo: "true" })])
@@ -119,6 +130,11 @@ export default function FacturasAReceberTab() {
       data_pagamento: HOJE,
       conta_bancaria_id: f.conta_bancaria_id || contas[0]?.id || "",
       metodo_pagamento: f.metodo_pagamento || "transferencia",
+      os_numero: "",
+      os_data_emissao: HOJE,
+      recibo_numero: "",
+      recibo_data_emissao: HOJE,
+      imposto_valor: "",
     });
     setModalPagar(f);
   };
@@ -127,6 +143,12 @@ export default function FacturasAReceberTab() {
     if (!modalPagar) return;
     const valor = Number(pagamento.valor) || 0;
     if (valor <= 0) return addToast?.("Indique o valor a receber", "error");
+    const ordemSaque = pagamento.metodo_pagamento === "ordem_saida";
+    const imposto = ordemSaque ? Math.max(0, Number(pagamento.imposto_valor) || 0) : 0;
+    if (imposto >= valor) return addToast?.("O imposto tem de ser menor que o valor a receber", "error");
+    if (ordemSaque && !String(pagamento.os_numero || "").trim()) {
+      return addToast?.("Indique o número da Ordem de Saque", "error");
+    }
     setSalvando(true);
     try {
       const novoTotal = (Number(modalPagar.valor_pago) || 0) + valor;
@@ -135,6 +157,16 @@ export default function FacturasAReceberTab() {
         metodo: pagamento.metodo_pagamento,
         conta_bancaria_id: pagamento.conta_bancaria_id || null,
         aplicar_desconto: false,
+        data_pagamento: pagamento.data_pagamento,
+        imposto_valor: imposto,
+        ...(ordemSaque
+          ? {
+              os_numero: String(pagamento.os_numero).trim(),
+              os_data_emissao: pagamento.os_data_emissao || null,
+              recibo_numero: String(pagamento.recibo_numero || "").trim() || null,
+              recibo_data_emissao: pagamento.recibo_data_emissao || null,
+            }
+          : {}),
       });
       addToast?.(novoTotal >= totalDe(modalPagar) ? "Fatura paga integralmente" : "Pagamento parcial registado", "success");
       setModalPagar(null);
@@ -300,6 +332,58 @@ export default function FacturasAReceberTab() {
                   {METODOS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                 </select>
               </FormField>
+              {pagamento.metodo_pagamento === "ordem_saida" && (
+                <div className="sm:col-span-2 rounded-lg border border-border/60 bg-muted/40 p-3 space-y-3">
+                  <p className="text-[11px] font-semibold text-foreground">Ordem de Saque e imposto retido</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <FormField label="Nº da Ordem de Saque *" obrigatorio>
+                      <input
+                        value={pagamento.os_numero}
+                        onChange={(e) => setPagamento((p) => ({ ...p, os_numero: e.target.value }))}
+                        className={inputCls}
+                        placeholder="Ex.: OS/2026/001"
+                      />
+                    </FormField>
+                    <FormField label="Emissão da OS">
+                      <input
+                        type="date"
+                        value={pagamento.os_data_emissao}
+                        onChange={(e) => setPagamento((p) => ({ ...p, os_data_emissao: e.target.value }))}
+                        className={inputCls}
+                      />
+                    </FormField>
+                    <FormField label="Nº do recibo de pagamento">
+                      <input
+                        value={pagamento.recibo_numero}
+                        onChange={(e) => setPagamento((p) => ({ ...p, recibo_numero: e.target.value }))}
+                        className={inputCls}
+                        placeholder="Ex.: REC/2026/001"
+                      />
+                    </FormField>
+                    <FormField label="Emissão do recibo">
+                      <input
+                        type="date"
+                        value={pagamento.recibo_data_emissao}
+                        onChange={(e) => setPagamento((p) => ({ ...p, recibo_data_emissao: e.target.value }))}
+                        className={inputCls}
+                      />
+                    </FormField>
+                    <FormField label="Imposto a entregar ao Estado (Kz)" full>
+                      <NumeroInput
+                        value={pagamento.imposto_valor}
+                        onChange={(e) => setPagamento((p) => ({ ...p, imposto_valor: e.target.value }))}
+                        className={inputCls}
+                      />
+                    </FormField>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    Valor líquido a receber:{" "}
+                    <span className="font-semibold text-foreground">
+                      {formatKz(Math.max(0, (Number(pagamento.valor) || 0) - (Number(pagamento.imposto_valor) || 0)))}
+                    </span>
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         )}

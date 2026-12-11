@@ -31,7 +31,7 @@ import { listarContas } from "@/services/contasBancarias";
 import { buscarOrganizacao, buscarAgt } from "@/services/configuracoes";
 import { resumoTesouraria, listarMovimentos } from "@/services/tesouraria";
 import { podeAtual } from "@/lib/permissoes";
-import gerarPDF from "@/lib/faturacaoPdf";
+import gerarPDF, { gerarNotaEntregaPdf } from "@/lib/faturacaoPdf";
 import DespesaModal from "@/components/financeiro/DespesaModal";
 import CustosRateiosTab from "@/components/financeiro/CustosRateiosTab";
 
@@ -563,6 +563,9 @@ export default function FaturacaoPage() {
                         { icone: "visibility", rotulo: "Ver detalhes", onClick: () => abrirFatura(f) },
                         { icone: "download", rotulo: "Baixar PDF", onClick: () => gerarPDF(f, empresa, agtSoftware) },
                         ...(f.estado !== "cancelada"
+                          ? [{ icone: "local_shipping", rotulo: "Nota de Entrega", onClick: () => gerarNotaEntregaPdf(f, empresa) }]
+                          : []),
+                        ...(f.estado !== "cancelada"
                           ? [{ icone: "block", rotulo: "Anular", danger: true, onClick: () => { setAnularItem(f); setMotivoAnulacao(""); } }]
                           : []),
                       ]}
@@ -826,6 +829,11 @@ export default function FaturacaoPage() {
                       <Icon name="send" className="text-sm" /> Enviar à AGT
                     </Button>
                   </>
+                )}
+                {selectedFatura.estado !== "cancelada" && (
+                  <Button type="button" variant="outline" onClick={() => gerarNotaEntregaPdf(selectedFatura, empresa)}>
+                    <Icon name="local_shipping" className="text-sm" /> Nota de Entrega
+                  </Button>
                 )}
                 <Button type="button" variant="outline" onClick={() => gerarPDF(selectedFatura, empresa, agtSoftware)}><Icon name="download" className="text-sm" /> Baixar PDF</Button>
                 {selectedFatura.estado !== "cancelada" && (

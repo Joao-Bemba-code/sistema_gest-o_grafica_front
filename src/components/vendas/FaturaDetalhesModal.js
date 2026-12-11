@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/components/Toast";
 import { marcarPaga, buscarFatura, anexarFicheirosFatura, abrirAnexoFatura, removerAnexoFatura } from "@/services/faturacao";
 import { listarContas } from "@/services/contasBancarias";
-import gerarPDF from "@/lib/faturacaoPdf";
+import gerarPDF, { gerarNotaEntregaPdf } from "@/lib/faturacaoPdf";
 
 const metodos = {
   dinheiro: { label: "Dinheiro", icon: "payments" },
@@ -199,6 +199,11 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
           </div>
         )}
         <div className="w-full flex flex-wrap items-center justify-end gap-3 mt-3">
+          {f.estado !== "cancelada" && (
+            <Button type="button" variant="outline" onClick={() => gerarNotaEntregaPdf(f, empresa || {})}>
+              <Icon name="local_shipping" className="text-sm" /> Nota de Entrega
+            </Button>
+          )}
           <Button type="button" variant="outline" onClick={() => gerarPDF(f, empresa || {})}><Icon name="download" className="text-sm" /> Baixar PDF</Button>
           <Button type="button" onClick={onClose}>Fechar</Button>
         </div>

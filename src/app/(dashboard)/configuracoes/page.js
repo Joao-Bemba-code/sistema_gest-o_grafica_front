@@ -211,12 +211,15 @@ export default function ConfiguracoesPage() {
   };
 
   const handleAlterarSenha = async () => {
+    if (!senhaForm.senha_atual) { notificar("Indique a senha atual", "error"); return; }
+    if (!senhaForm.nova_senha || senhaForm.nova_senha.length < 8) { notificar("A nova senha deve ter pelo menos 8 caracteres", "error"); return; }
+    if (senhaForm.nova_senha !== senhaForm.confirmar_senha) { notificar("As senhas não coincidem", "error"); return; }
     try {
       await alterarSenha(senhaForm);
       notificar("Senha alterada com sucesso");
       setMostrarAlterarSenha(false);
       setSenhaForm({ senha_atual: "", nova_senha: "", confirmar_senha: "" });
-    } catch { notificar("Erro ao alterar senha", "error"); }
+    } catch (e) { notificar(e?.response?.data?.erro || "Erro ao alterar senha", "error"); }
   };
 
   const handleGerarPDF = async () => {

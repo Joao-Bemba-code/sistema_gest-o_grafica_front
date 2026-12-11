@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { listarFaturas, validarFatura, abrirAnexoFatura } from "@/services/faturacao";
+import { listarFaturas, validarFatura, abrirAnexoFatura, anexarFicheirosFatura } from "@/services/faturacao";
 import Icon from "@/components/Icon";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import { Button } from "@/components/ui/Button";
@@ -24,6 +24,7 @@ export default function AnaliseFaturasTab() {
   const [faturas, setFaturas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [validando, setValidando] = useState(null);
+  const [anexando, setAnexando] = useState(null);
 
   const carregar = async () => {
     try {
@@ -42,6 +43,22 @@ export default function AnaliseFaturasTab() {
     carregar();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleAnexar = async (f, e) => {
+    const ficheiros = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (!ficheiros.length) return;
+    setAnexando(f.id);
+    try {
+      await anexarFicheirosFatura(f.id, ficheiros);
+      addToast?.(`${ficheiros.length} documento(s) anexado(s) à fatura ${f.numero || f.id}`, "success");
+      await carregar();
+    } catch (err) {
+      addToast?.(err?.response?.data?.erro || "Erro ao anexar documento", "error");
+    } finally {
+      setAnexando(null);
+    }
+  };
 
   const handleValidar = async (f) => {
     setValidando(f.id);
@@ -112,6 +129,18 @@ export default function AnaliseFaturasTab() {
                       ) : (
                         <span className="text-muted-foreground">—</span>
                       )}
+                      <label className="mt-1 inline-flex cursor-pointer items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[10px] font-medium text-foreground hover:bg-muted/70">
+                        <Icon name="attach_file" className="text-[11px]" />
+                        {anexando === f.id ? "A enviar..." : "Anexar"}
+                        <input
+                          type="file"
+                          multiple
+                          accept=".pdf,.jpg,.jpeg,.png,.webp"
+                          className="hidden"
+                          disabled={anexando === f.id}
+                          onChange={(e) => handleAnexar(f, e)}
+                        />
+                      </label>
                     </td>
                     <td className="px-3 py-2 text-right">
                       <Button size="sm" onClick={() => handleValidar(f)} loading={validando === f.id}>

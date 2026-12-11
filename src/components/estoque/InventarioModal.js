@@ -13,7 +13,23 @@ import {
   normalizarFamilia,
   especificacoesObjeto,
 } from "@/lib/estoque";
-import { gerarRelatorioStockPDF } from "@/lib/estoquePdf";
+import { gerarInventarioStockPDF } from "@/lib/estoquePdf";
+import { useToast } from "@/components/Toast";
+
+const CHAVE_RASCUNHO = "kamgest.stock.inventario.rascunho";
+
+// Lê o rascunho guardado no browser. Nunca corre no servidor.
+function lerRascunho() {
+  if (typeof window === "undefined") return {};
+  try {
+    const bruto = window.localStorage.getItem(CHAVE_RASCUNHO);
+    if (!bruto) return {};
+    const dados = JSON.parse(bruto);
+    return dados && typeof dados.contagens === "object" ? dados.contagens : {};
+  } catch {
+    return {};
+  }
+}
 
 const categoriaDe = (m) => (m.categoria && m.categoria.nome) || especificacoesObjeto(m.especificacoes).categoria || "—";
 const familiaDe = (m) => {
@@ -24,8 +40,12 @@ const familiaDe = (m) => {
 // Inventário físico: o utilizador escreve a quantidade contada no armazém e o
 // sistema regista a diferença (entrada se contou mais, saída se contou menos).
 export default function InventarioModal({ open, onClose, materiais = [], categorias = [], org = {}, onGuardar }) {
+  const { addToast } = useToast();
   const [busca, setBusca] = useState("");
-  const [contagens, setContagens] = useState({});
+  // `rascunho` é a última contagem guardada; `contagens` é o que está no ecrã.
+  // Fechar sem guardar devolve o ecrã ao rascunho.
+  const [rascunho, setRascunho] = useState(lerRascunho);
+  const [contagens, setContagens] = useState(lerRascunho);
   const [guardando, setGuardando] = useState(false);
 
   const lista = useMemo(() => {
@@ -68,9 +88,22 @@ export default function InventarioModal({ open, onClose, materiais = [], categor
   const setContagem = (id, valor) => setContagens((p) => ({ ...p, [id]: valor }));
 
   const fechar = () => {
-    setContagens({});
+    setContagens(rascunho);
     setBusca("");
     onClose?.();
+  };
+
+  const guardarRascunho = () => {
+    try {
+      window.localStorage.setItem(
+        CHAVE_RASCUNHO,
+        JSON.stringify({ contagens, guardadoEm: new Date().toISOString() })
+      );
+      setRascunho(contagens);
+      addToast("Rascunho do inventário guardado", "success");
+    } catch {
+      addToast("Erro ao guardar o rascunho", "error");
+    }
   };
 
   const guardar = async () => {
@@ -82,7 +115,15 @@ export default function InventarioModal({ open, onClose, materiais = [], categor
     setGuardando(true);
     const ok = await onGuardar?.(ajustes);
     setGuardando(false);
-    if (ok) setContagens({});
+    if (ok) {
+      setContagens({});
+      setRascunho({});
+      try {
+        window.localStorage.removeItem(CHAVE_RASCUNHO);
+      } catch {
+        // sem rascunho guardado não há nada para limpar
+      }
+    }
   };
 
   const kpis = [
@@ -102,10 +143,13 @@ export default function InventarioModal({ open, onClose, materiais = [], categor
       size="full"
       footer={
         <>
-          <Button variant="outline" onClick={() => gerarRelatorioStockPDF(lista, categorias, org)}>
+          <Button variant="outline" onClick={() => gerarInventarioStockPDF(lista, contagens, org)}>
             <Icon name="picture_as_pdf" className="text-base" /> Exportar PDF
           </Button>
           <Button variant="outline" onClick={fechar}>Fechar</Button>
+          <Button variant="outline" onClick={guardarRascunho}>
+            <Icon name="save" className="text-base" /> Guardar rascunho
+          </Button>
           <Button onClick={guardar} loading={guardando} disabled={resumo.contados === 0}>
             <Icon name="fact_check" className="text-base" /> Guardar contagem
           </Button>
@@ -126,7 +170,7 @@ export default function InventarioModal({ open, onClose, materiais = [], categor
 
         <p className="flex items-start gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
           <Icon name="info" className="mt-0.5 shrink-0 text-base" />
-          Se contar mais do que o sistema indica, entra a diferença. Se contar menos, sai a diferença. O movimento fica com o motivo &quot;Inventário físico — acerto de contagem&quot;.
+          A contagem só muda o stock quando carregar em &quot;Guardar contagem&quot;. Pode guardar rascunho e continuar mais tarde.
         </p>
 
         <div className="flex flex-wrap items-center gap-2">

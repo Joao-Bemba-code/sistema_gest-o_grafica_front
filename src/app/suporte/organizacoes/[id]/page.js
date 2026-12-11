@@ -20,6 +20,8 @@ const PERFIS = [
   { valor: "admin", rotulo: "Administrador" },
   { valor: "gestao", rotulo: "Gestão" },
   { valor: "producao", rotulo: "Produção" },
+  { valor: "marketing", rotulo: "Técnico de Marketing" },
+  { valor: "financeiro", rotulo: "Financeiro" },
   { valor: "leitura", rotulo: "Leitura" },
 ];
 

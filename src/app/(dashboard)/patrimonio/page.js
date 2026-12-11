@@ -25,7 +25,6 @@ import {
   criar as criarBem,
   atualizar as atualizarBem,
   remover as removerBem,
-  eliminarCategoria as eliminarCategoriaBem,
 } from "@/services/bens";
 import { formatKz, toNum, inputCls } from "@/lib/estoque";
 import { cn } from "@/lib/utils";
@@ -40,6 +39,7 @@ import {
 import { gerarTermoGuardaPDF } from "@/lib/termoGuardaPdf";
 import TermoGuardaModal from "@/components/patrimonio/TermoGuardaModal";
 import TermoDevolucaoModal from "@/components/patrimonio/TermoDevolucaoModal";
+import InventarioBensModal from "@/components/patrimonio/InventarioBensModal";
 
 const ESTADOS = {
   ativo: { label: "Em uso", tom: "neutral", badge: "bg-success/10 text-success-ink" },
@@ -56,56 +56,25 @@ const OPCOES_ESTADO = [
 ];
 
 const CATEGORIAS_PADRAO = [
-  "Maquinaria e Equipamento Industrial",
-  "Equipamentos Informáticos",
-  "Equipamento Administrativo",
-  "Logística e Movimentação",
-  "Ferramentas e Instrumentais",
-  "Segurança e Proteção",
-  "Instalações e Benfeitorias",
-  "Comunicação",
   "Activos Intangíveis",
+  "Comunicação",
+  "Equipamento Administrativo",
+  "Equipamentos Informáticos",
+  "Ferramentas e Instrumentais",
+  "Instalações e Benfeitorias",
+  "Logística e Movimentação",
+  "Maquinaria e Equipamento Industrial",
   "Outros Activos",
+  "Segurança e Proteção",
 ];
-
-const CATEGORIA_ICONE = {
-  equipamentos: "precision_manufacturing",
-  equipamento: "precision_manufacturing",
-  mobiliario: "chair",
-  "mobiliário": "chair",
-  ferramentas: "handyman",
-  ferramenta: "handyman",
-  veiculos: "local_shipping",
-  "veículos": "local_shipping",
-  "maquinaria e equipamento industrial": "precision_manufacturing",
-  "equipamentos informáticos": "devices",
-  "equipamento administrativo": "chair",
-  "logística e movimentação": "local_shipping",
-  "ferramentas e instrumentais": "handyman",
-  "segurança e proteção": "shield",
-  "instalações e benfeitorias": "apartment",
-  "comunicação": "chat",
-  "activos intangíveis": "bolt",
-  "outros activos": "category",
-};
 
 // Vida útil estimada usada no cálculo da depreciação (método linear).
 const VIDA_UTIL_ANOS = 5;
-
-const tabClsBase =
-  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
-const tabClsAtiva = "bg-accent text-foreground";
-const tabClsInativa = "text-muted-foreground hover:bg-muted hover:text-foreground";
 
 function tituloCategoria(c) {
   const s = String(c || "").trim();
   if (!s) return "Sem categoria";
   return s.toUpperCase();
-}
-
-function iconeCategoria(c) {
-  const k = String(c || "").trim().toLowerCase();
-  return CATEGORIA_ICONE[k] || "category";
 }
 
 function anosDesde(data) {
@@ -141,9 +110,19 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
   const [form, setForm] = useState(() => bemParaForm(bem));
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
+  // A categoria é escolhida da lista fixa; se o bem vier de dados antigos
+  // com outra categoria, essa categoria mantém-se como opção.
+  const opcoesCategoria = useMemo(() => {
+    const lista = [...categorias];
+    const atual = String(form.categoria || "").trim();
+    if (atual && !lista.some((c) => c.toLowerCase() === atual.toLowerCase())) lista.push(atual);
+    return lista;
+  }, [categorias, form.categoria]);
+
   const submeter = (e) => {
     e.preventDefault();
     if (!form.nome.trim()) return;
+    if (!String(form.categoria || "").trim()) return;
     onConfirm({
       ...form,
       codigo: form.codigo.trim(),
@@ -192,12 +171,17 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
         )}
         <label className="flex flex-col gap-1">
           <span className="text-xs font-medium text-muted-foreground">Categoria</span>
-          <input list="bem-categorias" className={inputCls} value={form.categoria} onChange={(e) => set("categoria", e.target.value)} placeholder="Escreva ou escolha uma existente" />
-          <datalist id="bem-categorias">
-            {categorias.map((c) => (
-              <option key={c} value={tituloCategoria(c)} />
+          <select
+            className={inputCls}
+            value={form.categoria}
+            onChange={(e) => set("categoria", e.target.value)}
+            required
+          >
+            <option value="">Escolha uma categoria</option>
+            {opcoesCategoria.map((c) => (
+              <option key={c} value={tituloCategoria(c)}>{tituloCategoria(c)}</option>
             ))}
-          </datalist>
+          </select>
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-xs font-medium text-muted-foreground">Família</span>
@@ -288,7 +272,7 @@ export default function PatrimonioPage() {
   const [busca, setBusca] = useState("");
   const [formModal, setFormModal] = useState({ open: false, bem: null, sessao: 0, aGuardar: false });
   const [remocao, setRemocao] = useState({ open: false, bem: null, aRemover: false });
-  const [removerCategoria, setRemoverCategoria] = useState({ open: false, categoria: "", aRemover: false });
+  const [inventarioAberto, setInventarioAberto] = useState(false);
   const [infoTipo, setInfoTipo] = useState("");
   const [org, setOrg] = useState({});
   const [termos, setTermos] = useState([]);
@@ -461,18 +445,6 @@ export default function PatrimonioPage() {
     [devolucaoModal.termo, recarregar, addToast]
   );
 
-  const tabs = useMemo(() => {
-    return [
-      { id: "", label: "Todos", icon: "category", extra: false },
-      ...todasCategorias.map((c) => ({
-        id: c,
-        label: tituloCategoria(c),
-        icon: iconeCategoria(c),
-        extra: !CATEGORIAS_PADRAO.some((p) => p.toLowerCase() === c.toLowerCase()),
-      })),
-    ];
-  }, [todasCategorias]);
-
   const filtrarManutencao = useCallback(() => {
     setCategoriaAtiva("");
     setEstadoFiltro((v) => (v === "manutencao" ? "" : "manutencao"));
@@ -597,22 +569,6 @@ export default function PatrimonioPage() {
     }
   }, [remocao.bem, recarregar, addToast]);
 
-  const confirmarRemoverCategoria = useCallback(async () => {
-    const cat = removerCategoria.categoria;
-    if (!cat) return;
-    setRemoverCategoria((s) => ({ ...s, aRemover: true }));
-    try {
-      await eliminarCategoriaBem(cat);
-      await recarregar();
-      setCategoriaAtiva((c) => (c.toLowerCase() === cat.toLowerCase() ? "" : c));
-      addToast("Categoria eliminada com sucesso", "success");
-      setRemoverCategoria({ open: false, categoria: "", aRemover: false });
-    } catch (err) {
-      addToast(err.response?.data?.erro || "Erro ao eliminar a categoria", "error");
-      setRemoverCategoria((s) => ({ ...s, aRemover: false }));
-    }
-  }, [removerCategoria.categoria, recarregar, addToast]);
-
   const carregandoInicial = carregando && bens.length === 0;
   const vazio = !carregandoInicial && visiveis.length === 0;
   const temFiltro = Boolean(termo || estadoFiltro || categoriaAtiva);
@@ -625,6 +581,9 @@ export default function PatrimonioPage() {
           <p className="mt-1 text-xs font-medium text-muted-foreground">Equipamentos, mobiliário e manutenção.</p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => setInventarioAberto(true)}>
+            <Icon name="inventory" className="text-base" /> Inventário
+          </Button>
           <Button size="sm" variant="outline" onClick={() => setInfoTipo("historico")}>
             <Icon name="history" className="text-base" /> Histórico
           </Button>
@@ -695,35 +654,7 @@ export default function PatrimonioPage() {
       <Ledger rotulo="Património ledger">
         <LedgerHeader titulo="Bens" subtitulo={`${filtrados.length} de ${bens.length} bens`} />
 
-        <div className="flex flex-wrap items-center gap-1 px-4 pt-3">
-          {tabs.map((t) => (
-            <button
-              key={t.id || "todos"}
-              type="button"
-              onClick={() => setCategoriaAtiva(t.id)}
-              aria-pressed={categoriaAtiva.toLowerCase() === t.id.toLowerCase()}
-              className={`${tabClsBase} ${categoriaAtiva.toLowerCase() === t.id.toLowerCase() ? tabClsAtiva : tabClsInativa}`}
-            >
-              <Icon name={t.icon} className="text-base" /> {t.label}
-              {t.extra && podeEliminar && (
-                <span
-                  role="button"
-                  tabIndex={-1}
-                  title={`Eliminar a categoria "${t.label}"`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setRemoverCategoria({ open: true, categoria: t.id, aRemover: false });
-                  }}
-                  className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/30 hover:text-error-ink"
-                >
-                  <Icon name="close" className="text-[13px]" />
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 px-4 py-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 px-4 pt-3 pb-1.5">
           <select
             value={categoriaAtiva}
             onChange={(e) => setCategoriaAtiva(e.target.value)}
@@ -857,7 +788,7 @@ export default function PatrimonioPage() {
         key={`bem-${formModal.sessao}`}
         open={formModal.open}
         bem={formModal.bem}
-        categorias={todasCategorias}
+        categorias={CATEGORIAS_PADRAO}
         familias={familias}
         subfamilias={subfamilias}
         guardando={formModal.aGuardar}
@@ -874,15 +805,6 @@ export default function PatrimonioPage() {
         description={remocao.bem ? `Tem a certeza que deseja eliminar "${remocao.bem.nome}"?` : ""}
       />
 
-      <ConfirmDialog
-        open={removerCategoria.open}
-        onClose={() => setRemoverCategoria({ open: false, categoria: "", aRemover: false })}
-        onConfirm={confirmarRemoverCategoria}
-        loading={removerCategoria.aRemover}
-        title="Eliminar categoria"
-        description={removerCategoria.categoria ? `Tem a certeza que deseja eliminar a categoria "${String(removerCategoria.categoria).toUpperCase()}"? Os bens desta categoria ficam sem categoria.` : ""}
-      />
-
       <TermoGuardaModal
         key={`termo-${termoModal.sessao}`}
         open={termoModal.open}
@@ -890,6 +812,13 @@ export default function PatrimonioPage() {
         guardando={termoModal.aGuardar}
         onClose={() => setTermoModal((s) => ({ ...s, open: false }))}
         onConfirm={guardarTermo}
+      />
+
+      <InventarioBensModal
+        open={inventarioAberto}
+        onClose={() => setInventarioAberto(false)}
+        bens={bens}
+        org={org}
       />
 
       <TermoDevolucaoModal

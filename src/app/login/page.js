@@ -34,7 +34,11 @@ export default function LoginPage() {
       ? "/producao"
       : usuario?.perfil === "gestao"
         ? "/vendas"
-        : "/painel";
+        : usuario?.perfil === "marketing"
+          ? "/marketing"
+          : usuario?.perfil === "financeiro"
+            ? "/tesouraria?tab=financeiro"
+            : "/painel";
 
   const handleLogin = async (e) => {
     e.preventDefault();

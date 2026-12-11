@@ -5,6 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { logout } from "@/services/auth";
+import { alterarSenha } from "@/services/configuracoes";
+import { useToast } from "@/components/Toast";
+import Modal from "@/components/Modal";
+import { inputCls } from "@/lib/formClasses";
 import { getInitials, cn } from "@/lib/utils";
 import { podeAtual } from "@/lib/permissoes";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -20,6 +24,7 @@ import {
   LuChevronDown,
   LuSettings,
   LuLogOut,
+  LuLock,
   LuSun,
   LuMoon,
   LuCheckCheck,
@@ -74,9 +79,30 @@ function IconBtn({ className, ...props }) {
 export default function TopBar({ onOpenMenu = () => {}, onToggleColapso = () => {}, colapsado = false }) {
   const { usuario } = useAuth();
   const { dark, toggleTheme } = useTheme();
+  const { addToast } = useToast() || {};
   const pathname = usePathname();
   const [notifAberto, setNotifAberto] = useState(false);
   const [perfilAberto, setPerfilAberto] = useState(false);
+  const [modalSenha, setModalSenha] = useState(false);
+  const [senhaForm, setSenhaForm] = useState({ senha_atual: "", nova_senha: "", confirmar_senha: "" });
+  const [salvandoSenha, setSalvandoSenha] = useState(false);
+
+  const handleAlterarSenha = async () => {
+    if (!senhaForm.senha_atual) { addToast?.("Indique a senha atual", "error"); return; }
+    if (!senhaForm.nova_senha || senhaForm.nova_senha.length < 8) { addToast?.("A nova senha deve ter pelo menos 8 caracteres", "error"); return; }
+    if (senhaForm.nova_senha !== senhaForm.confirmar_senha) { addToast?.("As senhas não coincidem", "error"); return; }
+    setSalvandoSenha(true);
+    try {
+      await alterarSenha(senhaForm);
+      addToast?.("Senha alterada com sucesso", "success");
+      setModalSenha(false);
+      setSenhaForm({ senha_atual: "", nova_senha: "", confirmar_senha: "" });
+    } catch (e) {
+      addToast?.(e?.response?.data?.erro || "Erro ao alterar senha", "error");
+    } finally {
+      setSalvandoSenha(false);
+    }
+  };
   const { notificacoes, carregando, naoLidas, marcarLida, marcarTodasLidas } = useNotificacoes();
   const naoLidasIds = useMemo(() => new Set(naoLidas.map((n) => n.id)), [naoLidas]);
   const listaNotif = useMemo(
@@ -109,6 +135,7 @@ export default function TopBar({ onOpenMenu = () => {}, onToggleColapso = () => 
   }, [notifAberto, perfilAberto]);
 
   return (
+    <>
     <header className="sticky top-0 z-40 flex h-12 shrink-0 items-center border-b border-border bg-background px-3 sm:px-4">
       <CommandPalette />
 
@@ -274,6 +301,12 @@ export default function TopBar({ onOpenMenu = () => {}, onToggleColapso = () => 
                 </button>
                 <div className="my-1 h-px bg-border" />
                 <button
+                  onClick={() => { setPerfilAberto(false); setModalSenha(true); }}
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-foreground transition-colors hover:bg-accent"
+                >
+                  <LuLock className="h-4 w-4 text-muted-foreground" /> Alterar senha
+                </button>
+                <button
                   onClick={logout}
                   className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-error-ink transition-colors hover:bg-accent"
                 >
@@ -285,5 +318,26 @@ export default function TopBar({ onOpenMenu = () => {}, onToggleColapso = () => 
         </div>
       </div>
     </header>
+
+      <Modal open={modalSenha} onClose={() => setModalSenha(false)} title="Alterar senha" icon="lock" size="sm" centralizado>
+        <div className="space-y-3">
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Senha atual</label>
+            <input type="password" className={inputCls} value={senhaForm.senha_atual} onChange={(e) => setSenhaForm((p) => ({ ...p, senha_atual: e.target.value }))} placeholder="••••••••" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Nova senha</label>
+            <input type="password" className={inputCls} value={senhaForm.nova_senha} onChange={(e) => setSenhaForm((p) => ({ ...p, nova_senha: e.target.value }))} placeholder="Nova senha" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Confirmar senha</label>
+            <input type="password" className={inputCls} value={senhaForm.confirmar_senha} onChange={(e) => setSenhaForm((p) => ({ ...p, confirmar_senha: e.target.value }))} placeholder="Confirmar nova senha" />
+          </div>
+          <button type="button" onClick={handleAlterarSenha} disabled={salvandoSenha} className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50">
+            {salvandoSenha ? "A guardar..." : "Guardar"}
+          </button>
+        </div>
+      </Modal>
+    </>
   );
 }

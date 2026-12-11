@@ -120,16 +120,21 @@ export default async function gerarPDF(fatura, empresa = {}, agtSoftware = {}) {
     y += hPag + 8;
   } else {
     const estado = fatura.estado || "—";
+    // A fatura em análise ainda não é um documento emitido: o estado não pode
+    // aparecer no PDF entregue ao cliente.
+    const mostrarEstado = estado !== "em_analise";
     const corEst = corEstado[estado] || COR_MARCA_CINZA;
     doc.setFillColor(255, 255, 255);
-    doc.roundedRect(14, y, pw - 28, 24, 2.5, 2.5, "F");
+    doc.roundedRect(14, y, pw - 28, mostrarEstado ? 24 : 20, 2.5, 2.5, "F");
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.8);
     doc.setTextColor(...COR_MARCA_PRINCIPAL);
     doc.text("ESTADO DO PAGAMENTO", 20, y + 7);
-    doc.setFontSize(9);
-    doc.setTextColor(...corEst);
-    doc.text(`Estado: ${estado}`, 20, y + 14);
+    if (mostrarEstado) {
+      doc.setFontSize(9);
+      doc.setTextColor(...corEst);
+      doc.text(`Estado: ${estado}`, 20, y + 14);
+    }
     doc.setTextColor(...COR_MARCA_TEXTO);
     doc.setFont("helvetica", "normal");
     doc.text(`Valor pago: ${pagoFat > 0 ? formatKz(pagoFat) : "Kz 0"}`, pw - 20, y + 13, { align: "right" });
@@ -216,4 +221,55 @@ export default async function gerarPDF(fatura, empresa = {}, agtSoftware = {}) {
   doc.text(`Documento gerado por KAMGEST em ${formatarData(new Date())}`, pw / 2, ph - 9, { align: "center" });
 
   doc.save(`${tituloTipo(tipo).replace(/\s+/g, "_")}_${fatura.numero || fatura.id}.pdf`);
+}
+
+// Nota de entrega gerada a partir de uma fatura já registada: o cliente assina
+// a receção do material/serviços. Não substitui a fatura nem tem valor fiscal.
+export async function gerarNotaEntregaPdf(fatura, empresa = {}) {
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const pw = doc.internal.pageSize.getWidth();
+  const ph = doc.internal.pageSize.getHeight();
+  const cli = fatura.cliente || {};
+  const numero = `NE-${fatura.numero || fatura.id}`;
+
+  const { logo } = await desenharCabecalhoMarca(doc, {
+    titulo: "NOTA DE ENTREGA",
+    empresa,
+    direitos: [
+      `Nº: ${numero}`,
+      `Data: ${formatarData(new Date())}`,
+      fatura.numero ? `Fatura: ${fatura.numero}` : null,
+    ].filter(Boolean),
+  });
+  desenharMarcaDeAgua(doc, logo);
+
+  let y = 50;
+  y += caixaClienteMarca(doc, MARGEM, y, pw - MARGEM * 2, cli) + 8;
+
+  y = tituloSecaoMarca(doc, "Material e serviços a entregar", MARGEM, y) + 2;
+  const itens = Array.isArray(fatura.itens) ? fatura.itens : [];
+  doc.autoTable({
+    startY: y,
+    head: [["Descrição", "Qtd"]],
+    body: itens.length
+      ? itens.map((it) => [it.descricao || "—", String(it.quantidade ?? "")])
+      : [["Sem itens registados na fatura.", ""]],
+    ...TEMA_TABELA_MARCA,
+    tableWidth: pw - MARGEM * 2,
+    columnStyles: { 0: { halign: "left", fontStyle: "bold" }, 1: { halign: "center", cellWidth: 24 } },
+  });
+  y = doc.lastAutoTable.finalY + 10;
+
+  assinaturaMarca(doc, Math.max(y + 6, ph - 62), ["Assinatura do Responsável", "Assinatura de quem recebe"]);
+
+  doc.setFontSize(7);
+  doc.setTextColor(...COR_MARCA_CINZA);
+  doc.text(
+    `${(empresa.nome || "KAMGEST").toUpperCase()}   ·   ${empresa.email || "—"}   ·   ${empresa.telefone || "—"}`,
+    pw / 2,
+    ph - 9,
+    { align: "center" }
+  );
+
+  doc.save(`Nota_Entrega_${String(fatura.numero || fatura.id).replace(/[^\w-]+/g, "_")}.pdf`);
 }

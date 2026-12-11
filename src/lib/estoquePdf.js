@@ -556,6 +556,93 @@ export async function gerarRelatorioStockPDF(materiais = [], categorias = [], or
 }
 
 // ============================================================
+// INVENTÁRIO FÍSICO DE STOCK (folha de contagem)
+// Mostra o que o sistema diz, a contagem física e a diferença.
+// ============================================================
+export async function gerarInventarioStockPDF(materiais = [], contagens = {}, org = {}) {
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const { yInicio, logo } = await desenharCabecalhoMarca(doc, {
+    titulo: "Inventário de Stock",
+    empresa: org,
+    direitos: [`Emissão: ${formatarData(new Date())}`],
+  });
+  desenharMarcaDeAgua(doc, logo);
+
+  const contadaDe = (m) => {
+    const bruto = contagens[m.id];
+    if (bruto === undefined || String(bruto).trim() === "") return null;
+    const n = Number(bruto);
+    return Number.isFinite(n) ? n : null;
+  };
+
+  const linhas = materiais.map((m) => {
+    const controlado = m.mover_estoque !== false;
+    const sistema = controlado ? Number(m.quantidade) || 0 : null;
+    const contada = controlado ? contadaDe(m) : null;
+    const diff = contada === null || sistema === null ? null : Number((contada - sistema).toFixed(4));
+    return {
+      codigo: m.codigo || "—",
+      nome: m.nome || "—",
+      unidade: m.unidade || "un",
+      sistema,
+      contada,
+      diff,
+      valor: sistema === null ? 0 : sistema * (Number(m.custo_unit) || 0),
+    };
+  });
+
+  const contados = linhas.filter((l) => l.contada !== null).length;
+  const diferencas = linhas.filter((l) => l.diff !== null && l.diff !== 0).length;
+  const valor = linhas.reduce((s, l) => s + l.valor, 0);
+
+  let y = desenharKpisMarca(doc, yInicio + 3, [
+    { label: "Artigos", value: String(linhas.length) },
+    { label: "Contados", value: String(contados) },
+    { label: "Com diferença", value: String(diferencas) },
+    { label: "Valor de stock", value: formatKz(valor) },
+  ]);
+
+  y = tituloSecaoMarca(doc, "Folha de contagem", MARGEM_MARCA, y) + 4;
+
+  autoTable(doc, {
+    startY: y,
+    head: [["Código", "Artigo", "Unid.", "No sistema", "Contagem física", "Diferença", "Valor"]],
+    body: linhas.map((l) => [
+      l.codigo,
+      l.nome,
+      l.unidade,
+      l.sistema === null ? "Não controlado" : formatNumero(l.sistema),
+      l.contada === null ? "—" : formatNumero(l.contada),
+      l.diff === null ? "—" : `${l.diff > 0 ? "+" : ""}${formatNumero(l.diff)}`,
+      formatKz(l.valor),
+    ]),
+    foot: [[
+      { content: "TOTAL", colSpan: 4, styles: { fontStyle: "bold" } },
+      { content: `${contados} contados`, styles: { fontStyle: "bold", halign: "right" } },
+      { content: String(diferencas), styles: { fontStyle: "bold", halign: "right" } },
+      { content: formatKz(valor), styles: { fontStyle: "bold", halign: "right" } },
+    ]],
+    ...TEMA_TABELA_MARCA,
+    tableWidth: LARGURA_UTIL_MARCA,
+    styles: { ...TEMA_TABELA_MARCA.styles, fontSize: 7.5 },
+    headStyles: { ...TEMA_TABELA_MARCA.headStyles, fontSize: 7.5 },
+    footStyles: {
+      fillColor: COR_MARCA_FUNDO,
+      textColor: COR_MARCA_PRINCIPAL,
+      fontStyle: "bold",
+      fontSize: 7.8,
+    },
+    columnStyles: colunasProporcionaisMarca(
+      [1.2, 2.8, 0.7, 1.1, 1.3, 1.1, 1.4],
+      { 2: { halign: "center" }, 3: { halign: "right" }, 4: { halign: "right" }, 5: { halign: "right" }, 6: { halign: "right" } }
+    ),
+  });
+
+  finalizarComRodapeMarca(doc);
+  doc.save(`Inventario_Stock_${new Date().toISOString().slice(0, 10)}.pdf`);
+}
+
+// ============================================================
 // RELATÓRIO DE CADASTROS
 // ============================================================
 export async function gerarRelatorioCadastrosPDF(clientes = [], org = {}, filtro = "todos") {
