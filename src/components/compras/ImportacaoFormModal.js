@@ -17,6 +17,16 @@ export const ESTADOS_IMPORTACAO = [
   { valor: "cancelado", label: "Cancelado" },
 ];
 
+// Fase do processo, para mostrar as secções já alcançadas.
+const FASE_ESTADO = {
+  encomendada: 0,
+  em_transito: 1,
+  em_desalfandegamento: 2,
+  desalfandegado: 3,
+  concluida: 4,
+  cancelado: 0,
+};
+
 // Canal de conferência da alfândega (ASYCUDA World).
 export const CANAIS_CONFERENCIA = [
   { valor: "pendente", label: "Ainda sem canal" },
@@ -25,6 +35,9 @@ export const CANAIS_CONFERENCIA = [
   { valor: "amarelo", label: "Amarelo — conferência documental" },
   { valor: "vermelho", label: "Vermelho — verificação física" },
 ];
+
+// Incoterms usados nas compras de importação.
+export const INCOTERMS = ["FOB", "CIF", "CFR", "EXW", "FCA", "DAP"];
 
 export const DOCUMENTOS_IMPORTACAO = [
   { chave: "fatura_comercial_packing", label: "Fatura comercial e packing list" },
@@ -53,8 +66,14 @@ function formVazio() {
     transitario: "",
     estado: "encomendada",
     fatura_proforma: "",
-    incoterm: "CIF Luanda",
+    fatura_comercial: "",
+    incoterm: "CIF",
     bl_awb: "",
+    cnca: "",
+    data_envio: "",
+    data_prevista_chegada: "",
+    frete: "",
+    seguro: "",
     du_numero: "",
     manifesto_numero: "",
     data_chegada: "",
@@ -75,12 +94,19 @@ function formVazio() {
     data_saida: "",
     moeda: "EUR",
     cambio: "1",
-    valor_cif_moeda: "",
+    data_cambio_bna: "",
+    valor_mercadoria_moeda: "",
     composicao_despachante: "repartido",
     despesas_aduancias: "",
     honorarios_despachante: "",
     armazenagem_transporte: "",
     documentos: { ...DOCS_VAZIOS },
+    rececao_confirmada: false,
+    data_rececao_fisica: "",
+    recebido_por: "",
+    armazem_entrada: "",
+    estado_conferencia: "conforme",
+    motivo_divergencia: "",
     observacoes: "",
     data_processo: hojeISO(),
   };
@@ -106,8 +132,14 @@ function formDoProcesso(p) {
     transitario: p.transitario || "",
     estado: p.estado || "encomendada",
     fatura_proforma: p.fatura_proforma || "",
+    fatura_comercial: p.fatura_comercial || "",
     incoterm: p.incoterm || "",
     bl_awb: p.bl_awb || "",
+    cnca: p.cnca || "",
+    data_envio: p.data_envio ? String(p.data_envio).slice(0, 10) : "",
+    data_prevista_chegada: p.data_prevista_chegada ? String(p.data_prevista_chegada).slice(0, 10) : "",
+    frete: p.frete ? String(p.frete) : "",
+    seguro: p.seguro ? String(p.seguro) : "",
     du_numero: p.du_numero || "",
     manifesto_numero: p.manifesto_numero || "",
     data_chegada: p.data_chegada ? String(p.data_chegada).slice(0, 10) : "",
@@ -128,19 +160,58 @@ function formDoProcesso(p) {
     data_saida: p.data_saida ? String(p.data_saida).slice(0, 10) : "",
     moeda: p.moeda || "EUR",
     cambio: p.cambio != null ? String(p.cambio) : "1",
-    valor_cif_moeda: p.valor_cif_moeda ? String(p.valor_cif_moeda) : "",
+    data_cambio_bna: p.data_cambio_bna ? String(p.data_cambio_bna).slice(0, 10) : "",
+    // Processos antigos só têm o CIF guardado.
+    valor_mercadoria_moeda: p.valor_mercadoria_moeda
+      ? String(p.valor_mercadoria_moeda)
+      : p.valor_cif_moeda
+        ? String(p.valor_cif_moeda)
+        : "",
     composicao_despachante: composicaoDoProcesso(p),
     despesas_aduancias: p.despesas_aduancias ? String(p.despesas_aduancias) : "",
     honorarios_despachante: p.honorarios_despachante ? String(p.honorarios_despachante) : "",
     armazenagem_transporte: p.armazenagem_transporte ? String(p.armazenagem_transporte) : "",
     documentos: { ...DOCS_VAZIOS, ...(p.documentos || {}) },
+    rececao_confirmada: !!p.rececao_confirmada,
+    data_rececao_fisica: p.data_rececao_fisica ? String(p.data_rececao_fisica).slice(0, 10) : "",
+    recebido_por: p.recebido_por || "",
+    armazem_entrada: p.armazem_entrada || "",
+    estado_conferencia: p.estado_conferencia || "conforme",
+    motivo_divergencia: p.motivo_divergencia || "",
     observacoes: p.observacoes || "",
     data_processo: p.data_processo ? String(p.data_processo).slice(0, 10) : hojeISO(),
   };
 }
 
+function kz(v) {
+  return Math.round(toNum(v)).toLocaleString("pt-AO");
+}
+
+// Quantidades por item, com a conferência guardada (se existir).
+function itensConferenciaDe(p) {
+  const base = Array.isArray(p?.itens) ? p.itens : [];
+  const salvas = Array.isArray(p?.conferencia_itens) ? p.conferencia_itens : [];
+  return base.map((it) => {
+    const salva = salvas.find((c) => Number(c.pedido_item_id) === Number(it.id));
+    return {
+      pedido_item_id: it.id,
+      material_nome: it.material_nome || "",
+      unidade: it.unidade || "un",
+      quantidade_encomendada: Number(it.quantidade) || 0,
+      quantidade_recebida: salva ? Number(salva.quantidade_recebida) : Number(it.quantidade) || 0,
+    };
+  });
+}
+
+function dataHora(v) {
+  if (!v) return "—";
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? "—" : d.toLocaleString("pt-AO");
+}
+
 export default function ImportacaoFormModal({ open, onClose, processo, pedidos = [], fornecedores = [], onConfirm }) {
   const [form, setForm] = useState(() => formDoProcesso(processo));
+  const [conferencia, setConferencia] = useState(() => itensConferenciaDe(processo));
   const [erro, setErro] = useState("");
   const [submetendo, setSubmetendo] = useState(false);
 
@@ -156,22 +227,40 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
   const fornecedorEscolhido = fornecedoresLista.find((f) => String(f.id) === String(form.fornecedor_id || "")) || null;
   const despachantes = fornecedoresLista.filter((f) => Boolean(f.despachante_aduaneiro));
 
+  const fase = FASE_ESTADO[form.estado] ?? 0;
+  // Depois de lançar a entrada no stock, só as observações ficam editáveis.
+  const bloqueadoStock = !!processo?.estoque_lancado;
+
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const setDoc = (k, v) => setForm((f) => ({ ...f, documentos: { ...f.documentos, [k]: v } }));
 
-  const valorKz = toNum(form.valor_cif_moeda) * (toNum(form.cambio) || 1);
+  // FOB: frete e seguro ainda não estão na fatura. CIF: já estão.
+  const fob = /^FOB/i.test(String(form.incoterm || "").trim());
+  const mercadoria = toNum(form.valor_mercadoria_moeda);
+  const frete = toNum(form.frete);
+  const seguro = toNum(form.seguro);
+  const cambio = toNum(form.cambio) || 1;
+  const cifMoeda = fob ? mercadoria + frete + seguro : mercadoria;
+  const valorKz = cifMoeda * cambio;
   // Valor que vai ao despachante: so as partes escolhidas no seletor.
   const despesasDespachante = form.composicao_despachante === "honorarios" ? 0 : toNum(form.despesas_aduancias);
   const honorariosServico = form.composicao_despachante === "despesas" ? 0 : toNum(form.honorarios_despachante);
-  const totalDespachante = despesasDespachante + honorariosServico;
+  // Na encomenda o pagamento ao despachante ainda nao existe.
+  const totalDespachante = form.estado === "encomendada" ? 0 : despesasDespachante + honorariosServico;
   // Encargos da AGT que entram no custo nacionalizado.
   const totalEncargos =
     toNum(form.direitos_aduaneiros) +
     toNum(form.emolumentos) +
     toNum(form.iva_importacao) +
     toNum(form.impostos_especiais);
-  const custoTotal =
-    valorKz + totalEncargos + totalDespachante + toNum(form.armazenagem_transporte) + toNum(form.taxas_terminal);
+  const armazenagem = toNum(form.armazenagem_transporte);
+  const taxasTerminal = toNum(form.taxas_terminal);
+  const custoTotal = valorKz + totalEncargos + totalDespachante + armazenagem + taxasTerminal;
+  // Conferência: total recebido e custo desembarcado por unidade.
+  const totalRecebido = conferencia.reduce((s, c) => s + toNum(c.quantidade_recebida), 0);
+  const custoUnitDesembarcado = totalRecebido > 0 ? custoTotal / totalRecebido : 0;
+  const setQtdRecebida = (id, v) =>
+    setConferencia((cs) => cs.map((c) => (c.pedido_item_id === id ? { ...c, quantidade_recebida: v } : c)));
 
   const confirmar = async () => {
     setErro("");
@@ -188,8 +277,46 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
       return;
     }
     if (!toNum(form.cambio)) {
-      setErro("A taxa de câmbio deve ser maior que zero");
+      setErro("A taxa de câmbio do BNA deve ser maior que zero");
       return;
+    }
+    if (fase >= 1 && !String(form.bl_awb || "").trim()) {
+      setErro("Indique o BL ou AWB do embarque para avançar o processo");
+      return;
+    }
+    if (fase >= 2 && mercadoria <= 0) {
+      setErro("Indique o valor da mercadoria da fatura proforma");
+      return;
+    }
+    // Depois da entrada no stock, só as observações podem ser alteradas.
+    if (processo?.estoque_lancado) {
+      setSubmetendo(true);
+      const ok = await onConfirm({ observacoes: form.observacoes });
+      setSubmetendo(false);
+      if (ok) onClose();
+      return;
+    }
+    if (form.estado === "concluida") {
+      if (!form.rececao_confirmada) {
+        setErro("Confirme a receção física no armazém antes de concluir");
+        return;
+      }
+      if (!form.data_rececao_fisica) {
+        setErro("Indique a data da receção física no armazém");
+        return;
+      }
+      if (conferencia.length > 0 && totalRecebido <= 0) {
+        setErro("Indique as quantidades recebidas na conferência");
+        return;
+      }
+      if (!["conforme", "com_divergencia"].includes(form.estado_conferencia)) {
+        setErro("Indique o estado da conferência de quantidades");
+        return;
+      }
+      if (form.estado_conferencia === "com_divergencia" && !String(form.motivo_divergencia || "").trim()) {
+        setErro("Indique o motivo ou o tratamento da divergência");
+        return;
+      }
     }
     setSubmetendo(true);
     const ok = await onConfirm({
@@ -199,8 +326,13 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
       transitario: form.transitario,
       estado: form.estado,
       fatura_proforma: form.fatura_proforma,
+      fatura_comercial: form.fatura_comercial,
       incoterm: form.incoterm,
       bl_awb: form.bl_awb,
+      cnca: form.cnca,
+      data_envio: form.data_envio || null,
+      frete,
+      seguro,
       du_numero: form.du_numero,
       manifesto_numero: form.manifesto_numero,
       data_chegada: form.data_chegada || null,
@@ -216,17 +348,31 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
       canal_conferencia: form.canal_conferencia,
       nota_desalfandegamento: form.nota_desalfandegamento,
       data_desalfandegamento: form.data_desalfandegamento || null,
-      taxas_terminal: toNum(form.taxas_terminal),
+      taxas_terminal: taxasTerminal,
       nota_saida: form.nota_saida,
       data_saida: form.data_saida || null,
       moeda: form.moeda,
-      cambio: toNum(form.cambio),
-      valor_cif_moeda: toNum(form.valor_cif_moeda),
+      cambio,
+      data_cambio_bna: form.data_cambio_bna || null,
+      valor_mercadoria_moeda: mercadoria,
       despesas_aduancias: despesasDespachante,
       honorarios_despachante: honorariosServico,
-      armazenagem_transporte: toNum(form.armazenagem_transporte),
+      armazenagem_transporte: armazenagem,
       documentos: form.documentos,
+      rececao_confirmada: !!form.rececao_confirmada,
+      data_rececao_fisica: form.data_rececao_fisica || null,
+      recebido_por: form.recebido_por,
+      armazem_entrada: form.armazem_entrada,
+      estado_conferencia: form.estado_conferencia,
+      motivo_divergencia: form.motivo_divergencia,
+      conferencia_itens: conferencia.map((c) => ({
+        pedido_item_id: c.pedido_item_id,
+        material_nome: c.material_nome,
+        quantidade_encomendada: toNum(c.quantidade_encomendada),
+        quantidade_recebida: toNum(c.quantidade_recebida),
+      })),
       observacoes: form.observacoes,
+      data_prevista_chegada: form.data_prevista_chegada || null,
       data_processo: form.data_processo || null,
     });
     setSubmetendo(false);
@@ -251,7 +397,7 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
       }
     >
       <div className="space-y-6">
-        {form.estado === "desalfandegado" && (
+        {form.estado !== "encomendada" && (
           <FormField label="Estado do processo">
             <select className={inputCls} value={form.estado} onChange={(e) => set("estado", e.target.value)}>
               {ESTADOS_IMPORTACAO.map((e) => (
@@ -261,342 +407,612 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
           </FormField>
         )}
 
-        {form.estado !== "desalfandegado" && (
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">1. Identificação do processo</h3>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Ordem de compra (OC)" obrigatorio>
-              <select className={inputCls} value={form.pedido_id} onChange={(e) => {
-                const id = e.target.value;
-                const pedido = (pedidos || []).find((p) => String(p.id) === id);
-                // A OC ja traz o fornecedor: escolhe-o no cadastro pelo id e, se
-                // faltar, pelo nome. Assim o fornecedor fica preenchido sozinho.
-                const doCadastro = pedido?.fornecedor_id
-                  ? fornecedoresLista.find((f) => String(f.id) === String(pedido.fornecedor_id))
-                  : fornecedoresLista.find(
-                    (f) => String(f.nome || "").trim().toLowerCase() === String(pedido?.fornecedor_nome || "").trim().toLowerCase()
-                  );
-                // O valor da mercadoria vem da encomenda: moeda e valor total.
-                const moedaPedido = pedido?.moeda || f.moeda || "AOA";
-                setForm((f) => ({
-                  ...f,
-                  pedido_id: id,
-                  fatura_proforma: pedido?.numero || "",
-                  fornecedor_id: !id ? f.fornecedor_id : doCadastro ? String(doCadastro.id) : "",
-                  fornecedor_internacional: !id ? f.fornecedor_internacional : (doCadastro?.nome || pedido?.fornecedor_nome || ""),
-                  moeda: !id ? f.moeda : moedaPedido,
-                  // Encomendas de importação não têm preço: o valor CIF é escrito aqui.
-                  valor_cif_moeda: !id
-                    ? f.valor_cif_moeda
-                    : (toNum(pedido?.total) > 0 ? String(pedido.total) : ""),
-                  cambio: !id ? f.cambio : (pedido?.cambio != null && Number(pedido.cambio) > 0 ? String(pedido.cambio) : (moedaPedido === "AOA" ? "1" : (f.cambio || "1"))),
-                }));
-              }}>
-                <option value="">Selecione a ordem de compra</option>
-                {pedidosElegiveis.map((p) => (
-                  <option key={p.id} value={String(p.id)}>
-                    {p.numero} — {p.fornecedor_nome}
-                  </option>
-                ))}
-              </select>
-              {pedidosElegiveis.length === 0 && (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Não há ordens de compra aprovadas. Aprove a encomenda na aba Encomendas primeiro.
-                </p>
-              )}
-              {(() => {
-                const p = (pedidos || []).find((x) => String(x.id) === String(form.pedido_id || ""));
-                return p?.importacao && !form.valor_cif_moeda ? (
-                  <p className="mt-1 text-xs text-info-ink">
-                    Esta encomenda não tem preço. Indique aqui o valor da mercadoria (CIF).
-                  </p>
-                ) : null;
-              })()}
-            </FormField>
-            <FormField label="Estado do processo">
-              <select className={inputCls} value={form.estado} onChange={(e) => set("estado", e.target.value)}>
-                {ESTADOS_IMPORTACAO.map((e) => (
-                  <option key={e.valor} value={e.valor}>{e.label}</option>
-                ))}
-              </select>
-              {(form.estado === "desalfandegado" || form.estado === "concluida") && (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Preencha a secção 3 (desalfandegamento) antes de guardar.
-                </p>
-              )}
-            </FormField>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Fornecedor (nacional ou internacional)" obrigatorio>
-              <select className={inputCls} value={form.fornecedor_id}
-                onChange={(e) => {
+        {form.estado === "encomendada" && (
+        <>
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground">1. Identificação do processo</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Ordem de compra (OC)" obrigatorio>
+                <select className={inputCls} value={form.pedido_id} onChange={(e) => {
                   const id = e.target.value;
-                  const f = fornecedoresLista.find((x) => String(x.id) === id);
-                  setForm((atual) => ({ ...atual, fornecedor_id: id, fornecedor_internacional: f?.nome || "" }));
+                  const pedido = (pedidos || []).find((p) => String(p.id) === id);
+                  const doCadastro = pedido?.fornecedor_id
+                    ? fornecedoresLista.find((f) => String(f.id) === String(pedido.fornecedor_id))
+                    : fornecedoresLista.find(
+                      (f) => String(f.nome || "").trim().toLowerCase() === String(pedido?.fornecedor_nome || "").trim().toLowerCase()
+                    );
+                  const moedaPedido = pedido?.moeda || "AOA";
+                  setForm((f) => ({
+                    ...f,
+                    pedido_id: id,
+                    fatura_proforma: pedido?.numero || "",
+                    fornecedor_id: !id ? f.fornecedor_id : doCadastro ? String(doCadastro.id) : "",
+                    fornecedor_internacional: !id ? f.fornecedor_internacional : (doCadastro?.nome || pedido?.fornecedor_nome || ""),
+                    moeda: !id ? f.moeda : moedaPedido,
+                    valor_mercadoria_moeda: !id
+                      ? f.valor_mercadoria_moeda
+                      : (toNum(pedido?.total) > 0 ? String(pedido.total) : ""),
+                    cambio: !id ? f.cambio : (pedido?.cambio != null && Number(pedido.cambio) > 0 ? String(pedido.cambio) : (moedaPedido === "AOA" ? "1" : (f.cambio || "1"))),
+                  }));
                 }}>
-                <option value="">Selecione o fornecedor</option>
-                {fornecedoresLista.map((f) => (
-                  <option key={f.id} value={String(f.id)}>
-                    {f.nome}
-                    {f.ambito === "internacional" ? ` — Internacional${f.pais ? ` (${f.pais})` : ""}` : " — Nacional"}
-                  </option>
-                ))}
-              </select>
-              {fornecedoresLista.length === 0 && (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Ainda não há fornecedores. Cadastre em Compras › Fornecedores.
-                </p>
-              )}
-              {fornecedorEscolhido?.ambito === "internacional" && (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {fornecedorEscolhido.pais
-                    ? `Fornecedor internacional · País de origem: ${fornecedorEscolhido.pais}`
-                    : "Fornecedor internacional sem país de origem no cadastro."}
-                </p>
-              )}
-            </FormField>
-            <FormField label="Despachante aduaneiro / transitário">
-              <input className={inputCls} list="lista-despachantes" value={form.transitario}
-                onChange={(e) => set("transitario", e.target.value)}
-                placeholder="Ex.: Portocargo & Cargo Center" />
-              <datalist id="lista-despachantes">
-                {despachantes.map((d) => (
-                  <option key={d.id} value={d.nome} />
-                ))}
-              </datalist>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Escolha um despachante do cadastro ou escreva outro nome.
-              </p>
-            </FormField>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Fatura proforma (n.º da encomenda)">
-              <input className={`${inputCls} bg-muted/50`} value={form.fatura_proforma} readOnly
-                placeholder="Escolha a encomenda" />
-              <p className="mt-1 text-xs text-muted-foreground">
-                O n.º da fatura proforma é o mesmo da encomenda.
-              </p>
-            </FormField>
-            <FormField label="Incoterm">
-              <input className={inputCls} value={form.incoterm}
-                onChange={(e) => set("incoterm", e.target.value)}
-                placeholder="Ex.: CIF Luanda" />
-            </FormField>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <FormField label="Bill of Lading / AWB">
-              <input className={inputCls} value={form.bl_awb}
-                onChange={(e) => set("bl_awb", e.target.value)}
-                placeholder="Ex.: MSKU94810224" />
-            </FormField>
-            <FormField label="N.º DU / licenciamento">
-              <input className={inputCls} value={form.du_numero}
-                onChange={(e) => set("du_numero", e.target.value)}
-                placeholder="Ex.: DU-2026-0041982-AO" />
-            </FormField>
-            <FormField label="Data do processo">
-              <input type="date" className={inputCls} value={form.data_processo}
-                onChange={(e) => set("data_processo", e.target.value)} />
-            </FormField>
-          </div>
-        </section>
-        )}
-
-        {form.estado !== "desalfandegado" && (
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">2. Estrutura de custos (landed cost)</h3>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <FormField label="Moeda">
-              <select className={inputCls} value={form.moeda} onChange={(e) => set("moeda", e.target.value)}>
-                <option value="EUR">EUR — Euro</option>
-                <option value="USD">USD — Dólar</option>
-                <option value="AOA">AOA — Kwanza</option>
-              </select>
-            </FormField>
-            <FormField label="Taxa de câmbio">
-              <NumeroInput className={inputCls} value={form.cambio} onChange={(e) => set("cambio", e.target.value)} placeholder="0" />
-            </FormField>
-            <FormField label="Valor mercadoria CIF">
-              <NumeroInput className={inputCls} value={form.valor_cif_moeda} onChange={(e) => set("valor_cif_moeda", e.target.value)} placeholder="0" />
-            </FormField>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Armazenagem e transporte">
-              <NumeroInput className={inputCls} value={form.armazenagem_transporte} onChange={(e) => set("armazenagem_transporte", e.target.value)} placeholder="0" />
-            </FormField>
-          </div>
-          <div className="space-y-3 rounded-lg border border-border p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-sm font-medium text-foreground">Pagamento ao despachante (Kz)</p>
-                <p className="text-xs text-muted-foreground">
-                  O valor reparte-se em despesas aduaneiras (reembolsos) e honorários pelo serviço.
-                </p>
-              </div>
-              <p className="text-base font-semibold tabular-nums text-foreground">
-                {Math.round(totalDespachante).toLocaleString("pt-AO")} Kz
-              </p>
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <FormField label="Repartição do honorário">
-                <select className={inputCls} value={form.composicao_despachante}
-                  onChange={(e) => set("composicao_despachante", e.target.value)}>
-                  <option value="repartido">Repartido (despesas + honorários)</option>
-                  <option value="despesas">Só despesas aduaneiras (reembolsos)</option>
-                  <option value="honorarios">Só honorários do despachante (serviço)</option>
+                  <option value="">Selecione a ordem de compra</option>
+                  {pedidosElegiveis.map((p) => (
+                    <option key={p.id} value={String(p.id)}>
+                      {p.numero} — {p.fornecedor_nome}
+                    </option>
+                  ))}
+                </select>
+                {pedidosElegiveis.length === 0 && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Não há ordens de compra aprovadas. Aprove a encomenda na aba Encomendas primeiro.
+                  </p>
+                )}
+              </FormField>
+              <FormField label="Estado do processo">
+                <select className={inputCls} value={form.estado} onChange={(e) => set("estado", e.target.value)}>
+                  {ESTADOS_IMPORTACAO.map((e) => (
+                    <option key={e.valor} value={e.valor}>{e.label}</option>
+                  ))}
                 </select>
               </FormField>
-              {form.composicao_despachante !== "honorarios" && (
-                <FormField label="Despesas aduaneiras — reembolsos (Kz)">
-                  <NumeroInput className={inputCls} value={form.despesas_aduancias} onChange={(e) => set("despesas_aduancias", e.target.value)} placeholder="0" />
-                </FormField>
-              )}
-              {form.composicao_despachante !== "despesas" && (
-                <FormField label="Honorários do serviço (Kz)">
-                  <NumeroInput className={inputCls} value={form.honorarios_despachante} onChange={(e) => set("honorarios_despachante", e.target.value)} placeholder="0" />
-                </FormField>
-              )}
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Fornecedor (nacional ou internacional)" obrigatorio>
+                <select className={inputCls} value={form.fornecedor_id}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    const f = fornecedoresLista.find((x) => String(x.id) === id);
+                    setForm((atual) => ({ ...atual, fornecedor_id: id, fornecedor_internacional: f?.nome || "" }));
+                  }}>
+                  <option value="">Selecione o fornecedor</option>
+                  {fornecedoresLista.map((f) => (
+                    <option key={f.id} value={String(f.id)}>
+                      {f.nome}
+                      {f.ambito === "internacional" ? ` — Internacional${f.pais ? ` (${f.pais})` : ""}` : " — Nacional"}
+                    </option>
+                  ))}
+                </select>
+                {fornecedoresLista.length === 0 && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Ainda não há fornecedores. Cadastre em Compras › Fornecedores.
+                  </p>
+                )}
+                {fornecedorEscolhido?.ambito === "internacional" && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {fornecedorEscolhido.pais
+                      ? `Fornecedor internacional · País de origem: ${fornecedorEscolhido.pais}`
+                      : "Fornecedor internacional sem país de origem no cadastro."}
+                  </p>
+                )}
+              </FormField>
+              <FormField label="Despachante aduaneiro / transitário">
+                <input className={inputCls} list="lista-despachantes" value={form.transitario}
+                  onChange={(e) => set("transitario", e.target.value)}
+                  placeholder="Ex.: Portocargo & Cargo Center" />
+                <datalist id="lista-despachantes">
+                  {despachantes.map((d) => (
+                    <option key={d.id} value={d.nome} />
+                  ))}
+                </datalist>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Escolha um despachante do cadastro ou escreva outro nome.
+                </p>
+              </FormField>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <FormField label="Fatura proforma (n.º da encomenda)">
+                <input className={`${inputCls} bg-muted/50`} value={form.fatura_proforma} readOnly
+                  placeholder="Escolha a encomenda" />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  O n.º da fatura proforma é o mesmo da encomenda.
+                </p>
+              </FormField>
+              <FormField label="Incoterm">
+                <input className={inputCls} value={form.incoterm}
+                  onChange={(e) => set("incoterm", e.target.value)}
+                  placeholder="Ex.: CIF Luanda" />
+              </FormField>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="N.º DU / licenciamento">
+                <input className={inputCls} value={form.du_numero}
+                  onChange={(e) => set("du_numero", e.target.value)}
+                  placeholder="Ex.: DU-2026-0041982-AO" />
+              </FormField>
+              <FormField label="Data do processo">
+                <input type="date" className={inputCls} value={form.data_processo}
+                  onChange={(e) => set("data_processo", e.target.value)} />
+              </FormField>
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground">2. Estrutura de custos (landed cost)</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <FormField label="Moeda">
+                <select className={inputCls} value={form.moeda} onChange={(e) => set("moeda", e.target.value)}>
+                  <option value="EUR">EUR — Euro</option>
+                  <option value="USD">USD — Dólar</option>
+                  <option value="AOA">AOA — Kwanza</option>
+                </select>
+              </FormField>
+              <FormField label="Taxa de câmbio">
+                <NumeroInput className={inputCls} value={form.cambio} onChange={(e) => set("cambio", e.target.value)} placeholder="0" />
+              </FormField>
+              <FormField label="Valor mercadoria CIF">
+                <NumeroInput className={inputCls} value={form.valor_mercadoria_moeda} onChange={(e) => set("valor_mercadoria_moeda", e.target.value)} placeholder="0" />
+              </FormField>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Armazenagem e transporte">
+                <NumeroInput className={inputCls} value={form.armazenagem_transporte} onChange={(e) => set("armazenagem_transporte", e.target.value)} placeholder="0" />
+              </FormField>
+            </div>
+            <div className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-muted/40 p-3 sm:grid-cols-2">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Valor CIF em Kwanzas</p>
+                <p className="text-base font-semibold tabular-nums text-foreground">{kz(valorKz)} Kz</p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Custo total nacionalizado</p>
+                <p className="text-base font-semibold tabular-nums text-brand-ink">{kz(custoTotal)} Kz</p>
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-2">
+            <h3 className="text-sm font-semibold text-foreground">4. Checklist de documentos</h3>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {DOCUMENTOS_IMPORTACAO.map((d) => (
+                <label key={d.chave} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-foreground">
+                  <input type="checkbox" checked={!!form.documentos[d.chave]}
+                    onChange={(e) => setDoc(d.chave, e.target.checked)} />
+                  {d.label}
+                </label>
+              ))}
+            </div>
+          </section>
+
+          <FormField label="Observações">
+            <textarea rows={2} className={inputCls} value={form.observacoes}
+              onChange={(e) => set("observacoes", e.target.value)} placeholder="Notas do processo..." />
+          </FormField>
+        </>
+        )}
+
+        {form.estado === "em_transito" && (
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground">2. Em trânsito — embarque</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <FormField label="Bill of Lading / AWB" obrigatorio>
+                <input className={inputCls} value={form.bl_awb}
+                  onChange={(e) => set("bl_awb", e.target.value)}
+                  placeholder="Ex.: MSKU94810224" />
+              </FormField>
+              <FormField label="CNCA (transporte marítimo)">
+                <input className={inputCls} value={form.cnca}
+                  onChange={(e) => set("cnca", e.target.value)}
+                  placeholder="Ex.: CNCA-2026-00871" />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Só para carga marítima. Deixe vazio nos outros transportes.
+                </p>
+              </FormField>
+              <FormField label="Data de envio">
+                <input type="date" className={inputCls} value={form.data_envio}
+                  onChange={(e) => set("data_envio", e.target.value)} />
+              </FormField>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <FormField label={`Frete (${form.moeda})`}>
+                <NumeroInput className={inputCls} value={form.frete}
+                  onChange={(e) => set("frete", e.target.value)} placeholder="0" />
+              </FormField>
+              <FormField label={`Seguro (${form.moeda})`}>
+                <NumeroInput className={inputCls} value={form.seguro}
+                  onChange={(e) => set("seguro", e.target.value)} placeholder="0" />
+              </FormField>
+              <FormField label="Data prevista de chegada">
+                <input type="date" className={inputCls} value={form.data_prevista_chegada}
+                  onChange={(e) => set("data_prevista_chegada", e.target.value)} />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  O sistema avisa um dia antes, no dia e se a encomenda atrasar.
+                </p>
+              </FormField>
             </div>
             <p className="text-xs text-muted-foreground">
-              Despesas aduaneiras: valores que o despachante pagou e lhe são reembolsados. Honorários: pagamento pelo serviço dele.
+              {fob
+                ? "Com Incoterm FOB, o frete e o seguro entram no cálculo do CIF."
+                : "Com Incoterm CIF, o frete e o seguro já estão na fatura e só ficam registados."}
             </p>
-          </div>
-          <div className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-muted/40 p-3 sm:grid-cols-2">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">Valor CIF em Kwanzas</p>
-              <p className="text-base font-semibold tabular-nums text-foreground">{Math.round(valorKz).toLocaleString("pt-AO")} Kz</p>
-            </div>
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">Custo total nacionalizado</p>
-              <p className="text-base font-semibold tabular-nums text-brand-ink">{Math.round(custoTotal).toLocaleString("pt-AO")} Kz</p>
-            </div>
-          </div>
-        </section>
+          </section>
         )}
 
-        {(form.estado === "desalfandegado" || form.estado === "concluida") && (
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">3. Desalfandegamento e libertação</h3>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <FormField label="Manifesto de carga">
-              <input className={inputCls} value={form.manifesto_numero}
-                onChange={(e) => set("manifesto_numero", e.target.value)}
-                placeholder="Ex.: MAN-2026-0042" />
-            </FormField>
-            <FormField label="Data de chegada da carga">
-              <input type="date" className={inputCls} value={form.data_chegada}
-                onChange={(e) => set("data_chegada", e.target.value)} />
-            </FormField>
-            <FormField label="Terminal / armazém aduaneiro">
-              <input className={inputCls} value={form.terminal}
-                onChange={(e) => set("terminal", e.target.value)}
-                placeholder="Ex.: Terminal Multimodal de Luanda" />
-            </FormField>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <FormField label="DU registado no ASYCUDA em">
-              <input type="date" className={inputCls} value={form.du_registado_em}
-                onChange={(e) => set("du_registado_em", e.target.value)} />
-            </FormField>
-            <FormField label="Referência RUPE / liquidação">
-              <input className={inputCls} value={form.referencia_rupe}
-                onChange={(e) => set("referencia_rupe", e.target.value)}
-                placeholder="Ex.: RUPE-2026-118342" />
-            </FormField>
-            <FormField label="Canal de conferência">
-              <select className={inputCls} value={form.canal_conferencia}
-                onChange={(e) => set("canal_conferencia", e.target.value)}>
-                {CANAIS_CONFERENCIA.map((c) => (
-                  <option key={c.valor} value={c.valor}>{c.label}</option>
-                ))}
-              </select>
-            </FormField>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-            <FormField label="Direitos aduaneiros">
-              <NumeroInput className={inputCls} value={form.direitos_aduaneiros}
-                onChange={(e) => set("direitos_aduaneiros", e.target.value)} placeholder="0" />
-            </FormField>
-            <FormField label="Emolumentos">
-              <NumeroInput className={inputCls} value={form.emolumentos}
-                onChange={(e) => set("emolumentos", e.target.value)} placeholder="0" />
-            </FormField>
-            <FormField label="IVA de importação">
-              <NumeroInput className={inputCls} value={form.iva_importacao}
-                onChange={(e) => set("iva_importacao", e.target.value)} placeholder="0" />
-            </FormField>
-            <FormField label="Impostos especiais">
-              <NumeroInput className={inputCls} value={form.impostos_especiais}
-                onChange={(e) => set("impostos_especiais", e.target.value)} placeholder="0" />
-            </FormField>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
-            <p className="text-sm font-medium text-foreground">
-              Total dos encargos da AGT: {Math.round(totalEncargos).toLocaleString("pt-AO")} Kz
+        {form.estado === "em_desalfandegamento" && (
+          <>
+            <section className="space-y-3">
+              <h3 className="text-sm font-semibold text-foreground">3. Desalfandegamento — DU, RUPE e impostos</h3>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <FormField label="Moeda">
+                  <select className={inputCls} value={form.moeda} onChange={(e) => set("moeda", e.target.value)}>
+                    <option value="EUR">EUR — Euro</option>
+                    <option value="USD">USD — Dólar</option>
+                    <option value="AOA">AOA — Kwanza</option>
+                  </select>
+                </FormField>
+                <FormField label="Taxa de câmbio do BNA">
+                  <NumeroInput className={inputCls} value={form.cambio}
+                    onChange={(e) => set("cambio", e.target.value)} placeholder="0" />
+                </FormField>
+                <FormField label="Data da taxa do BNA">
+                  <input type="date" className={inputCls} value={form.data_cambio_bna}
+                    onChange={(e) => set("data_cambio_bna", e.target.value)} />
+                </FormField>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+                <FormField label={`Valor da mercadoria (${form.moeda})`} obrigatorio>
+                  <NumeroInput className={inputCls} value={form.valor_mercadoria_moeda}
+                    onChange={(e) => set("valor_mercadoria_moeda", e.target.value)} placeholder="0" />
+                </FormField>
+                <FormField label="Manifesto de carga">
+                  <input className={inputCls} value={form.manifesto_numero}
+                    onChange={(e) => set("manifesto_numero", e.target.value)}
+                    placeholder="Ex.: MAN-2026-0042" />
+                </FormField>
+                <FormField label="Data de chegada da carga">
+                  <input type="date" className={inputCls} value={form.data_chegada}
+                    onChange={(e) => set("data_chegada", e.target.value)} />
+                </FormField>
+                <FormField label="Terminal / armazém aduaneiro">
+                  <input className={inputCls} value={form.terminal}
+                    onChange={(e) => set("terminal", e.target.value)}
+                    placeholder="Ex.: Terminal Multimodal de Luanda" />
+                </FormField>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+                <FormField label="N.º DU (ASYCUDA World)">
+                  <input className={inputCls} value={form.du_numero}
+                    onChange={(e) => set("du_numero", e.target.value)}
+                    placeholder="Ex.: DU-2026-0041982-AO" />
+                </FormField>
+                <FormField label="DU registado em">
+                  <input type="date" className={inputCls} value={form.du_registado_em}
+                    onChange={(e) => set("du_registado_em", e.target.value)} />
+                </FormField>
+                <FormField label="Referência RUPE">
+                  <input className={inputCls} value={form.referencia_rupe}
+                    onChange={(e) => set("referencia_rupe", e.target.value)}
+                    placeholder="Ex.: RUPE-2026-118342" />
+                </FormField>
+                <FormField label="Canal de conferência">
+                  <select className={inputCls} value={form.canal_conferencia}
+                    onChange={(e) => set("canal_conferencia", e.target.value)}>
+                    {CANAIS_CONFERENCIA.map((c) => (
+                      <option key={c.valor} value={c.valor}>{c.label}</option>
+                    ))}
+                  </select>
+                </FormField>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+                <FormField label="Direitos aduaneiros (Kz)">
+                  <NumeroInput className={inputCls} value={form.direitos_aduaneiros}
+                    onChange={(e) => set("direitos_aduaneiros", e.target.value)} placeholder="0" />
+                </FormField>
+                <FormField label="Emolumentos (Kz)">
+                  <NumeroInput className={inputCls} value={form.emolumentos}
+                    onChange={(e) => set("emolumentos", e.target.value)} placeholder="0" />
+                </FormField>
+                <FormField label="IVA de importação (Kz)">
+                  <NumeroInput className={inputCls} value={form.iva_importacao}
+                    onChange={(e) => set("iva_importacao", e.target.value)} placeholder="0" />
+                </FormField>
+                <FormField label="Impostos especiais (Kz)">
+                  <NumeroInput className={inputCls} value={form.impostos_especiais}
+                    onChange={(e) => set("impostos_especiais", e.target.value)} placeholder="0" />
+                </FormField>
+              </div>
+              <div className="flex flex-wrap items-end justify-between gap-3 rounded-lg border border-border p-3">
+                <p className="text-sm font-medium text-foreground">
+                  Total dos encargos da AGT: {kz(totalEncargos)} Kz
+                </p>
+                <label className="flex items-center gap-2 text-sm text-foreground">
+                  <input type="checkbox" checked={!!form.encargos_pagos}
+                    onChange={(e) => set("encargos_pagos", e.target.checked)} />
+                  Encargos pagos
+                </label>
+                <FormField label="Data do pagamento">
+                  <input type="date" className={inputCls} value={form.data_pagamento_encargos}
+                    onChange={(e) => set("data_pagamento_encargos", e.target.value)} />
+                </FormField>
+              </div>
+            </section>
+
+            <section className="space-y-3">
+              <h3 className="text-sm font-semibold text-foreground">4. Taxas portuárias e honorários do despachante</h3>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <FormField label="Taxas portuárias / terminal (Kz)">
+                  <NumeroInput className={inputCls} value={form.taxas_terminal}
+                    onChange={(e) => set("taxas_terminal", e.target.value)} placeholder="0" />
+                </FormField>
+                <FormField label="Armazenagem e transporte (Kz)">
+                  <NumeroInput className={inputCls} value={form.armazenagem_transporte}
+                    onChange={(e) => set("armazenagem_transporte", e.target.value)} placeholder="0" />
+                </FormField>
+                <FormField label="Repartição do honorário">
+                  <select className={inputCls} value={form.composicao_despachante}
+                    onChange={(e) => set("composicao_despachante", e.target.value)}>
+                    <option value="repartido">Repartido (despesas + honorários)</option>
+                    <option value="despesas">Só despesas aduaneiras (reembolsos)</option>
+                    <option value="honorarios">Só honorários do despachante (serviço)</option>
+                  </select>
+                </FormField>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {form.composicao_despachante !== "honorarios" && (
+                  <FormField label="Despesas aduaneiras — reembolsos (Kz)">
+                    <NumeroInput className={inputCls} value={form.despesas_aduancias}
+                      onChange={(e) => set("despesas_aduancias", e.target.value)} placeholder="0" />
+                  </FormField>
+                )}
+                {form.composicao_despachante !== "despesas" && (
+                  <FormField label="Honorários do despachante (Kz)">
+                    <NumeroInput className={inputCls} value={form.honorarios_despachante}
+                      onChange={(e) => set("honorarios_despachante", e.target.value)} placeholder="0" />
+                  </FormField>
+                )}
+              </div>
+            </section>
+
+            <section className="space-y-3 rounded-lg border border-border bg-muted/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-foreground">Prévia do Landed Cost</h3>
+                <p className="text-base font-semibold tabular-nums text-brand-ink">{kz(custoTotal)} Kz</p>
+              </div>
+              <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Valor da mercadoria ({form.moeda})</dt>
+                  <dd className="tabular-nums text-foreground">{kz(mercadoria)}</dd>
+                </div>
+                {fob && (
+                  <>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-muted-foreground">Frete ({form.moeda})</dt>
+                      <dd className="tabular-nums text-foreground">{kz(frete)}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-muted-foreground">Seguro ({form.moeda})</dt>
+                      <dd className="tabular-nums text-foreground">{kz(seguro)}</dd>
+                    </div>
+                  </>
+                )}
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">CIF ({form.moeda})</dt>
+                  <dd className="tabular-nums text-foreground">{kz(cifMoeda)}</dd>
+                </div>
+                <div className="flex justify-between gap-3 font-medium">
+                  <dt className="text-foreground">CIF em Kwanzas</dt>
+                  <dd className="tabular-nums text-foreground">{kz(valorKz)}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Encargos da AGT</dt>
+                  <dd className="tabular-nums text-foreground">{kz(totalEncargos)}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Despachante</dt>
+                  <dd className="tabular-nums text-foreground">{kz(totalDespachante)}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Taxas portuárias</dt>
+                  <dd className="tabular-nums text-foreground">{kz(taxasTerminal)}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted-foreground">Armazenagem e transporte</dt>
+                  <dd className="tabular-nums text-foreground">{kz(armazenagem)}</dd>
+                </div>
+              </dl>
+              <p className="text-xs text-muted-foreground">
+                Custo nacionalizado = CIF em Kz + encargos da AGT + despachante + taxas portuárias + armazenagem.
+              </p>
+            </section>
+          </>
+        )}
+
+        {form.estado === "desalfandegado" && (
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground">Libertação e saída da carga</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Nota de desalfandegamento">
+                <input className={inputCls} value={form.nota_desalfandegamento}
+                  onChange={(e) => set("nota_desalfandegamento", e.target.value)}
+                  placeholder="N.º da nota de libertação" />
+              </FormField>
+              <FormField label="Data da libertação">
+                <input type="date" className={inputCls} value={form.data_desalfandegamento}
+                  onChange={(e) => set("data_desalfandegamento", e.target.value)} />
+              </FormField>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Nota de saída">
+                <input className={inputCls} value={form.nota_saida}
+                  onChange={(e) => set("nota_saida", e.target.value)}
+                  placeholder="N.º da nota de saída do terminal" />
+              </FormField>
+              <FormField label="Data de saída para o armazém">
+                <input type="date" className={inputCls} value={form.data_saida}
+                  onChange={(e) => set("data_saida", e.target.value)} />
+              </FormField>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Indique a data da libertação. O estado Concluída lança a mercadoria no stock com o custo nacionalizado.
             </p>
-            <label className="flex items-center gap-2 text-sm text-foreground">
-              <input type="checkbox" checked={!!form.encargos_pagos}
-                onChange={(e) => set("encargos_pagos", e.target.checked)} />
-              Encargos pagos
-            </label>
-            <FormField label="Data do pagamento">
-              <input type="date" className={inputCls} value={form.data_pagamento_encargos}
-                onChange={(e) => set("data_pagamento_encargos", e.target.value)} />
-            </FormField>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <FormField label="Nota de desalfandegamento">
-              <input className={inputCls} value={form.nota_desalfandegamento}
-                onChange={(e) => set("nota_desalfandegamento", e.target.value)}
-                placeholder="N.º da nota de libertação" />
-            </FormField>
-            <FormField label="Data da libertação">
-              <input type="date" className={inputCls} value={form.data_desalfandegamento}
-                onChange={(e) => set("data_desalfandegamento", e.target.value)} />
-            </FormField>
-            <FormField label="Taxas de terminal / portuárias">
-              <NumeroInput className={inputCls} value={form.taxas_terminal}
-                onChange={(e) => set("taxas_terminal", e.target.value)} placeholder="0" />
-            </FormField>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label="Nota de saída">
-              <input className={inputCls} value={form.nota_saida}
-                onChange={(e) => set("nota_saida", e.target.value)}
-                placeholder="N.º da nota de saída do terminal" />
-            </FormField>
-            <FormField label="Data de saída para o armazém">
-              <input type="date" className={inputCls} value={form.data_saida}
-                onChange={(e) => set("data_saida", e.target.value)} />
-            </FormField>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            O estado Desalfandegado só grava com o n.º do DU, os encargos pagos e a data da libertação.
-            O estado Concluída lança a mercadoria no stock com o custo nacionalizado.
-          </p>
-        </section>
+          </section>
         )}
 
-        {form.estado !== "desalfandegado" && (
-        <section className="space-y-2">
-          <h3 className="text-sm font-semibold text-foreground">4. Checklist de documentos</h3>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {DOCUMENTOS_IMPORTACAO.map((d) => (
-              <label key={d.chave} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-foreground">
-                <input type="checkbox" checked={!!form.documentos[d.chave]}
-                  onChange={(e) => setDoc(d.chave, e.target.checked)} />
-                {d.label}
-              </label>
-            ))}
-          </div>
-        </section>
+        {form.estado === "concluida" && (
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground">Entrada no stock e custo nacionalizado</h3>
+            <div className="space-y-2 rounded-lg border border-border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-medium text-foreground">Conferência de quantidades</p>
+                <p className="text-xs text-muted-foreground">
+                  Total recebido: {totalRecebido.toLocaleString("pt-AO")} · Custo desembarcado: {kz(custoUnitDesembarcado)} Kz/un
+                </p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                      <th className="py-1.5 pr-2 font-medium">Item</th>
+                      <th className="py-1.5 pr-2 text-right font-medium">Encomendado</th>
+                      <th className="py-1.5 pr-2 text-right font-medium">Recebido</th>
+                      <th className="py-1.5 pr-2 text-right font-medium">Diferença</th>
+                      <th className="py-1.5 text-right font-medium">Landed Cost unit.</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {conferencia.map((c) => {
+                      const dif = toNum(c.quantidade_recebida) - toNum(c.quantidade_encomendada);
+                      return (
+                        <tr key={c.pedido_item_id} className="border-b border-border/60 last:border-0">
+                          <td className="py-1.5 pr-2 text-foreground">{c.material_nome || "—"}</td>
+                          <td className="py-1.5 pr-2 text-right tabular-nums">
+                            {toNum(c.quantidade_encomendada).toLocaleString("pt-AO")} {c.unidade}
+                          </td>
+                          <td className="py-1.5 pr-2 text-right">
+                            <input type="number" min="0" step="0.01" disabled={bloqueadoStock}
+                              className={`${inputCls} w-24 text-right`} value={c.quantidade_recebida}
+                              onChange={(e) => setQtdRecebida(c.pedido_item_id, e.target.value)} />
+                          </td>
+                          <td className={`py-1.5 pr-2 text-right tabular-nums ${
+                            dif === 0 ? "text-muted-foreground" : dif < 0 ? "text-error-ink" : "text-warning-ink"
+                          }`}>
+                            {dif > 0 ? "+" : ""}{dif.toLocaleString("pt-AO")}
+                          </td>
+                          <td className="py-1.5 text-right tabular-nums text-muted-foreground">
+                            {kz(custoUnitDesembarcado)} Kz
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {conferencia.length === 0 && (
+                <p className="text-xs text-muted-foreground">
+                  A encomenda ligada não tem itens para conferir.
+                </p>
+              )}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField label="Estado da conferência" obrigatorio>
+                  <select className={inputCls} value={form.estado_conferencia} disabled={bloqueadoStock}
+                    onChange={(e) => set("estado_conferencia", e.target.value)}>
+                    <option value="conforme">Conforme — chegou tudo</option>
+                    <option value="com_divergencia">Com divergência — falta ou sobra</option>
+                  </select>
+                </FormField>
+                {form.estado_conferencia === "com_divergencia" && (
+                  <FormField label="Motivo / tratamento da divergência" obrigatorio>
+                    <textarea rows={2} className={inputCls} value={form.motivo_divergencia} disabled={bloqueadoStock}
+                      onChange={(e) => set("motivo_divergencia", e.target.value)}
+                      placeholder="Ex.: falta de 3 caixas; reclamação ao fornecedor; bobina avariada; registo de quebra..." />
+                  </FormField>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Receção física no armazém" obrigatorio>
+                <label className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-foreground">
+                  <input type="checkbox" checked={!!form.rececao_confirmada} disabled={bloqueadoStock}
+                    onChange={(e) => set("rececao_confirmada", e.target.checked)} />
+                  Confirmo a receção física da mercadoria
+                </label>
+              </FormField>
+              <FormField label="Data da receção física" obrigatorio>
+                <input type="date" className={inputCls} value={form.data_rececao_fisica} disabled={bloqueadoStock}
+                  onChange={(e) => set("data_rececao_fisica", e.target.value)} />
+              </FormField>
+              <FormField label="Recebido por">
+                <input className={inputCls} value={form.recebido_por} disabled={bloqueadoStock}
+                  onChange={(e) => set("recebido_por", e.target.value)} placeholder="Nome de quem recebeu" />
+              </FormField>
+              <FormField label="Armazém / local de entrada">
+                <input className={inputCls} value={form.armazem_entrada} disabled={bloqueadoStock}
+                  onChange={(e) => set("armazem_entrada", e.target.value)} placeholder="Ex.: Armazém Central — Luanda" />
+              </FormField>
+            </div>
+            {processo?.resumo_fecho?.length > 0 && (
+              <div className="space-y-2 rounded-lg border border-border p-3">
+                <p className="text-sm font-medium text-foreground">Fecho do stock — antes e depois</p>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                        <th className="py-1.5 pr-2 font-medium">Item</th>
+                        <th className="py-1.5 pr-2 text-right font-medium">Saldo anterior</th>
+                        <th className="py-1.5 pr-2 text-right font-medium">Entrada</th>
+                        <th className="py-1.5 pr-2 text-right font-medium">Novo saldo</th>
+                        <th className="py-1.5 pr-2 text-right font-medium">CMP anterior</th>
+                        <th className="py-1.5 text-right font-medium">Novo CMP</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {processo.resumo_fecho.map((r, idx) => (
+                        <tr key={`${r.material_id}-${idx}`} className="border-b border-border/60 last:border-0">
+                          <td className="py-1.5 pr-2 text-foreground">{r.material_nome || "—"}</td>
+                          <td className="py-1.5 pr-2 text-right tabular-nums">{kz(r.quantidade_anterior)}</td>
+                          <td className="py-1.5 pr-2 text-right tabular-nums">{kz(r.quantidade_entrada)}</td>
+                          <td className="py-1.5 pr-2 text-right tabular-nums font-medium">{kz(r.quantidade_nova)}</td>
+                          <td className="py-1.5 pr-2 text-right tabular-nums text-muted-foreground">{kz(r.custo_medio_anterior)}</td>
+                          <td className="py-1.5 text-right tabular-nums text-brand-ink">{kz(r.custo_medio_novo)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Valores em Kz. O novo CMP é o custo médio ponderado depois da entrada.
+                </p>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 gap-3 rounded-lg border border-border p-3 sm:grid-cols-3">
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Documento de entrada no stock</p>
+                <p className="text-sm font-semibold text-foreground">{processo?.documento_entrada || "Gerado ao concluir"}</p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Concluído em</p>
+                <p className="text-sm font-semibold text-foreground">{processo?.fechado_em ? dataHora(processo.fechado_em) : "—"}</p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Concluído por</p>
+                <p className="text-sm font-semibold text-foreground">{processo?.fechado_por || "—"}</p>
+              </div>
+            </div>
+
+            <p className="rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning-ink">
+              {bloqueadoStock
+                ? "Registo bloqueado: a importação e os valores de custo/stock já foram lançados. Só as observações podem ser alteradas. Correções exigem um processo de estorno/ajuste controlado."
+                : "Atenção: ao guardar como Concluída, o sistema lança a entrada no stock, soma as quantidades recebidas e atualiza o Custo Médio Ponderado. Depois, a importação e os custos ficam bloqueados para edição direta."}
+            </p>
+            <FormField label="Observações da entrada no stock">
+              <textarea rows={2} className={inputCls} value={form.observacoes}
+                onChange={(e) => set("observacoes", e.target.value)} placeholder="Notas do processo..." />
+            </FormField>
+          </section>
         )}
 
-        {form.estado !== "desalfandegado" && (
-        <FormField label="Observações">
-          <textarea rows={2} className={inputCls} value={form.observacoes}
-            onChange={(e) => set("observacoes", e.target.value)} placeholder="Notas do processo..." />
-        </FormField>
+        {form.estado === "cancelado" && (
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground">Cancelamento do processo</h3>
+            <p className="text-xs text-muted-foreground">
+              O processo cancelado não avança nem lança mercadoria no stock.
+            </p>
+            <FormField label="Motivo do cancelamento / observações">
+              <textarea rows={3} className={inputCls} value={form.observacoes}
+                onChange={(e) => set("observacoes", e.target.value)} placeholder="Explique o motivo do cancelamento..." />
+            </FormField>
+          </section>
         )}
 
         {erro && <p className="rounded-lg bg-error/10 px-3 py-2 text-sm text-error-ink">{erro}</p>}
