@@ -9,11 +9,21 @@ import { inputCls } from "@/lib/formClasses";
 import { toNum } from "@/lib/estoque";
 
 export const ESTADOS_IMPORTACAO = [
+  { valor: "encomendada", label: "Encomendada" },
   { valor: "em_transito", label: "Em trânsito" },
   { valor: "em_desalfandegamento", label: "Em desalfandegamento" },
   { valor: "desalfandegado", label: "Desalfandegado" },
-  { valor: "recebido", label: "Recebido na oficina" },
+  { valor: "concluida", label: "Concluída (no stock)" },
   { valor: "cancelado", label: "Cancelado" },
+];
+
+// Canal de conferência da alfândega (ASYCUDA World).
+export const CANAIS_CONFERENCIA = [
+  { valor: "pendente", label: "Ainda sem canal" },
+  { valor: "verde", label: "Verde — libertação rápida" },
+  { valor: "azul", label: "Azul — controlo documental posterior" },
+  { valor: "amarelo", label: "Amarelo — conferência documental" },
+  { valor: "vermelho", label: "Vermelho — verificação física" },
 ];
 
 export const DOCUMENTOS_IMPORTACAO = [
@@ -41,11 +51,28 @@ function formVazio() {
     fornecedor_id: "",
     fornecedor_internacional: "",
     transitario: "",
-    estado: "em_transito",
+    estado: "encomendada",
     fatura_proforma: "",
     incoterm: "CIF Luanda",
     bl_awb: "",
     du_numero: "",
+    manifesto_numero: "",
+    data_chegada: "",
+    terminal: "",
+    du_registado_em: "",
+    referencia_rupe: "",
+    direitos_aduaneiros: "",
+    emolumentos: "",
+    iva_importacao: "",
+    impostos_especiais: "",
+    encargos_pagos: false,
+    data_pagamento_encargos: "",
+    canal_conferencia: "pendente",
+    nota_desalfandegamento: "",
+    data_desalfandegamento: "",
+    taxas_terminal: "",
+    nota_saida: "",
+    data_saida: "",
     moeda: "EUR",
     cambio: "1",
     valor_cif_moeda: "",
@@ -77,11 +104,28 @@ function formDoProcesso(p) {
     fornecedor_id: p.fornecedor_id ? String(p.fornecedor_id) : "",
     fornecedor_internacional: p.fornecedor_internacional || "",
     transitario: p.transitario || "",
-    estado: p.estado || "em_transito",
+    estado: p.estado || "encomendada",
     fatura_proforma: p.fatura_proforma || "",
     incoterm: p.incoterm || "",
     bl_awb: p.bl_awb || "",
     du_numero: p.du_numero || "",
+    manifesto_numero: p.manifesto_numero || "",
+    data_chegada: p.data_chegada ? String(p.data_chegada).slice(0, 10) : "",
+    terminal: p.terminal || "",
+    du_registado_em: p.du_registado_em ? String(p.du_registado_em).slice(0, 10) : "",
+    referencia_rupe: p.referencia_rupe || "",
+    direitos_aduaneiros: p.direitos_aduaneiros ? String(p.direitos_aduaneiros) : "",
+    emolumentos: p.emolumentos ? String(p.emolumentos) : "",
+    iva_importacao: p.iva_importacao ? String(p.iva_importacao) : "",
+    impostos_especiais: p.impostos_especiais ? String(p.impostos_especiais) : "",
+    encargos_pagos: !!p.encargos_pagos,
+    data_pagamento_encargos: p.data_pagamento_encargos ? String(p.data_pagamento_encargos).slice(0, 10) : "",
+    canal_conferencia: p.canal_conferencia || "pendente",
+    nota_desalfandegamento: p.nota_desalfandegamento || "",
+    data_desalfandegamento: p.data_desalfandegamento ? String(p.data_desalfandegamento).slice(0, 10) : "",
+    taxas_terminal: p.taxas_terminal ? String(p.taxas_terminal) : "",
+    nota_saida: p.nota_saida || "",
+    data_saida: p.data_saida ? String(p.data_saida).slice(0, 10) : "",
     moeda: p.moeda || "EUR",
     cambio: p.cambio != null ? String(p.cambio) : "1",
     valor_cif_moeda: p.valor_cif_moeda ? String(p.valor_cif_moeda) : "",
@@ -120,8 +164,14 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
   const despesasDespachante = form.composicao_despachante === "honorarios" ? 0 : toNum(form.despesas_aduancias);
   const honorariosServico = form.composicao_despachante === "despesas" ? 0 : toNum(form.honorarios_despachante);
   const totalDespachante = despesasDespachante + honorariosServico;
+  // Encargos da AGT que entram no custo nacionalizado.
+  const totalEncargos =
+    toNum(form.direitos_aduaneiros) +
+    toNum(form.emolumentos) +
+    toNum(form.iva_importacao) +
+    toNum(form.impostos_especiais);
   const custoTotal =
-    valorKz + totalDespachante + toNum(form.armazenagem_transporte);
+    valorKz + totalEncargos + totalDespachante + toNum(form.armazenagem_transporte) + toNum(form.taxas_terminal);
 
   const confirmar = async () => {
     setErro("");
@@ -152,6 +202,23 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
       incoterm: form.incoterm,
       bl_awb: form.bl_awb,
       du_numero: form.du_numero,
+      manifesto_numero: form.manifesto_numero,
+      data_chegada: form.data_chegada || null,
+      terminal: form.terminal,
+      du_registado_em: form.du_registado_em || null,
+      referencia_rupe: form.referencia_rupe,
+      direitos_aduaneiros: toNum(form.direitos_aduaneiros),
+      emolumentos: toNum(form.emolumentos),
+      iva_importacao: toNum(form.iva_importacao),
+      impostos_especiais: toNum(form.impostos_especiais),
+      encargos_pagos: !!form.encargos_pagos,
+      data_pagamento_encargos: form.data_pagamento_encargos || null,
+      canal_conferencia: form.canal_conferencia,
+      nota_desalfandegamento: form.nota_desalfandegamento,
+      data_desalfandegamento: form.data_desalfandegamento || null,
+      taxas_terminal: toNum(form.taxas_terminal),
+      nota_saida: form.nota_saida,
+      data_saida: form.data_saida || null,
       moeda: form.moeda,
       cambio: toNum(form.cambio),
       valor_cif_moeda: toNum(form.valor_cif_moeda),
@@ -388,8 +455,109 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
           </div>
         </section>
 
+        <section className="space-y-3">
+          <h3 className="text-sm font-semibold text-foreground">3. Desalfandegamento e libertação</h3>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <FormField label="Manifesto de carga">
+              <input className={inputCls} value={form.manifesto_numero}
+                onChange={(e) => set("manifesto_numero", e.target.value)}
+                placeholder="Ex.: MAN-2026-0042" />
+            </FormField>
+            <FormField label="Data de chegada da carga">
+              <input type="date" className={inputCls} value={form.data_chegada}
+                onChange={(e) => set("data_chegada", e.target.value)} />
+            </FormField>
+            <FormField label="Terminal / armazém aduaneiro">
+              <input className={inputCls} value={form.terminal}
+                onChange={(e) => set("terminal", e.target.value)}
+                placeholder="Ex.: Terminal Multimodal de Luanda" />
+            </FormField>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <FormField label="DU registado no ASYCUDA em">
+              <input type="date" className={inputCls} value={form.du_registado_em}
+                onChange={(e) => set("du_registado_em", e.target.value)} />
+            </FormField>
+            <FormField label="Referência RUPE / liquidação">
+              <input className={inputCls} value={form.referencia_rupe}
+                onChange={(e) => set("referencia_rupe", e.target.value)}
+                placeholder="Ex.: RUPE-2026-118342" />
+            </FormField>
+            <FormField label="Canal de conferência">
+              <select className={inputCls} value={form.canal_conferencia}
+                onChange={(e) => set("canal_conferencia", e.target.value)}>
+                {CANAIS_CONFERENCIA.map((c) => (
+                  <option key={c.valor} value={c.valor}>{c.label}</option>
+                ))}
+              </select>
+            </FormField>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+            <FormField label="Direitos aduaneiros">
+              <NumeroInput className={inputCls} value={form.direitos_aduaneiros}
+                onChange={(e) => set("direitos_aduaneiros", e.target.value)} placeholder="0" />
+            </FormField>
+            <FormField label="Emolumentos">
+              <NumeroInput className={inputCls} value={form.emolumentos}
+                onChange={(e) => set("emolumentos", e.target.value)} placeholder="0" />
+            </FormField>
+            <FormField label="IVA de importação">
+              <NumeroInput className={inputCls} value={form.iva_importacao}
+                onChange={(e) => set("iva_importacao", e.target.value)} placeholder="0" />
+            </FormField>
+            <FormField label="Impostos especiais">
+              <NumeroInput className={inputCls} value={form.impostos_especiais}
+                onChange={(e) => set("impostos_especiais", e.target.value)} placeholder="0" />
+            </FormField>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
+            <p className="text-sm font-medium text-foreground">
+              Total dos encargos da AGT: {Math.round(totalEncargos).toLocaleString("pt-AO")} Kz
+            </p>
+            <label className="flex items-center gap-2 text-sm text-foreground">
+              <input type="checkbox" checked={!!form.encargos_pagos}
+                onChange={(e) => set("encargos_pagos", e.target.checked)} />
+              Encargos pagos
+            </label>
+            <FormField label="Data do pagamento">
+              <input type="date" className={inputCls} value={form.data_pagamento_encargos}
+                onChange={(e) => set("data_pagamento_encargos", e.target.value)} />
+            </FormField>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <FormField label="Nota de desalfandegamento">
+              <input className={inputCls} value={form.nota_desalfandegamento}
+                onChange={(e) => set("nota_desalfandegamento", e.target.value)}
+                placeholder="N.º da nota de libertação" />
+            </FormField>
+            <FormField label="Data da libertação">
+              <input type="date" className={inputCls} value={form.data_desalfandegamento}
+                onChange={(e) => set("data_desalfandegamento", e.target.value)} />
+            </FormField>
+            <FormField label="Taxas de terminal / portuárias">
+              <NumeroInput className={inputCls} value={form.taxas_terminal}
+                onChange={(e) => set("taxas_terminal", e.target.value)} placeholder="0" />
+            </FormField>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField label="Nota de saída">
+              <input className={inputCls} value={form.nota_saida}
+                onChange={(e) => set("nota_saida", e.target.value)}
+                placeholder="N.º da nota de saída do terminal" />
+            </FormField>
+            <FormField label="Data de saída para o armazém">
+              <input type="date" className={inputCls} value={form.data_saida}
+                onChange={(e) => set("data_saida", e.target.value)} />
+            </FormField>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            O estado Desalfandegado só grava com o n.º do DU, os encargos pagos e a data da libertação.
+            O estado Concluída lança a mercadoria no stock com o custo nacionalizado.
+          </p>
+        </section>
+
         <section className="space-y-2">
-          <h3 className="text-sm font-semibold text-foreground">3. Checklist de documentos</h3>
+          <h3 className="text-sm font-semibold text-foreground">4. Checklist de documentos</h3>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {DOCUMENTOS_IMPORTACAO.map((d) => (
               <label key={d.chave} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-foreground">

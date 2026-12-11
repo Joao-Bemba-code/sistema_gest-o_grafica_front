@@ -21,18 +21,32 @@ import { useToast } from "@/components/Toast";
 import { podeAtual } from "@/lib/permissoes";
 import { toNum } from "@/lib/estoque";
 import * as servicoImportacoes from "@/services/importacoes";
-import ImportacaoFormModal, { ESTADOS_IMPORTACAO, DOCUMENTOS_IMPORTACAO } from "./ImportacaoFormModal";
+import ImportacaoFormModal, { ESTADOS_IMPORTACAO, DOCUMENTOS_IMPORTACAO, CANAIS_CONFERENCIA } from "./ImportacaoFormModal";
 
 const TONS_ESTADO = {
+  encomendada: "neutral",
   em_transito: "info",
   em_desalfandegamento: "warning",
   desalfandegado: "primary",
-  recebido: "success",
+  concluida: "success",
   cancelado: "neutral",
+};
+
+const TONS_CANAL = {
+  verde: "success",
+  azul: "info",
+  amarelo: "warning",
+  vermelho: "error",
+  pendente: "neutral",
 };
 
 function labelEstado(v) {
   return ESTADOS_IMPORTACAO.find((e) => e.valor === v)?.label || v || "—";
+}
+
+function labelCanal(v) {
+  if (!v || v === "pendente") return "Sem canal";
+  return CANAIS_CONFERENCIA.find((c) => c.valor === v)?.label.split(" — ")[0] || v;
 }
 
 function kz(v) {
@@ -190,6 +204,7 @@ export default function ImportacaoTab({ pedidos = [], fornecedores = [], ref }) 
                   <LedgerTh>Fatura / BL / DU</LedgerTh>
                   <LedgerTh>CIF (Kz)</LedgerTh>
                   <LedgerTh>Custo nacionalizado</LedgerTh>
+                  <LedgerTh className="text-center">Despacho</LedgerTh>
                   <LedgerTh className="text-center">Estado</LedgerTh>
                   <LedgerTh className="text-center">Docs</LedgerTh>
                   <LedgerTh className="w-10" />
@@ -240,6 +255,14 @@ export default function ImportacaoTab({ pedidos = [], fornecedores = [], ref }) 
                             Despachante: {kz(p.total_despachante)}
                           </p>
                         )}
+                      </LedgerTd>
+                      <LedgerTd className="text-center">
+                        <StatusBadge tom={TONS_CANAL[p.canal_conferencia] || "neutral"}>
+                          {labelCanal(p.canal_conferencia)}
+                        </StatusBadge>
+                        <p className="mt-1 text-[10px] text-muted-foreground">
+                          {p.etapas_feitas ?? 0}/6 etapas
+                        </p>
                       </LedgerTd>
                       <LedgerTd className="text-center">
                         <StatusBadge tom={TONS_ESTADO[p.estado] || "neutral"}>{labelEstado(p.estado)}</StatusBadge>
