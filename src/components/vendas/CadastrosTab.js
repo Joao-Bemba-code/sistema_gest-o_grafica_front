@@ -787,7 +787,7 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                   return [
                     c.codigo || "—",
                     c.nome || "—",
-                    c.ambito === "internacional" ? "Internacional" : "Nacional",
+                    `${c.ambito === "internacional" ? "Internacional" : "Nacional"}${c.despachante_aduaneiro ? " · Transitário" : ""}`,
                     c.nif || "—",
                     c.telefone || c.whatsapp || c.email || "—",
                     estado,
@@ -866,9 +866,14 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                     ) : (
                       <>
                         <LedgerTd>
-                          <StatusBadge tom={item.ambito === "internacional" ? "info" : "neutral"}>
-                            {item.ambito === "internacional" ? "Internacional" : "Nacional"}
-                          </StatusBadge>
+                          <span className="flex flex-wrap items-center gap-1">
+                            <StatusBadge tom={item.ambito === "internacional" ? "info" : "neutral"}>
+                              {item.ambito === "internacional" ? "Internacional" : "Nacional"}
+                            </StatusBadge>
+                            {Boolean(item.despachante_aduaneiro) && (
+                              <StatusBadge tom="warning">Transitário</StatusBadge>
+                            )}
+                          </span>
                         </LedgerTd>
                         <LedgerTd className="whitespace-nowrap font-mono text-xs text-muted-foreground">{item.nif || "—"}</LedgerTd>
                         <LedgerTd className="max-w-44 whitespace-nowrap">
