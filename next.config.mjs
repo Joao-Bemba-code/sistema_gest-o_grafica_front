@@ -41,6 +41,9 @@ const csp = [
 
 const nextConfig = {
   turbopack: {},
+  // Em dev o browser pode abrir via 127.0.0.1; sem isto o Next bloqueia o
+  // websocket/HMR como cross-origin e a página fica sem hidratar.
+  allowedDevOrigins: ["127.0.0.1"],
   images: {
     unoptimized: true,
     remotePatterns: [

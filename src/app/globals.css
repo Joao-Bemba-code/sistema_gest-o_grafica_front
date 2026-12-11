@@ -111,11 +111,26 @@
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-jbmono), ui-monospace, "Cascadia Code", "Consolas", monospace;
+  --font-display: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Marca da landing (Limelight): creme/lima sobre palco escuro. */
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-stage: var(--stage);
+  --color-stage-foreground: var(--stage-foreground);
 }
 
 :root {
   color-scheme: light;
   --radius: 0.625rem;
+
+  /* Marca por omissão no sistema (a landing sobrepõe com a paleta própria). */
+  --brand: var(--primary);
+  --brand-ink: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+  --brand-subtle: var(--muted);
 
   /* Lucent-aligned neutral palette (OKLCH) */
   --background: oklch(1 0 0);
@@ -186,9 +201,53 @@
   --duration-slow: 260ms;
 }
 
+/* ===== Landing pública: palco próprio, claro e escuro ===== */
+/* Paleta medida no Limelight (creme quente + amarelo/lima). */
+.landing {
+  font-family: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --brand: #eddb39;
+  --brand-ink: #5c5400;
+  --brand-foreground: #1c1b16;
+  --brand-subtle: #f7f1c8;
+  --stage: #1c1b16;
+  --stage-foreground: #fbfaf6;
+  --foreground: #0e0d09;
+  --background: #fbfaf6;
+  --card: #ffffff;
+  --muted: #f4f2ee;
+  --accent: #f4f2ee;
+  --muted-foreground: #67655d;
+  --border: #dfdeda;
+  --input: #dfdeda;
+  --ring: #888579;
+}
+
+.dark .landing {
+  --brand: #ebd800;
+  --brand-ink: #ebd800;
+  --brand-foreground: #1c1b16;
+  --brand-subtle: #2b2807;
+  --stage: #050505;
+  --stage-foreground: #fafafa;
+  --foreground: #fafafa;
+  --background: #0a0a0a;
+  --card: #171717;
+  --muted: #262626;
+  --accent: #262626;
+  --muted-foreground: #a1a1a1;
+  --border: #ffffff1a;
+  --input: #ffffff26;
+  --ring: #737373;
+}
+
 .dark {
   color-scheme: dark;
   --radius: 0.625rem;
+
+  --brand: var(--primary);
+  --brand-ink: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+  --brand-subtle: var(--muted);
 
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -457,6 +516,83 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 }
 .sheet-in { animation: sheet-in var(--duration-base) ease-out both; }
 
+/* ===== Landing: movimento (Limelight) ===== */
+.font-display {
+  font-family: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+.landing-glow {
+  background:
+    radial-gradient(58% 52% at 50% 0%, color-mix(in oklab, var(--brand) 22%, transparent), transparent 72%),
+    radial-gradient(42% 38% at 78% 8%, color-mix(in oklab, var(--brand-ink) 14%, transparent), transparent 70%);
+}
+
+.landing-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(72% 62% at 50% 0%, #000 20%, transparent 82%);
+  mask-image: radial-gradient(72% 62% at 50% 0%, #000 20%, transparent 82%);
+}
+
+.landing-seam::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 20%, transparent), transparent);
+  pointer-events: none;
+}
+
+.landing-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s cubic-bezier(0.23, 1, 0.32, 1),
+    transform 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.landing-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.landing-marquee {
+  display: flex;
+  width: max-content;
+  animation: landing-marquee 55s linear infinite;
+}
+.landing-marquee-reverse {
+  animation-direction: reverse;
+}
+.landing-marquee-group:hover .landing-marquee {
+  animation-play-state: paused;
+}
+
+@keyframes landing-lamp {
+  from { opacity: 0; transform: translateY(-10%) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes landing-rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes landing-marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes landing-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.45); }
+}
+
+.animate-landing-lamp { animation: landing-lamp 0.8s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.animate-landing-rise { animation: landing-rise 0.8s cubic-bezier(0.23, 1, 0.32, 1) both; }
+.animate-landing-pulse { animation: landing-pulse 2.4s ease-in-out infinite; }
+
+
 .animate-msg-in, .animate-card-in { opacity: 1; animation: none; }
 
 .focus-ring-soft:focus-visible {
@@ -532,8 +668,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 /* ===== Utility compatibility ===== */
 .ms-fill { font-variation-settings: 'FILL' 1; }
 .ms-strong { font-variation-settings: 'FILL' 1, 'wght' 600; }
-.bg-brand { background-color: var(--primary); background-image: none; color: var(--primary-foreground); }
-.bg-brand-soft { background-color: color-mix(in oklab, var(--primary) 8%, transparent); background-image: none; }
 .border-gradient { border: 1px solid var(--border); background: var(--card); }
 .glow-primary, .glow-purple, .glow-brand { box-shadow: none; }
 
@@ -595,4 +729,21 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
 
 .telemetry-sparkline, .telemetry-sparkline-error, .telemetry-sparkline-secondary, .telemetry-sparkline-tertiary {
   width: 60px; height: 20px; background: none;
+}
+
+/* Carrossel da landing: esconder a barra de rolagem em todos os browsers. */
+.landing-carousel {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.landing-carousel::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Cartão em destaque: borda e sombra da marca. */
+.landing-carousel .carousel-focus > article {
+  border-color: color-mix(in oklab, var(--brand) 55%, transparent);
+  box-shadow: var(--shadow-card-hover);
 }

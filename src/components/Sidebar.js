@@ -239,7 +239,7 @@ export default function Sidebar({ aberto = false, onFechar = () => {}, colapsado
   const painel = (mobile = false) => (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className={cn("flex h-12 shrink-0 items-center border-b border-sidebar-border px-3", colapsado && !mobile ? "justify-center px-2" : "justify-between")}>
-        <Link href="/" className="min-w-0 flex-1" onClick={mobile ? onFechar : undefined}>
+        <Link href="/painel" className="min-w-0 flex-1" onClick={mobile ? onFechar : undefined}>
           <Marca compacta={colapsado && !mobile} mobile={mobile} />
         </Link>
         {mobile && (

@@ -30,7 +30,11 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   const destinoDe = (usuario) =>
-    usuario?.perfil === "producao" ? "/producao" : usuario?.perfil === "gestao" ? "/vendas" : "/";
+    usuario?.perfil === "producao"
+      ? "/producao"
+      : usuario?.perfil === "gestao"
+        ? "/vendas"
+        : "/painel";
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -178,6 +182,12 @@ export default function LoginPage() {
                 Ainda não tem conta?{" "}
                 <Link href="/registro" className="font-medium text-foreground underline underline-offset-4 hover:text-primary">
                   Criar empresa
+                </Link>
+              </p>
+              <p className="mt-3 text-center text-xs text-muted-foreground">
+                Ainda a avaliar?{" "}
+                <Link href="/" className="font-medium text-foreground underline underline-offset-4 hover:text-primary">
+                  Conhecer o KAMGEST
                 </Link>
               </p>
             </div>

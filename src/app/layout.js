@@ -2,6 +2,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import PwaReload from "@/components/PwaReload";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 const inter = Inter({
@@ -10,6 +11,15 @@ const inter = Inter({
   display: "swap",
 });
 const jetBrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jbmono" });
+// Archivo é auto-alojada: o servidor de dev não alcança fonts.googleapis.com.
+const archivo = localFont({
+  src: [
+    { path: "./fonts/Archivo-Variable.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/Archivo-Variable-ext.woff2", weight: "400 700", style: "normal" },
+  ],
+  variable: "--font-archivo",
+  display: "swap",
+});
 
 export const metadata = {
   title: "KAMGEST - Gestão de Gráfica",
@@ -41,7 +51,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-br" className={`${inter.variable} ${jetBrainsMono.variable} antialiased`} suppressHydrationWarning>
+    <html lang="pt-br" className={`${inter.variable} ${jetBrainsMono.variable} ${archivo.variable} antialiased`} suppressHydrationWarning>
       <head>
         <link rel="stylesheet" href="/fonts/material-symbols-outlined.css" />
         {/* Aplica o tema guardado antes do primeiro paint para evitar flash

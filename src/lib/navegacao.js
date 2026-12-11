@@ -80,7 +80,7 @@ export const SUBITENS_RELATORIOS = [
 
 // Itens do menu lateral (com permissão associada)
 export const ITENS_NAVEGACAO = [
-  { icone: LuHouse, nome: "Visão Geral", para: "/", perm: ["comercial", "ver"] },
+  { icone: LuHouse, nome: "Visão Geral", para: "/painel", perm: ["comercial", "ver"] },
   {
     icone: LuMegaphone,
     nome: "Marketing",
@@ -159,7 +159,7 @@ export const PAGINAS_BUSCA = [
 export function itemAtivo(caminho, itens = ITENS_NAVEGACAO) {
   let melhor = null;
   itens.forEach((it) => {
-    const casa = it.para === "/" ? caminho === "/" : caminho.startsWith(it.para);
+    const casa = it.para === "/painel" ? caminho === "/painel" : caminho.startsWith(it.para);
     if (casa && (!melhor || it.para.length > melhor.para.length)) melhor = it;
   });
   return melhor;

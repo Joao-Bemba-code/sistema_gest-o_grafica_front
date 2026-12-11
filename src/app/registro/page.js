@@ -32,7 +32,7 @@ export default function RegistroPage() {
 
   const entrar = (usuario) => {
     setUsuario(usuario);
-    router.replace(usuario?.perfil === "producao" ? "/producao" : "/");
+    router.replace(usuario?.perfil === "producao" ? "/producao" : "/painel");
   };
 
   const handleSubmit = async (e) => {
@@ -145,6 +145,11 @@ export default function RegistroPage() {
             <p className="mt-6 text-center text-sm text-muted-foreground">
               Já tem conta?{" "}
               <Link href="/login" className="font-medium text-foreground underline underline-offset-4 hover:text-primary">Entrar</Link>
+            </p>
+            <p className="mt-3 text-center text-xs text-muted-foreground">
+              <Link href="/" className="font-medium text-foreground underline underline-offset-4 hover:text-primary">
+                Conhecer o KAMGEST
+              </Link>
             </p>
           </div>
         </div>

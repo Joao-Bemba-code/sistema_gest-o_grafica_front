@@ -47,10 +47,10 @@ export default function RouteGuard({ children }) {
       router.replace("/login");
       return;
     }
-    if (pathname === "/") return;
+    if (pathname === "/painel") return;
     const regra = rotasProtegidas.find((r) => pathname.startsWith(r.prefixo));
     if (regra && !passaRegra(regra)) {
-      router.replace("/");
+      router.replace("/painel");
     }
   }, [autenticado, carregando, router, pathname]);
 
@@ -67,7 +67,7 @@ export default function RouteGuard({ children }) {
 
   if (!autenticado) return null;
 
-  if (pathname !== "/") {
+  if (pathname !== "/painel") {
     const regra = rotasProtegidas.find((r) => pathname.startsWith(r.prefixo));
     if (regra && !passaRegra(regra)) return null;
   }
