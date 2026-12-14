@@ -1,12 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Modal from "@/components/Modal";
+import Icon from "@/components/Icon";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import NumeroInput from "@/components/ui/NumeroInput";
 import { inputCls } from "@/lib/formClasses";
 import { toNum } from "@/lib/estoque";
+import { useToast } from "@/components/Toast";
+import { buscarOrganizacao } from "@/services/configuracoes";
+import { gerarEntradaStockImportacaoPdf } from "@/lib/entradaStockImportacaoPdf";
+import { DOCUMENTOS_IMPORTACAO } from "@/lib/importacaoDocumentos";
+import {
+  listarDocumentos as listarDocumentosImportacao,
+  anexarDocumento,
+  removerDocumento,
+  abrirDocumento,
+} from "@/services/importacoes";
+
+export { DOCUMENTOS_IMPORTACAO };
 
 export const ESTADOS_IMPORTACAO = [
   { valor: "encomendada", label: "Encomendada" },
@@ -38,16 +51,6 @@ export const CANAIS_CONFERENCIA = [
 
 // Incoterms usados nas compras de importação.
 export const INCOTERMS = ["FOB", "CIF", "CFR", "EXW", "FCA", "DAP"];
-
-export const DOCUMENTOS_IMPORTACAO = [
-  { chave: "fatura_comercial_packing", label: "Fatura comercial e packing list" },
-  { chave: "certificado_origem", label: "Certificado de origem" },
-  { chave: "bl_original", label: "Bill of Lading original (legalizado)" },
-  { chave: "nota_liquidacao_agt", label: "Nota de liquidação AGT" },
-  { chave: "guia_entrega_armazem", label: "Guia de entrega em armazém" },
-];
-
-const DOCS_VAZIOS = DOCUMENTOS_IMPORTACAO.reduce((acc, d) => ({ ...acc, [d.chave]: false }), {});
 
 // Só as OC aprovadas (ou já enviadas/recebidas) podem ser ligadas a uma importação.
 export const ESTADOS_OC_ELEGIVEL = ["aprovado", "enviado", "recebido"];
@@ -100,7 +103,6 @@ function formVazio() {
     despesas_aduancias: "",
     honorarios_despachante: "",
     armazenagem_transporte: "",
-    documentos: { ...DOCS_VAZIOS },
     rececao_confirmada: false,
     data_rececao_fisica: "",
     recebido_por: "",
@@ -171,7 +173,6 @@ function formDoProcesso(p) {
     despesas_aduancias: p.despesas_aduancias ? String(p.despesas_aduancias) : "",
     honorarios_despachante: p.honorarios_despachante ? String(p.honorarios_despachante) : "",
     armazenagem_transporte: p.armazenagem_transporte ? String(p.armazenagem_transporte) : "",
-    documentos: { ...DOCS_VAZIOS, ...(p.documentos || {}) },
     rececao_confirmada: !!p.rececao_confirmada,
     data_rececao_fisica: p.data_rececao_fisica ? String(p.data_rececao_fisica).slice(0, 10) : "",
     recebido_por: p.recebido_por || "",
@@ -214,6 +215,108 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
   const [conferencia, setConferencia] = useState(() => itensConferenciaDe(processo));
   const [erro, setErro] = useState("");
   const [submetendo, setSubmetendo] = useState(false);
+  const { addToast } = useToast();
+  const [ficheirosDocs, setFicheirosDocs] = useState(() => processo?.documentos_ficheiros || []);
+  const [docsPendentes, setDocsPendentes] = useState({});
+  const [enviandoDoc, setEnviandoDoc] = useState("");
+  const enviados = DOCUMENTOS_IMPORTACAO.filter((d) => ficheirosDocs.some((f) => f.tipo === d.chave)).length;
+  const pendentes = DOCUMENTOS_IMPORTACAO.filter((d) => docsPendentes[d.chave]).length;
+
+  const carregarDocumentos = async () => {
+    if (!processo?.id) {
+      setFicheirosDocs([]);
+      return;
+    }
+    try {
+      const lista = await listarDocumentosImportacao(processo.id);
+      setFicheirosDocs(Array.isArray(lista) ? lista : []);
+    } catch {
+      setFicheirosDocs([]);
+    }
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    let activo = true;
+    (async () => {
+      if (!processo?.id) {
+        if (activo) setFicheirosDocs([]);
+        return;
+      }
+      try {
+        const lista = await listarDocumentosImportacao(processo.id);
+        if (activo) setFicheirosDocs(Array.isArray(lista) ? lista : []);
+      } catch {
+        if (activo) setFicheirosDocs([]);
+      }
+    })();
+    return () => { activo = false; };
+  }, [open, processo?.id]);
+
+  // Envia (ou substitui) o PDF de um dos documentos do dossier.
+  const enviarDocumento = async (tipo, ficheiro) => {
+    if (!ficheiro || !processo?.id) return;
+    setEnviandoDoc(tipo);
+    try {
+      await anexarDocumento(processo.id, tipo, ficheiro);
+      await carregarDocumentos();
+      addToast("Documento enviado", "success");
+    } catch (err) {
+      addToast(err.response?.data?.erro || "Erro ao enviar o documento", "error");
+    } finally {
+      setEnviandoDoc("");
+    }
+  };
+
+  const apagarDocumento = async (docId) => {
+    try {
+      await removerDocumento(docId);
+      setFicheirosDocs((lista) => lista.filter((f) => f.id !== docId));
+      addToast("Documento removido", "success");
+    } catch (err) {
+      addToast(err.response?.data?.erro || "Erro ao remover o documento", "error");
+    }
+  };
+
+  const verDocumento = async (docId) => {
+    try {
+      await abrirDocumento(docId);
+    } catch {
+      addToast("Erro ao abrir o documento", "error");
+    }
+  };
+
+  // Num processo novo os PDF ficam em memória e são enviados depois de guardar.
+  const escolherPendente = (chave, ficheiro) => {
+    setDocsPendentes((atual) => ({ ...atual, [chave]: ficheiro }));
+  };
+
+  const removerPendente = (chave) => {
+    setDocsPendentes((atual) => {
+      const novo = { ...atual };
+      delete novo[chave];
+      return novo;
+    });
+  };
+
+  const enviarPendentes = async (importacaoId) => {
+    let falhas = 0;
+    for (const d of DOCUMENTOS_IMPORTACAO) {
+      const ficheiro = docsPendentes[d.chave];
+      if (!ficheiro) continue;
+      try {
+        await anexarDocumento(importacaoId, d.chave, ficheiro);
+      } catch {
+        falhas += 1;
+      }
+    }
+    if (falhas > 0) {
+      addToast(
+        `Processo guardado, mas ${falhas} ${falhas === 1 ? "documento não foi enviado" : "documentos não foram enviados"}`,
+        "warning"
+      );
+    }
+  };
 
   // Mantém a OC já ligada visível mesmo que o estado mude, para não perder o dado.
   const pedidosElegiveis = (pedidos || []).filter(
@@ -232,7 +335,6 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
   const bloqueadoStock = !!processo?.estoque_lancado;
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
-  const setDoc = (k, v) => setForm((f) => ({ ...f, documentos: { ...f.documentos, [k]: v } }));
 
   // FOB: frete e seguro ainda não estão na fatura. CIF: já estão.
   const fob = /^FOB/i.test(String(form.incoterm || "").trim());
@@ -261,6 +363,15 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
   const custoUnitDesembarcado = totalRecebido > 0 ? custoTotal / totalRecebido : 0;
   const setQtdRecebida = (id, v) =>
     setConferencia((cs) => cs.map((c) => (c.pedido_item_id === id ? { ...c, quantidade_recebida: v } : c)));
+
+  const gerarDocumentoEntrada = async () => {
+    try {
+      const org = (await buscarOrganizacao().catch(() => null)) || {};
+      await gerarEntradaStockImportacaoPdf(processo, org);
+    } catch {
+      addToast("Erro ao gerar o documento de entrada", "error");
+    }
+  };
 
   const confirmar = async () => {
     setErro("");
@@ -358,7 +469,6 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
       despesas_aduancias: despesasDespachante,
       honorarios_despachante: honorariosServico,
       armazenagem_transporte: armazenagem,
-      documentos: form.documentos,
       rececao_confirmada: !!form.rececao_confirmada,
       data_rececao_fisica: form.data_rececao_fisica || null,
       recebido_por: form.recebido_por,
@@ -376,7 +486,12 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
       data_processo: form.data_processo || null,
     });
     setSubmetendo(false);
-    if (ok) onClose();
+    if (ok) {
+      const criado = typeof ok === "object" ? ok : null;
+      const importacaoId = criado?.id || processo?.id;
+      if (importacaoId && Object.keys(docsPendentes).length > 0) await enviarPendentes(importacaoId);
+      onClose();
+    }
   };
 
   return (
@@ -557,19 +672,6 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
                 <p className="text-xs font-medium text-muted-foreground">Custo total nacionalizado</p>
                 <p className="text-base font-semibold tabular-nums text-brand-ink">{kz(custoTotal)} Kz</p>
               </div>
-            </div>
-          </section>
-
-          <section className="space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">4. Checklist de documentos</h3>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {DOCUMENTOS_IMPORTACAO.map((d) => (
-                <label key={d.chave} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-foreground">
-                  <input type="checkbox" checked={!!form.documentos[d.chave]}
-                    onChange={(e) => setDoc(d.chave, e.target.checked)} />
-                  {d.label}
-                </label>
-              ))}
             </div>
           </section>
 
@@ -848,6 +950,34 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
         )}
 
         {form.estado === "concluida" && (
+          <>
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground">Libertação e saída da carga</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField label="Nota de desalfandegamento">
+                <input className={inputCls} value={form.nota_desalfandegamento} disabled={bloqueadoStock}
+                  onChange={(e) => set("nota_desalfandegamento", e.target.value)}
+                  placeholder="N.º da nota de libertação" />
+              </FormField>
+              <FormField label="Data da libertação (desalfandegamento)" obrigatorio>
+                <input type="date" className={inputCls} value={form.data_desalfandegamento} disabled={bloqueadoStock}
+                  onChange={(e) => set("data_desalfandegamento", e.target.value)} />
+              </FormField>
+              <FormField label="Nota de saída">
+                <input className={inputCls} value={form.nota_saida} disabled={bloqueadoStock}
+                  onChange={(e) => set("nota_saida", e.target.value)}
+                  placeholder="N.º da nota de saída do terminal" />
+              </FormField>
+              <FormField label="Data de saída para o armazém" obrigatorio>
+                <input type="date" className={inputCls} value={form.data_saida} disabled={bloqueadoStock}
+                  onChange={(e) => set("data_saida", e.target.value)} />
+              </FormField>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Preencha estes dados se ainda não guardou a libertação. Ao concluir, o sistema gera o documento de entrada no stock.
+            </p>
+          </section>
+
           <section className="space-y-3">
             <h3 className="text-sm font-semibold text-foreground">Entrada no stock e custo nacionalizado</h3>
             <div className="space-y-2 rounded-lg border border-border p-3">
@@ -979,6 +1109,11 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
               <div>
                 <p className="text-xs font-medium text-muted-foreground">Documento de entrada no stock</p>
                 <p className="text-sm font-semibold text-foreground">{processo?.documento_entrada || "Gerado ao concluir"}</p>
+                {processo?.documento_entrada && (
+                  <Button type="button" variant="secondary" onClick={gerarDocumentoEntrada}>
+                    Gerar PDF
+                  </Button>
+                )}
               </div>
               <div>
                 <p className="text-xs font-medium text-muted-foreground">Concluído em</p>
@@ -1000,6 +1135,7 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
                 onChange={(e) => set("observacoes", e.target.value)} placeholder="Notas do processo..." />
             </FormField>
           </section>
+          </>
         )}
 
         {form.estado === "cancelado" && (
@@ -1012,6 +1148,76 @@ export default function ImportacaoFormModal({ open, onClose, processo, pedidos =
               <textarea rows={3} className={inputCls} value={form.observacoes}
                 onChange={(e) => set("observacoes", e.target.value)} placeholder="Explique o motivo do cancelamento..." />
             </FormField>
+          </section>
+        )}
+
+        {form.estado === "encomendada" && (
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-foreground">Documentos do processo</h3>
+              <span className="text-xs text-muted-foreground">
+                {processo?.id ? enviados : pendentes} de {DOCUMENTOS_IMPORTACAO.length} enviados
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Envie o PDF de cada documento. Um novo envio substitui o ficheiro anterior.
+            </p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {DOCUMENTOS_IMPORTACAO.map((d) => {
+                const ficheiro = ficheirosDocs.find((f) => f.tipo === d.chave);
+                const pendente = docsPendentes[d.chave];
+                return (
+                  <div key={d.chave} className="space-y-1.5 rounded-lg border border-border px-3 py-2 text-sm text-foreground">
+                    <p className="font-medium">{d.label}</p>
+                    {ficheiro ? (
+                      <div className="flex flex-wrap items-center gap-3 text-xs">
+                        <span className="max-w-40 truncate text-muted-foreground" title={ficheiro.nome_original}>
+                          {ficheiro.nome_original}
+                        </span>
+                        <button type="button" onClick={() => verDocumento(ficheiro.id)}
+                          className="font-medium text-brand-ink hover:underline">
+                          Ver
+                        </button>
+                        {!bloqueadoStock && (
+                          <button type="button" onClick={() => apagarDocumento(ficheiro.id)}
+                            className="font-medium text-error-ink hover:underline">
+                            Remover
+                          </button>
+                        )}
+                      </div>
+                    ) : pendente ? (
+                      <div className="flex flex-wrap items-center gap-3 text-xs">
+                        <span className="max-w-40 truncate text-muted-foreground" title={pendente.name}>
+                          {pendente.name}
+                        </span>
+                        <button type="button" onClick={() => removerPendente(d.chave)}
+                          className="font-medium text-error-ink hover:underline">
+                          Remover
+                        </button>
+                        <span className="text-muted-foreground">Enviado ao guardar</span>
+                      </div>
+                    ) : (
+                      <div>
+                        <input type="file" accept="application/pdf"
+                          disabled={bloqueadoStock || enviandoDoc === d.chave}
+                          onChange={(e) => {
+                            const arq = e.target.files?.[0];
+                            if (arq) {
+                              if (processo?.id) enviarDocumento(d.chave, arq);
+                              else escolherPendente(d.chave, arq);
+                            }
+                            e.target.value = "";
+                          }}
+                          className="block w-full text-xs text-muted-foreground file:mr-2 file:rounded-md file:border-0 file:bg-muted file:px-2 file:py-1 file:text-xs file:font-medium file:text-foreground" />
+                        {enviandoDoc === d.chave && (
+                          <p className="mt-1 text-xs text-muted-foreground">A enviar...</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </section>
         )}
 

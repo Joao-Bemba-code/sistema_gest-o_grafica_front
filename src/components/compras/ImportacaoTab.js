@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useImperativeHandle, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
 import RowMenu from "@/components/ui/RowMenu";
 import Paginacao, { usePaginacao } from "@/components/ui/Paginacao";
@@ -21,6 +22,8 @@ import { useToast } from "@/components/Toast";
 import { podeAtual } from "@/lib/permissoes";
 import { toNum } from "@/lib/estoque";
 import * as servicoImportacoes from "@/services/importacoes";
+import { buscarOrganizacao } from "@/services/configuracoes";
+import { gerarEntradaStockImportacaoPdf } from "@/lib/entradaStockImportacaoPdf";
 import ImportacaoFormModal, { ESTADOS_IMPORTACAO, DOCUMENTOS_IMPORTACAO, CANAIS_CONFERENCIA } from "./ImportacaoFormModal";
 
 const TONS_ESTADO = {
@@ -61,6 +64,7 @@ function dataStr(v) {
 
 export default function ImportacaoTab({ pedidos = [], fornecedores = [], ref }) {
   const { addToast } = useToast();
+  const router = useRouter();
   const [lista, setLista] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [termo, setTermo] = useState("");
@@ -105,8 +109,8 @@ export default function ImportacaoTab({ pedidos = [], fornecedores = [], ref }) 
     const emDespacho = lista.filter((p) => p.estado === "em_desalfandegamento").length;
     const custo = lista.reduce((s, p) => s + toNum(p.custo_total), 0);
     const docsEmFalta = lista.reduce((s, p) => {
-      const docs = p.documentos || {};
-      return s + DOCUMENTOS_IMPORTACAO.filter((d) => !docs[d.chave]).length;
+      const tipos = new Set((p.documentos_ficheiros || []).map((d) => d.tipo));
+      return s + DOCUMENTOS_IMPORTACAO.filter((d) => !tipos.has(d.chave)).length;
     }, 0);
     return [
       { key: "proc", icon: "upload", label: "Processos", valor: String(lista.length) },
@@ -125,21 +129,36 @@ export default function ImportacaoTab({ pedidos = [], fornecedores = [], ref }) 
   const guardar = useCallback(
     async (dados) => {
       try {
+        let criado = null;
         if (modal.processo) {
           await servicoImportacoes.atualizar(modal.processo.id, dados);
           addToast("Processo de importação atualizado", "success");
         } else {
-          await servicoImportacoes.criar(dados);
+          criado = await servicoImportacoes.criar(dados);
           addToast("Processo de importação registado", "success");
         }
         await carregar();
-        return true;
+        // Devolve o processo criado para o formulário enviar os documentos escolhidos.
+        return criado || true;
       } catch (err) {
         addToast(err.response?.data?.erro || "Erro ao guardar o processo", "error");
         return false;
       }
     },
     [modal.processo, carregar, addToast]
+  );
+
+  // Documento de entrada no stock gerado no fecho da importação.
+  const exportarEntrada = useCallback(
+    async (processo) => {
+      try {
+        const org = (await buscarOrganizacao().catch(() => null)) || {};
+        await gerarEntradaStockImportacaoPdf(processo, org);
+      } catch {
+        addToast("Erro ao gerar o documento de entrada", "error");
+      }
+    },
+    [addToast]
   );
 
   const confirmarRemocao = useCallback(async () => {
@@ -212,10 +231,18 @@ export default function ImportacaoTab({ pedidos = [], fornecedores = [], ref }) 
               </thead>
               <tbody>
                 {visiveis.map((p) => {
-                  const docs = p.documentos || {};
-                  const feitos = DOCUMENTOS_IMPORTACAO.filter((d) => docs[d.chave]).length;
+                  const tipos = new Set((p.documentos_ficheiros || []).map((d) => d.tipo));
+                  const feitos = DOCUMENTOS_IMPORTACAO.filter((d) => tipos.has(d.chave)).length;
                   const acoes = [];
+                  acoes.push({
+                    icone: "description",
+                    rotulo: `Documentos do processo (${feitos}/${DOCUMENTOS_IMPORTACAO.length})`,
+                    onClick: () => router.push(`/compras/importacoes/${p.id}/documentos`),
+                  });
                   if (podeEditar) acoes.push({ icone: "edit", rotulo: "Editar processo", onClick: () => abrirEdicao(p) });
+                  if (p.documento_entrada) {
+                    acoes.push({ icone: "picture_as_pdf", rotulo: "Documento de entrada", onClick: () => exportarEntrada(p) });
+                  }
                   if (podeEliminar) acoes.push({ icone: "delete", rotulo: "Remover", danger: true, onClick: () => setRemover({ open: true, processo: p }) });
                   return (
                     <LedgerTr key={p.id}>

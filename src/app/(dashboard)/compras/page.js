@@ -588,9 +588,25 @@ function ConteudoCompras() {
                           <IdCell id={p.numero} meta={formatHora(p.data_recebimento)} />
                         </LedgerTd>
                         <LedgerTd className="whitespace-nowrap text-muted-foreground">{dataStr(p.data_recebimento)}</LedgerTd>
-                        <LedgerTd className="max-w-40"><span className="block truncate">{p.fornecedor_nome}</span></LedgerTd>
-                        <LedgerTd className="tabular-nums whitespace-nowrap">{toNum(p.total).toLocaleString("pt-AO")}</LedgerTd>
-                        <LedgerTd className="text-center"><StatusBadge tom="success">Recebida</StatusBadge></LedgerTd>
+                        <LedgerTd className="max-w-40">
+                          <span className="block truncate">{p.fornecedor_nome}</span>
+                          {p.importacao && (
+                            <StatusBadge tom="info" className="mt-1">Importação</StatusBadge>
+                          )}
+                        </LedgerTd>
+                        <LedgerTd className="tabular-nums whitespace-nowrap">
+                          {p.importacao && !toNum(p.total)
+                            ? <span className="text-xs font-medium text-muted-foreground">Na importação</span>
+                            : toNum(p.total).toLocaleString("pt-AO")}
+                        </LedgerTd>
+                        <LedgerTd className="text-center">
+                          <div className="flex flex-col items-center gap-1">
+                            <StatusBadge tom="success">Recebida</StatusBadge>
+                            {p.importacao && (
+                              <span className="text-[10px] font-medium text-muted-foreground">Via importação</span>
+                            )}
+                          </div>
+                        </LedgerTd>
                         <LedgerTd className="text-center">
                           <StatusBadge tom={p.pago ? "success" : "warning"}>
                             {p.pago ? "Pago" : `${toNum(p.saldo).toLocaleString("pt-AO")} Kz por pagar`}
