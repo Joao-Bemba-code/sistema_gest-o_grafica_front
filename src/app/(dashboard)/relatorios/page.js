@@ -62,6 +62,8 @@ import CardRelatorioModulo from "@/components/relatorios/CardRelatorioModulo";
 
 import PainelVista from "@/components/relatorios/PainelVista";
 
+import DonutRelatorio, { serieTemporal } from "@/components/relatorios/DonutRelatorio";
+
 import useVistaRelatorios from "@/components/relatorios/useVistaRelatorios";
 
 import { itensDe } from "@/components/relatorios/blocos";
@@ -173,7 +175,9 @@ function compactKz(v) {
 
 
 
-const CORES_DONUT = ["var(--data-1)", "color-mix(in srgb, var(--data-1) 75%, white)", "color-mix(in srgb, var(--data-1) 50%, white)", "color-mix(in srgb, var(--data-1) 25%, white)", "var(--data-6)", "var(--data-5)"];
+// Paleta própria dos gráficos de relatórios: cores distinguíveis, para a
+// leitura das fatias não depender da escala monocromática do tema.
+const CORES_DONUT = ["#6366f1", "#06b6d4", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#0ea5e9"];
 
 
 
@@ -3456,7 +3460,21 @@ function ConteudoRelatorios() {
                     {contas.length === 0 ? (
                       <p className="py-8 text-center text-sm text-muted-foreground">Sem contas registadas.</p>
                     ) : (
-                      <div className="space-y-3">
+                      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+                        <div>
+                          {contas.filter((c) => c.saldo > 0).length > 0 ? (
+                            <DonutGrafico
+                              dados={contas
+                                .filter((c) => c.saldo > 0)
+                                .map((c, i) => ({ name: c.nome, value: c.saldo, color: CORES_DONUT[i % CORES_DONUT.length] }))}
+                              centro={compactKz(contas.filter((c) => c.saldo > 0).reduce((s, c) => s + c.saldo, 0))}
+                              tooltipFormat={(v) => fmtKz(v)}
+                            />
+                          ) : (
+                            <p className="py-8 text-center text-sm text-muted-foreground">Sem saldos positivos.</p>
+                          )}
+                        </div>
+                        <div className="space-y-3">
                         {contas.map((c) => (
                           <div key={c.nome}>
                             <div className="mb-1 flex items-center justify-between gap-2 text-sm">
@@ -3471,6 +3489,7 @@ function ConteudoRelatorios() {
                             </div>
                           </div>
                         ))}
+                        </div>
                       </div>
                     )}
                   </CartaoGrafico>
@@ -3782,10 +3801,22 @@ function ConteudoRelatorios() {
                   {canais.length === 0 ? (
                     <p className="py-8 text-center text-sm text-muted-foreground">Sem canais registados.</p>
                   ) : (
-                    <div className="space-y-2">
-                      {canais.map((d) => (
-                        <LinhaDonut key={d.name} cor={d.color} nome={d.name} valor={String(d.value)} />
-                      ))}
+                    <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
+                      <DonutGrafico
+                        dados={canais}
+                        centro={String(canais.reduce((s, d) => s + d.value, 0))}
+                        tooltipFormat={(v) => `${v} leads`}
+                      />
+                      <div className="space-y-2">
+                        {canais.map((d) => (
+                          <LinhaDonut
+                            key={d.name}
+                            cor={d.color}
+                            nome={d.name}
+                            valor={`${d.value} (${Math.round((d.value / (canais.reduce((s, c) => s + c.value, 0) || 1)) * 100)}%)`}
+                          />
+                        ))}
+                      </div>
                     </div>
                   )}
                 </CartaoGrafico>
@@ -3902,6 +3933,16 @@ function ConteudoRelatorios() {
           <div className="space-y-3">
             <p className="text-xs text-muted-foreground">{relatorioVer.sub}</p>
             <p className="text-lg font-semibold tracking-tight text-foreground tabular-nums">{relatorioVer.totalTexto}</p>
+            {relatorioVer.serie.length > 1 && !serieTemporal(relatorioVer.serie) && (
+              <div className="rounded-[14px] border border-border bg-card p-4">
+                <DonutRelatorio
+                  dados={relatorioVer.serie}
+                  centro={relatorioVer.totalTexto}
+                  formato={relatorioVer.formato}
+                  altura={210}
+                />
+              </div>
+            )}
             <LedgerTable>
               <thead>
                 <tr className="border-b border-border">

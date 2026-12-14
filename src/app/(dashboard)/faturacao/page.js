@@ -6,7 +6,6 @@ import Icon from "@/components/Icon";
 import { inputCls, toNum } from "@/lib/estoque";
 import NumeroInput from "@/components/ui/NumeroInput";
 import { Button } from "@/components/ui/Button";
-import FloatButton from "@/components/ui/FloatButton";
 import { useToast } from "@/components/Toast";
 import { CardSkeleton } from "@/components/Skeleton";
 import RowMenu from "@/components/ui/RowMenu";
@@ -23,7 +22,7 @@ import {
   StatusBadge,
   LedgerEmpty,
 } from "@/components/ui/Ledger";
-import { criarFatura, listarFaturas, exportarFaturas, marcarPaga, buscarFatura, anularFatura, consultarEstadoAGT, enviarFaturaAGT } from "@/services/faturacao";
+import { listarFaturas, exportarFaturas, marcarPaga, buscarFatura, anularFatura, consultarEstadoAGT, enviarFaturaAGT } from "@/services/faturacao";
 import { listar as listarOrcamentos } from "@/services/orcamentos";
 import { listarOrdens } from "@/services/producao";
 import { listar as listarClientes } from "@/services/clientes";
@@ -95,7 +94,6 @@ export default function FaturacaoPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState("faturas");
-  const [fatModalOpen, setFatModalOpen] = useState(false);
   const [selectedFatura, setSelectedFatura] = useState(null);
   const [faturaForm, setFaturaForm] = useState(blankFaturaForm);
   const [empresa, setEmpresa] = useState({ nome: "", nif: "", endereco: "", telefone: "", email: "" });
@@ -233,37 +231,6 @@ export default function FaturacaoPage() {
     }));
   };
 
-  const handleSubmitFatura = async (e) => {
-    e.preventDefault();
-    const itens = faturaForm.itens
-      .map((i) => ({ descricao: i.descricao, quantidade: Number(i.quantidade) || 0, preco_unit: Number(i.preco_unit) || 0 }))
-      .filter((i) => i.descricao);
-    if (!itens.length) {
-      addToast("Adicione pelo menos um item à fatura", "error");
-      return;
-    }
-    try {
-       const criado = await criarFatura({
-        tipo: faturaForm.tipo || "fatura",
-        cliente_id: Number(faturaForm.cliente_id) || null,
-        orcamento_id: Number(faturaForm.orcamento_id) || null,
-        op: Number(faturaForm.op) || null,
-        data_emissao: faturaForm.data_emissao,
-        data_vencimento: faturaForm.data_vencimento || undefined,
-        iva: Number(faturaForm.iva) || 0,
-        itens,
-        metodo: faturaForm.metodo,
-        valor_pago: faturaForm.tipo === "factura_recibo" ? undefined : Number(faturaForm.valor_pago) || 0,
-        observacoes: faturaForm.observacoes,
-      });
-      setFaturas((prev) => [criado, ...prev]);
-      setFaturaForm(blankFaturaForm);
-      setFatModalOpen(false);
-      addToast("Fatura registada com sucesso", "success");
-    } catch (err) {
-      addToast(err.response?.data?.erro || "Erro na operação", "error");
-    }
-  };
 
   const contaIdSelecionada = (() => {
     if (contaPagamento) return Number(contaPagamento);
@@ -421,9 +388,6 @@ export default function FaturacaoPage() {
               <Icon name="add" className="text-base" /> Nova Despesa
             </button>
           )}
-          <button onClick={() => setFatModalOpen(true)} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
-            <Icon name="add" className="text-base" /> Nova Factura
-          </button>
         </div>
       </div>
 
@@ -663,131 +627,6 @@ export default function FaturacaoPage() {
         </Ledger>
       )}
 
-      <Modal open={fatModalOpen} onClose={() => { setFaturaForm(blankFaturaForm); setFatModalOpen(false); }} title={faturaForm.tipo === "recibo" ? "Novo Recibo" : faturaForm.tipo === "factura_recibo" ? "Nova Factura Recibo" : "Nova Fatura"} icon="receipt_long" size="2xl"
-        footer={<><Button type="button" variant="outline" onClick={() => { setFaturaForm(blankFaturaForm); setFatModalOpen(false); }}>Cancelar</Button><Button type="submit" form="form-fatura">{faturaForm.tipo === "recibo" ? "Registar Recibo" : faturaForm.tipo === "factura_recibo" ? "Registar Factura Recibo" : "Registar Fatura"}</Button></>}>
-        <form id="form-fatura" onSubmit={handleSubmitFatura} className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5 sm:col-span-2">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Tipo de Documento *</label>
-              <select required value={faturaForm.tipo} onChange={(e) => setFaturaForm({ ...faturaForm, tipo: e.target.value, valor_pago: e.target.value === "factura_recibo" ? "" : faturaForm.valor_pago })} className={inputCls}>
-                <option value="fatura">Fatura (a receber)</option>
-                <option value="recibo">Recibo (pagamento)</option>
-                <option value="factura_recibo">Factura Recibo (já paga)</option>
-              </select>
-              {faturaForm.tipo === "factura_recibo" && (
-                <p className="text-[10px] text-warning-ink">A Factura Recibo fica automaticamente marcada como paga pelo valor total.</p>
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Cliente *</label>
-              <select required value={faturaForm.cliente_id} onChange={(e) => setFaturaForm({ ...faturaForm, cliente_id: e.target.value, orcamento_id: "" })} className={inputCls}>
-                <option value="">Seleccionar...</option>
-                {clientes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nome || c.razao_social}{c.empresa && c.empresa !== c.nome ? ` — ${c.empresa}` : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Orçamento</label>
-              <select value={faturaForm.orcamento_id || ""} onChange={handleOrcamentoSelect} className={inputCls} disabled={!faturaForm.cliente_id}>
-                <option value="">Seleccionar orçamento...</option>
-                {orcamentosDoCliente.map((o) => (
-                  <option key={o.id} value={o.id}>{o.numero || o.id} — {formatKz(o.total || o.subtotal + o.valorIva)}</option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Ordem de Produção</label>
-              <select value={faturaForm.op} onChange={(e) => setFaturaForm({ ...faturaForm, op: e.target.value })} className={inputCls}>
-                <option value="">Seleccionar OP...</option>
-                {ordens.map((o) => <option key={o.id} value={o.id}>{o.id} — {o.cliente?.nome || o.cliente}</option>)}
-              </select>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Data de Emissão *</label>
-              <input required type="date" value={faturaForm.data_emissao} onChange={(e) => setFaturaForm({ ...faturaForm, data_emissao: e.target.value })} className={inputCls} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Data de Vencimento</label>
-              <input type="date" value={faturaForm.data_vencimento} onChange={(e) => setFaturaForm({ ...faturaForm, data_vencimento: e.target.value })} className={inputCls} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">IVA (%)</label>
-              <NumeroInput value={faturaForm.iva} onChange={(e) => setFaturaForm({ ...faturaForm, iva: e.target.value })} className={inputCls} />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Método de Pagamento</label>
-              <select value={faturaForm.metodo} onChange={(e) => setFaturaForm({ ...faturaForm, metodo: e.target.value })} className={inputCls}>
-                {Object.entries(metodos).map(([key, m]) => <option key={key} value={key}>{m.label}</option>)}
-              </select>
-            </div>
-            {faturaForm.tipo !== "factura_recibo" && (
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Valor Pago Agora</label>
-                <NumeroInput value={faturaForm.valor_pago} onChange={(e) => setFaturaForm({ ...faturaForm, valor_pago: e.target.value })} className={inputCls} placeholder="0,00" />
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2"><Icon name="list" className="text-sm text-primary" /> Itens da Fatura</h3>
-              <Button type="button" variant="ghost" size="sm" onClick={addFaturaItem}><Icon name="add_circle" className="text-sm" /> Adicionar Item</Button>
-            </div>
-            {faturaForm.itens.map((it, idx) => (
-              <div key={idx} className="grid grid-cols-12 gap-2 items-end rounded-[14px] bg-muted/50 p-3">
-                <div className="col-span-12 sm:col-span-5 flex flex-col gap-1.5">
-                  {idx === 0 && <label className="text-[9px] font-semibold text-muted-foreground uppercase">Descrição *</label>}
-                  <input required value={it.descricao} onChange={(e) => setFaturaItem(idx, "descricao", e.target.value)} className="h-8 px-2.5 bg-background border border-input rounded-lg text-xs outline-none focus:ring-[3px] focus:ring-ring/50" placeholder="Descrição do serviço" />
-                </div>
-                <div className="col-span-4 sm:col-span-2 flex flex-col gap-1.5">
-                  {idx === 0 && <label className="text-[9px] font-semibold text-muted-foreground uppercase">Qtd *</label>}
-                  <NumeroInput required value={it.quantidade} onChange={(e) => setFaturaItem(idx, "quantidade", e.target.value)} className="h-8 px-2.5 bg-background border border-input rounded-lg text-xs outline-none focus:ring-[3px] focus:ring-ring/50" placeholder="0" />
-                </div>
-                <div className="col-span-4 sm:col-span-2 flex flex-col gap-1.5">
-                  {idx === 0 && <label className="text-[9px] font-semibold text-muted-foreground uppercase">Valor Unit. *</label>}
-                  <NumeroInput required value={it.preco_unit} onChange={(e) => setFaturaItem(idx, "preco_unit", e.target.value)} className="h-8 px-2.5 bg-background border border-input rounded-lg text-xs outline-none focus:ring-[3px] focus:ring-ring/50" placeholder="0" />
-                </div>
-                <div className="col-span-3 sm:col-span-2 flex flex-col gap-1.5">
-                  {idx === 0 && <label className="text-[9px] font-semibold text-muted-foreground uppercase">Total</label>}
-                  <div className="h-8 px-2.5 bg-muted border border-input rounded-lg text-xs font-bold text-foreground">{formatKz((Number(it.quantidade) || 0) * (Number(it.preco_unit) || 0))}</div>
-                </div>
-                <div className="col-span-1 flex justify-center">
-                  {faturaForm.itens.length > 1 && (
-                    <Button type="button" variant="ghost" size="icon" onClick={() => removeFaturaItem(idx)} title="Remover" className="text-error-ink">
-                      <Icon name="close" className="text-sm" />
-                    </Button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="rounded-[14px] bg-muted/50 p-4 flex items-center justify-between">
-            <div className="text-xs text-muted-foreground">
-              <p>Subtotal: <strong className="text-foreground">{formatKz(faturaSubtotal)}</strong></p>
-              {faturaIva > 0 && <p>IVA ({Number(faturaForm.iva) || 0}%): <strong className="text-foreground">{formatKz(faturaIva)}</strong></p>}
-              {faturaForm.tipo !== "factura_recibo" && Number(faturaForm.valor_pago) > 0 && (
-                <p>Valor pago: <strong className="text-success-ink">{formatKz(faturaForm.valor_pago)}</strong></p>
-              )}
-              {faturaForm.tipo !== "factura_recibo" && faturaDivida > 0 && (
-                <p>Em dívida a liquidar: <strong className="text-warning-ink">{formatKz(faturaDivida)}</strong></p>
-              )}
-            </div>
-            <div className="text-right">
-              <p className="text-[10px] text-muted-foreground uppercase font-bold">Total</p>
-              <p className="text-lg font-bold text-primary">{formatKz(faturaTotal)}</p>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Observações</label>
-            <textarea value={faturaForm.observacoes} onChange={(e) => setFaturaForm({ ...faturaForm, observacoes: e.target.value })} rows={2} className={`${inputCls} resize-none`} placeholder="Notas adicionais..." />
-          </div>
-        </form>
-      </Modal>
 
       {selectedFatura && (
         <Modal open={!!selectedFatura} onClose={() => setSelectedFatura(null)} title={`Fatura ${selectedFatura.numero}`} icon="receipt_long" size="lg"
@@ -1071,7 +910,6 @@ export default function FaturacaoPage() {
         />
       )}
 
-      <FloatButton onClick={() => setFatModalOpen(true)} label="Nova Fatura" icon="receipt_long" />
     </div>
   );
 }

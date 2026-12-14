@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import { listarMovimentos, criarMovimento, anularMovimento, resumoTesouraria, exportarTesouraria, anexarFicheiros } from "@/services/tesouraria";
 import { listarContas, criarConta } from "@/services/contasBancarias";
 import { resumo as resumoDividas } from "@/services/dividas";
+import { listarFaturas } from "@/services/faturacao";
 import { buscarOrganizacao } from "@/services/configuracoes";
 import { podeAtual } from "@/lib/permissoes";
 import AnexosModal from "@/components/vendas/AnexosModal";
@@ -139,6 +140,7 @@ export default function TesourariaTab({ aba = "movimentos", children, painel }) 
   const [contas, setContas] = useState([]);
   const [resumo, setResumo] = useState({ saldoTotal: 0, entradasMes: 0, saidasMes: 0, movimentosHoje: 0 });
   const [dividasResumo, setDividasResumo] = useState(null);
+  const [aReceberFaturas, setAReceberFaturas] = useState(null);
   const [loading, setLoading] = useState(true);
   const [modalNovo, setModalNovo] = useState(false);
   const [form, setForm] = useState(initialForm);
@@ -172,11 +174,22 @@ export default function TesourariaTab({ aba = "movimentos", children, painel }) 
     } catch {
       setResumo({ saldoTotal: 0, entradasMes: 0, saidasMes: 0, movimentosHoje: 0 });
     }
-    if (podeAtual("dividas", "ver")) {
-      try {
-        setDividasResumo(await resumoDividas());
-      } catch {
-        setDividasResumo(null);
+    // "A Receber" vem das faturas em aberto (Facturas a Receber), não das dívidas.
+    try {
+      const lista = await listarFaturas();
+      const abertas = (Array.isArray(lista) ? lista : [])
+        .filter((f) => !["paga", "cancelada", "em_analise"].includes(f.estado))
+        .map((f) => Math.max(0, (Number(f.total || f.valor) || 0) - (Number(f.valor_pago) || 0)))
+        .filter((s) => s > 0.005);
+      setAReceberFaturas(abertas.reduce((s, v) => s + v, 0));
+    } catch {
+      // Sem permissão de faturação: usa o resumo de dívidas como reserva.
+      if (podeAtual("dividas", "ver")) {
+        try {
+          setDividasResumo(await resumoDividas());
+        } catch {
+          setDividasResumo(null);
+        }
       }
     }
   };
@@ -293,7 +306,7 @@ export default function TesourariaTab({ aba = "movimentos", children, painel }) 
 
   const saldoCaixa = contasAtivas.filter((c) => c.tipo_conta === "caixa").reduce((s, c) => s + Number(c.saldo_atual || 0), 0);
   const saldoBanco = contasAtivas.filter((c) => c.tipo_conta !== "caixa").reduce((s, c) => s + Number(c.saldo_atual || 0), 0);
-  const aReceber = Number(dividasResumo?.total || 0);
+  const aReceber = aReceberFaturas !== null ? aReceberFaturas : Number(dividasResumo?.total || 0);
 
   const fmt = (v) => Math.round(Number(v || 0)).toLocaleString("pt-AO");
   const kpis = [

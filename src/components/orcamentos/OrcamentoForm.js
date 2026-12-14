@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import Icon from "@/components/Icon";
@@ -387,6 +387,16 @@ export default function OrcamentoForm({ formId = "form-orcamento", form, setFiel
           mat[mi].mover_estoque = matEstoque.mover_estoque !== false;
           mat[mi].usar_parcial = false;
           mat[mi].formato_final = "";
+          // Preserva a quantidade ja inserida: se o utilizador escreveu a
+          // quantidade antes de seleccionar o material, ela nao se perde.
+          // Se ainda estiver vazia, herda a quantidade do item (quando > 0)
+          // para que fique visivel e editavel.
+          if (mat[mi].quantidade === undefined || mat[mi].quantidade === null) {
+            mat[mi].quantidade = "";
+          }
+          if (String(mat[mi].quantidade).trim() === "" && Number(itens[idx].quantidade) > 0) {
+            mat[mi].quantidade = String(itens[idx].quantidade);
+          }
           mat[mi].largura_final = "";
           mat[mi].altura_final = "";
           mat[mi].pecas_por_folha = 1;
@@ -641,7 +651,7 @@ return (
                   )}
                   {(it.materiais || []).map((m, mi) => (
                     <div key={mi} className="grid grid-cols-12 gap-2 items-end">
-                      <div className="col-span-12 sm:col-span-4 flex flex-col gap-1.5">
+                      <div className="col-span-12 sm:col-span-3 flex flex-col gap-1.5">
                         <select value={m.material_id || ""} onChange={(e) => setItemMaterial(idx, mi, "material_id", e.target.value)} className={inputCls} aria-label="Material">
                           <option value="">Selecionar material...</option>
                           {materiaisEstoque.map((mat) => (
@@ -653,9 +663,9 @@ return (
                           ))}
                         </select>
                       </div>
-                      <div className="col-span-4 sm:col-span-2 flex flex-col gap-1.5">
+                      <div className="col-span-5 sm:col-span-3 flex flex-col gap-1.5">
                         <div className="flex items-center gap-1.5">
-                          <NumeroInput value={m.quantidade} onChange={(e) => setItemMaterial(idx, mi, "quantidade", e.target.value)} className={inputCls} placeholder={m.usar_parcial && m.pecas_por_folha > 1 ? "Peças totais" : "Qtd. total"} aria-label="Quantidade total do serviço" />
+                          <NumeroInput value={m.quantidade} onChange={(e) => setItemMaterial(idx, mi, "quantidade", e.target.value)} className="h-9 w-full min-w-[7rem] rounded-lg border border-input bg-background px-2 py-1.5 text-sm font-bold text-foreground transition-[color,border-color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" placeholder={m.usar_parcial && m.pecas_por_folha > 1 ? "Peças totais" : "Qtd. total"} aria-label="Quantidade total do serviço" />
                           {(() => {
                             if (m.usar_parcial && m.pecas_por_folha > 1) return <span className="text-xs font-mono text-primary font-bold shrink-0">peça{Number(m.quantidade) !== 1 ? "s" : ""}</span>;
                             return m.unidade ? <span className="text-xs font-mono text-primary font-bold shrink-0">{m.unidade}</span> : null;
@@ -665,7 +675,7 @@ return (
                       <div className="col-span-3 sm:col-span-2 flex flex-col gap-1.5">
                         <div className="px-2.5 py-2 bg-muted border-input rounded-lg text-xs font-mono text-muted-foreground truncate">{`Kz ${Number(m.preco_venda || 0).toLocaleString("pt-AO")}`}</div>
                       </div>
-                      <div className="col-span-3 sm:col-span-3 flex flex-col gap-1.5">
+                      <div className="col-span-3 sm:col-span-2 flex flex-col gap-1.5">
                         <div className="px-2.5 py-2 bg-muted border-input rounded-lg text-xs font-bold font-mono text-foreground truncate">{`Kz ${Number(m.custo_total || 0).toLocaleString("pt-AO")}`}</div>
                       </div>
                       <div className="col-span-1 flex justify-center">

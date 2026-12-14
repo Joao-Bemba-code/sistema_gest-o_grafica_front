@@ -22,8 +22,7 @@ export default function NumeroInput({
 
   useEffect(() => {
     const v = value === null || value === undefined ? "" : String(value);
-    if (!focado.current && v !== draft) setDraft(v);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!focado.current) setDraft(v);
   }, [value]);
 
   const normalizar = (texto) => {
@@ -63,6 +62,10 @@ export default function NumeroInput({
       }}
       onBlur={(e) => {
         focado.current = false;
+        // Não repõe o rascunho com o prop aqui: no blur o prop pode ainda estar
+        // desatualizado (render anterior), o que fazia a quantidade digitada
+        // desaparecer ao seleccionar um material. O useEffect sincroniza quando
+        // o prop actualizado chegar.
         onBlur?.(e);
       }}
       className={className}

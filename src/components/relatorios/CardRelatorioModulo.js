@@ -3,6 +3,7 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import Icon from "@/components/Icon";
 import { Card } from "@/components/ui/Card";
+import DonutRelatorio, { serieTemporal } from "./DonutRelatorio";
 
 function TooltipRelatorio({ active, payload, label, formato }) {
   if (!active || !payload || payload.length === 0) return null;
@@ -48,33 +49,45 @@ export default function CardRelatorioModulo({ relatorio, onVer }) {
         </div>
       </div>
 
-      <div className="h-40 px-2">
+      <div className="px-4 pb-4">
         {relatorio.serie.length > 0 ? (
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={relatorio.serie} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-              <XAxis
-                dataKey="label"
-                tickLine={false}
-                axisLine={false}
-                tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-                dy={4}
-                interval="preserveStartEnd"
-              />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-                width={48}
-                tickFormatter={relatorio.formatoAxis}
-                allowDecimals={false}
-              />
-              <Tooltip content={<TooltipRelatorio formato={relatorio.formato} />} cursor={{ fill: "var(--muted)" }} />
-              <Bar dataKey="valor" name={relatorio.titulo} radius={[6, 6, 0, 0]} maxBarSize={48} fill={relatorio.cor} />
-            </BarChart>
-          </ResponsiveContainer>
+          serieTemporal(relatorio.serie) ? (
+            <div className="h-40">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={relatorio.serie} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
+                  <XAxis
+                    dataKey="label"
+                    tickLine={false}
+                    axisLine={false}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                    dy={4}
+                    interval="preserveStartEnd"
+                  />
+                  <YAxis
+                    tickLine={false}
+                    axisLine={false}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                    width={48}
+                    tickFormatter={relatorio.formatoAxis}
+                    allowDecimals={false}
+                  />
+                  <Tooltip content={<TooltipRelatorio formato={relatorio.formato} />} cursor={{ fill: "var(--muted)" }} />
+                  <Bar dataKey="valor" name={relatorio.titulo} radius={[6, 6, 0, 0]} maxBarSize={48} fill={relatorio.cor} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <DonutRelatorio
+              dados={relatorio.serie}
+              centro={relatorio.totalTexto}
+              formato={relatorio.formato}
+              altura={168}
+              subtitulo="total"
+            />
+          )
         ) : (
-          <div className="flex h-full items-center justify-center rounded-lg border border-dashed border-border">
+          <div className="flex h-40 items-center justify-center rounded-lg border border-dashed border-border">
             <p className="text-sm text-muted-foreground">Sem dados suficientes para este relatório.</p>
           </div>
         )}
