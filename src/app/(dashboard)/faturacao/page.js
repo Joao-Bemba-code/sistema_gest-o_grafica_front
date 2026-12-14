@@ -542,7 +542,12 @@ export default function FaturacaoPage() {
                     <IdCell id={f.numero} meta={f.data_emissao ? new Date(f.data_emissao).toLocaleDateString("pt-AO") : "—"} aoAbrir={() => abrirFatura(f)} />
                   </LedgerTd>
                   <LedgerTd className="text-muted-foreground whitespace-nowrap">{f.data_emissao ? new Date(f.data_emissao).toLocaleDateString("pt-AO") : "—"}</LedgerTd>
-                  <LedgerTd className="max-w-48"><span className="block truncate font-medium">{f.cliente?.nome || "—"}</span></LedgerTd>
+                  <LedgerTd className="max-w-48">
+                    <span className="block truncate font-medium">{f.cliente?.nome || "—"}</span>
+                    {f.cliente?.empresa && f.cliente.empresa !== f.cliente.nome && (
+                      <span className="block truncate text-xs text-muted-foreground">{f.cliente.empresa}</span>
+                    )}
+                  </LedgerTd>
                   <LedgerTd className="whitespace-nowrap text-foreground">{tiposDoc[f.tipo]?.label || f.tipo || "—"}</LedgerTd>
                   <LedgerTd className="text-right tabular-nums whitespace-nowrap">
                     <span className="block font-semibold text-foreground">{toNum(valorDoc(f)).toLocaleString("pt-AO")}</span>
@@ -677,7 +682,11 @@ export default function FaturacaoPage() {
               <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Cliente *</label>
               <select required value={faturaForm.cliente_id} onChange={(e) => setFaturaForm({ ...faturaForm, cliente_id: e.target.value, orcamento_id: "" })} className={inputCls}>
                 <option value="">Seleccionar...</option>
-                {clientes.map((c) => <option key={c.id} value={c.id}>{c.nome || c.razao_social}</option>)}
+                {clientes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nome || c.razao_social}{c.empresa && c.empresa !== c.nome ? ` — ${c.empresa}` : ""}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="flex flex-col gap-1.5">
@@ -859,6 +868,9 @@ export default function FaturacaoPage() {
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-muted-foreground tracking-wider">Cliente</p>
                   <p className="text-sm font-semibold text-foreground truncate">{selectedFatura.cliente?.nome || "—"}</p>
+                  {selectedFatura.cliente?.empresa && selectedFatura.cliente.empresa !== selectedFatura.cliente.nome && (
+                    <p className="text-xs text-muted-foreground truncate">{selectedFatura.cliente.empresa}</p>
+                  )}
                   {selectedFatura.cliente?.nif && <p className="text-xs text-muted-foreground">NIF: {selectedFatura.cliente.nif}</p>}
                 </div>
                 <div className="flex flex-col items-end gap-1.5">

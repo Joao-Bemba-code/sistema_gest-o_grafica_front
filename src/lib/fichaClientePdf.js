@@ -102,11 +102,14 @@ export default async function gerarFichaClientePdf(cliente, empresa = {}, docume
   // As secções espelham o formulário de registo do cliente (COM-CLI-01).
   y = secaoCampos(doc, "01 · Identificação do Cliente", [
     [["Código do Cliente", codigo], ["Tipo de Cliente", cliente.tipo_cliente || "—"]],
-    [["Nome / Designação Social", cliente.nome || "—"], ["NIF", cliente.nif || "—"]],
+    [["Nome / Designação Social", cliente.nome || "—"], ["Empresa", cliente.empresa || "—"]],
+    [["Nome Comercial", cliente.nome_comercial || "—"], ["NIF", cliente.nif || "—"]],
   ], y);
 
+  const telefonePrincipal = cliente.telefone || cliente.whatsapp || cliente.pessoa_telefone || "—";
   y = secaoCampos(doc, "02 · Contactos e Localização", [
-    [["Telefone Principal", cliente.telefone || "—"], ["Correio Electrónico", cliente.email || "—"]],
+    [["Telefone Principal", telefonePrincipal], ["Correio Electrónico", cliente.email || "—"]],
+    [["WhatsApp", cliente.whatsapp || "—"], ["Pessoa de contacto", cliente.pessoa_contacto || "—"]],
     [["Província", cliente.provincia || "—"], ["Município", cliente.municipio || "—"]],
   ], y);
   y += linhaCampo(doc, "Morada", moradaDoCliente(cliente), MARGEM, y, pw - MARGEM * 2) + 3;

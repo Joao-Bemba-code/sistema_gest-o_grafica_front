@@ -56,7 +56,9 @@ export default async function gerarPDF(fatura, empresa = {}, agtSoftware = {}) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pw = doc.internal.pageSize.getWidth();
   const ph = doc.internal.pageSize.getHeight();
-  const cli = fatura.cliente || {};
+  // Faturas antigas podem guardar o cliente apenas como texto (sem registo
+  // associado): mostra-se esse nome em vez de "—".
+  const cli = fatura.cliente && typeof fatura.cliente === "object" ? fatura.cliente : { nome: fatura.cliente || "" };
   const tipo = fatura.tipo || "fatura";
   const ehRecibo = tipo === "factura_recibo" || tipo === "recibo";
   const orcamento = fatura.orcamento || null;
@@ -229,7 +231,7 @@ export async function gerarNotaEntregaPdf(fatura, empresa = {}) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pw = doc.internal.pageSize.getWidth();
   const ph = doc.internal.pageSize.getHeight();
-  const cli = fatura.cliente || {};
+  const cli = fatura.cliente && typeof fatura.cliente === "object" ? fatura.cliente : { nome: fatura.cliente || "" };
   const numero = `NE-${fatura.numero || fatura.id}`;
 
   const { logo } = await desenharCabecalhoMarca(doc, {

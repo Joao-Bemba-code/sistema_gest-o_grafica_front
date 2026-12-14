@@ -348,7 +348,36 @@ export function caixaTotaisMarca(doc, x, y, w, { linhas = [], rotulo = "RESUMO",
 
 // Caixa de dados do cliente
 export function caixaClienteMarca(doc, x, y, w, cli) {
-  const h = 28;
+  const dados = cli || {};
+  const nome = String(dados.nome || dados.razao_social || "").trim() || "—";
+  const empresa = String(dados.empresa || dados.nome_comercial || "").trim();
+  const temEmpresa = Boolean(empresa) && empresa.toLowerCase() !== nome.toLowerCase();
+  // Número principal do cliente: telefone, senão WhatsApp, senão o contacto
+  // directo. Sem isto, clientes cujo número está noutro campo saíam sem
+  // contacto nos documentos.
+  const telefone = String(dados.telefone || dados.whatsapp || dados.pessoa_telefone || "").trim();
+
+  // Nome e empresa em linhas separadas: nomes compridos deixavam de mostrar
+  // a empresa porque só a primeira linha do texto era impressa.
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  const nomeLinhas = doc.splitTextToSize(nome, w - 20).slice(0, 2);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  const empresaLinhas = temEmpresa ? doc.splitTextToSize(empresa, w - 20).slice(0, 2) : [];
+
+  const info = [
+    dados.nif && `NIF: ${dados.nif}`,
+    telefone && `Tel: ${telefone}`,
+    dados.email && `Email: ${dados.email}`,
+  ].filter(Boolean);
+  doc.setFontSize(8.2);
+  const infoLinha = info.length ? doc.splitTextToSize(info.join("   ·   "), w - 20)[0] : "";
+  const enderecoLinha = dados.endereco ? doc.splitTextToSize(String(dados.endereco), w - 20)[0] : "";
+
+  const h = 14 + nomeLinhas.length * 5.2 + empresaLinhas.length * 4.8 +
+    (infoLinha ? 5 : 0) + (enderecoLinha ? 4.6 : 0) + 2;
+
   doc.setFillColor(255, 255, 255);
   doc.roundedRect(x, y, w, h, 2.5, 2.5, "F");
   doc.setFillColor(...COR_MARCA_FUNDO);
@@ -357,25 +386,34 @@ export function caixaClienteMarca(doc, x, y, w, cli) {
   doc.setFontSize(8);
   doc.setTextColor(...COR_MARCA_SECUNDARIO);
   doc.text("DADOS DO CLIENTE", x + 9, y + 6.5);
+
+  let cy = y + 11.5;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
   doc.setTextColor(...COR_MARCA_TEXTO);
-  const nome = `${cli.nome || "—"}${cli.empresa ? `   ·   ${cli.empresa}` : ""}`;
-  const nomeLinha = doc.splitTextToSize(nome, w - 20);
-  doc.text(nomeLinha[0], x + 9, y + 12.5);
+  for (const linha of nomeLinhas) {
+    cy += 5.2;
+    doc.text(linha, x + 9, cy);
+  }
+  if (empresaLinhas.length) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(...COR_MARCA_SECUNDARIO);
+    for (const linha of empresaLinhas) {
+      cy += 4.8;
+      doc.text(linha, x + 9, cy);
+    }
+  }
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.2);
-  let cy = y + 18.5;
-  const info = [cli.nif && `NIF: ${cli.nif}`, cli.telefone && `Tel: ${cli.telefone}`, cli.email && `Email: ${cli.email}`].filter(Boolean);
-  if (info.length) {
-    doc.text(info.join("   ·   "), x + 9, cy);
-    cy += 4.5;
+  doc.setTextColor(...COR_MARCA_TEXTO);
+  if (infoLinha) {
+    cy += 5;
+    doc.text(infoLinha, x + 9, cy);
   }
-  if (cli.endereco) {
-    doc.splitTextToSize(cli.endereco, w - 20).slice(0, 1).forEach((p) => {
-      doc.text(p, x + 9, cy);
-      cy += 4.5;
-    });
+  if (enderecoLinha) {
+    cy += 4.6;
+    doc.text(enderecoLinha, x + 9, cy);
   }
   return h;
 }

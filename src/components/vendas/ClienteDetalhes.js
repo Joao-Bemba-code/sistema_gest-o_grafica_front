@@ -96,6 +96,8 @@ export default function ClienteDetalhes({
             <Info label="Código do cliente" value={cliente.codigo} />
             <Info label="Tipo de cliente" value={cliente.tipo_cliente} />
             <Info label="Nome / Razão social" value={cliente.nome} />
+            <Info label="Empresa / Designação" value={cliente.empresa} />
+            <Info label="Nome comercial" value={cliente.nome_comercial} />
             <Info label="NIF" value={cliente.nif} />
             <Info label="Segmento" value={cliente.segmento} />
             <Info label="Unidade de negócio" value={cliente.unidade_negocio} />

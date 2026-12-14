@@ -225,7 +225,11 @@ export default function FaturaModal({ open, onClose, onSaved }) {
                 <Campo label="Cliente" obrigatorio>
                   <select required value={faturaForm.cliente_id} onChange={(e) => setFaturaForm({ ...faturaForm, cliente_id: e.target.value, orcamentos_ids: [], itens: [{ ...blankItem }] })} className={campoCls}>
                     <option value="">Selecionar...</option>
-                    {clientes.map((c) => <option key={c.id} value={c.id}>{c.nome || c.razao_social}</option>)}
+                    {clientes.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nome || c.razao_social}{c.empresa && c.empresa !== c.nome ? ` — ${c.empresa}` : ""}
+                      </option>
+                    ))}
                   </select>
                 </Campo>
                 <Campo label="Ordem de Produção">

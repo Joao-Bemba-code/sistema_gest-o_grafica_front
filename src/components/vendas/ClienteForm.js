@@ -155,6 +155,12 @@ export default function ClienteForm({
             <Campo label="Nome / Designação Social" obrigatorio>
               <input required aria-required="true" value={form.nome || ""} onChange={(e) => onChange("nome", e.target.value)} className={inputCls} placeholder="Ex.: Gráfica Esperança, Lda." />
             </Campo>
+            <Campo label="Empresa">
+              <input value={form.empresa || ""} onChange={(e) => onChange("empresa", e.target.value)} className={inputCls} placeholder="Ex.: Gráfica Esperança, Lda." />
+              <p className="mt-1 text-xs text-muted-foreground">
+                Preencha quando o cliente é uma pessoa e a empresa é diferente do nome. Nos documentos aparecem os dois.
+              </p>
+            </Campo>
             <Campo label="NIF" obrigatorio>
               <input required aria-required="true" value={form.nif || ""} onChange={(e) => onChange("nif", e.target.value)} className={inputCls} placeholder="Ex.: 541236987" />
             </Campo>

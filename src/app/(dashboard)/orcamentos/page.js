@@ -345,7 +345,12 @@ export default function OrcamentosPage() {
                 <tr key={o.id} className="border-b border-border/30 hover:bg-muted/30 transition-colors cursor-pointer" onClick={() => setSelected(selected === o.id ? null : o.id)}>
                   <td className="px-4 py-3"><span className="bg-primary/10 text-primary font-semibold px-2 py-0.5 rounded text-xs">{o.numero || o.id}</span></td>
                   <td className="px-4 py-3 text-xs whitespace-nowrap text-muted-foreground">{new Date(o.data).toLocaleDateString("pt-BR")}</td>
-                  <td className="px-4 py-3 font-medium text-foreground">{o.cliente?.nome || "—"}</td>
+                  <td className="px-4 py-3 font-medium text-foreground">
+                    <span className="block">{o.cliente?.nome || "—"}</span>
+                    {o.cliente?.empresa && o.cliente.empresa !== o.cliente.nome && (
+                      <span className="block text-xs font-normal text-muted-foreground">{o.cliente.empresa}</span>
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-muted-foreground hidden lg:table-cell">{o.especificacao?.produto || "—"}</td>
                   <td className="px-4 py-3 font-bold hidden lg:table-cell text-foreground text-right">{formatKz(o.total || o.subtotal + o.valorIva)}</td>
                   <td className="px-4 py-3 text-center">

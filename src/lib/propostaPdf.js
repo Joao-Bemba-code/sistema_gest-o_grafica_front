@@ -104,6 +104,8 @@ export default async function gerarPropostaPdf(proposta, empresa = {}) {
     empresa: cli.empresa || "",
     nif: cli.nif || "",
     telefone: cli.telefone || "",
+    whatsapp: cli.whatsapp || "",
+    pessoa_telefone: cli.pessoa_telefone || "",
     email: cli.email || "",
     endereco: cli.endereco || "",
   }) + 8;

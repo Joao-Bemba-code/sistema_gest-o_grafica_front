@@ -236,6 +236,9 @@ export default function FaturaDetalhesModal({ fatura, empresa, onClose, onChange
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-muted-foreground">Cliente</p>
                     <p className="text-sm font-semibold text-foreground truncate">{f.cliente?.nome || "—"}</p>
+                    {f.cliente?.empresa && f.cliente.empresa !== f.cliente.nome && (
+                      <p className="text-xs text-muted-foreground truncate">{f.cliente.empresa}</p>
+                    )}
                     {f.cliente?.nif && <p className="text-xs text-muted-foreground">NIF: {f.cliente.nif}</p>}
                   </div>
                   <div className="flex flex-col items-end gap-1.5">

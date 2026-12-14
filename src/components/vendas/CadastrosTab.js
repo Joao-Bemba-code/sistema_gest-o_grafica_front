@@ -843,7 +843,12 @@ export default function CadastrosTab({ apenas, mesFiltro = null, faturas } = {})
                     <LedgerTd className="max-w-56">
                       <span className="flex items-center gap-2.5">
                         <Avatar nome={item.nome} tamanho="sm" />
-                        <span className="block min-w-0 truncate text-sm">{item.nome || "—"}</span>
+                        <span className="block min-w-0">
+                          <span className="block truncate text-sm">{item.nome || "—"}</span>
+                          {item.empresa && item.empresa !== item.nome && (
+                            <span className="block truncate text-xs text-muted-foreground">{item.empresa}</span>
+                          )}
+                        </span>
                       </span>
                     </LedgerTd>
                     {ehCliente ? (
