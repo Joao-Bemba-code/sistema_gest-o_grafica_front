@@ -563,6 +563,7 @@ export default function EncomendasTab({
       <EncomendaDetalhesModal
         key={detalheId ?? "fechada"}
         encomenda={detalhe}
+        empresa={empresa || {}}
         marcando={detalhe ? marcandoId === detalhe.orcamento.id : false}
         onClose={() => setDetalheId(null)}
         onMarcarEntregue={marcarEntregue}

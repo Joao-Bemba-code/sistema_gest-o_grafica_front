@@ -33,6 +33,7 @@ import { listar as listarMateriais } from "@/services/materiais";
 import { auxiliares as auxiliaresRequisicao, criar as criarRequisicao } from "@/services/requisicoesMaterial";
 import { buscarOrganizacao } from "@/services/configuracoes";
 import gerarOrdemProducaoPdf from "@/lib/producaoPdf";
+import { gerarPreImpressaoPdf, gerarFolhaMaquinaPdf, gerarQualidadePdf } from "@/lib/producaoFichasPdf";
 
 const statusConfig = {
   aguardando: { label: "Em preparação", badge: "border-transparent bg-warning/15 text-warning-ink" },
@@ -452,6 +453,9 @@ export default function OrdensTab() {
                           itens={[
                             { icone: "visibility", rotulo: "Ver detalhes", onClick: () => setDetalhe(op.id) },
                             { icone: "picture_as_pdf", rotulo: "Folha de trabalho (PDF)", onClick: () => handlePdf(op) },
+                            { icone: "rule", rotulo: "Pré-impressão (PDF)", onClick: () => gerarPreImpressaoPdf(op, empresa || {}) },
+                            { icone: "print", rotulo: "Folha de máquina (PDF)", onClick: () => gerarFolhaMaquinaPdf(op, empresa || {}) },
+                            { icone: "verified", rotulo: "Qualidade (PDF)", onClick: () => gerarQualidadePdf(op, empresa || {}) },
                             // Requisição à partida: mesmo numa OP sem material
                             // reservado, o chão de fábrica requisita ao estoque.
                             ...(podePedirMaterial && emCurso(op)

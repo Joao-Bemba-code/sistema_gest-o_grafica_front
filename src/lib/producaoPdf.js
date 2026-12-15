@@ -1,27 +1,21 @@
-import jsPDF from "jspdf";
-import { applyPlugin } from "jspdf-autotable";
 import {
-  COR_MARCA_PRINCIPAL,
-  COR_MARCA_SECUNDARIO,
-  COR_MARCA_TEXTO,
-  COR_MARCA_FUNDO,
-  COR_MARCA_CINZA,
-  MARGEM_MARCA,
-  desenharCabecalhoMarca,
-  desenharMarcaDeAgua,
-  tituloSecaoMarca,
-  formatNumero,
-  formatarData,
-  TEMA_TABELA_MARCA,
-} from "@/lib/pdfEstilo";
-
-applyPlugin(jsPDF);
+  criarDocFicha,
+  cabecalhoProducao,
+  secaoProducao,
+  campos2Ficha,
+  campoLinhaFicha,
+  tabelaFicha,
+  caixaTextoFicha,
+  assinaturasFicha,
+  finalizarProducao,
+  dataFicha,
+} from "@/lib/fichaProducaoPdf";
 
 const ESTADO_LABEL = {
-  aguardando: "Aguardando",
-  em_producao: "Em Produção",
-  finalizado: "Finalizado",
-  entregue: "Entregue",
+  aguardando: "EM PREPARAÇÃO",
+  em_producao: "EM PRODUÇÃO",
+  finalizado: "FINALIZADO",
+  entregue: "ENTREGUE",
 };
 
 function texto(v) {
@@ -32,12 +26,11 @@ function texto(v) {
   return t || "—";
 }
 
-/**
- * Materiais apenas para produtos/serviços compostos com material de stock.
- * As quantidades vêm guardadas por unidade do item, por isso multiplica-se
- * pela quantidade do item para obter o total a consumir na OP.
- * Se a OP não tiver orçamento ligado, usa as reservas de stock como lista simples.
- */
+function formatNumero(v) {
+  return Number(v || 0).toLocaleString("pt-PT");
+}
+
+// Materiais apenas para produtos/serviços compostos com material de stock.
 function materiaisDaOrdem(op, matPorId = {}) {
   const itens = Array.isArray(op?.orcamentoDados?.orcamento_items) ? op.orcamentoDados.orcamento_items : [];
   const linhas = [];
@@ -49,7 +42,7 @@ function materiaisDaOrdem(op, matPorId = {}) {
       .forEach((m) => {
         linhas.push([
           nomeItem,
-          m.descricao || `Material #${m.material_id}`,
+          [m.codigo, m.descricao || `Material #${m.material_id}`].filter(Boolean).join(" — "),
           `${formatNumero(Number((m.quantidade || 0) * fator).toFixed(2))} ${m.unidade || "un"}`,
         ]);
       });
@@ -68,91 +61,76 @@ function materiaisDaOrdem(op, matPorId = {}) {
   });
 }
 
-/**
- * Folha de trabalho da Ordem de Produção, no estilo do orçamento:
- * apenas detalhes técnicos (sem preços). Materiais aparecem só quando há
- * composição com material de stock; caso contrário fica serviço/produto + quantidade.
- */
+// 01. Ordem de Produção (OP) — documento mestre de oficina.
 export default async function gerarOrdemProducaoPdf(op, org = {}, matPorId = {}) {
-  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-  const pw = doc.internal.pageSize.getWidth();
-  const ph = doc.internal.pageSize.getHeight();
-  const x = MARGEM_MARCA;
-  const w = pw - MARGEM_MARCA * 2;
-
-  const numero = op?.numero || (op?.id ? `KOP-${op.id}` : "KOP");
-  const impressoEm = new Date();
-  const estado = ESTADO_LABEL[op?.estado || op?.status] || op?.estado || "—";
+  const doc = criarDocFicha();
+  const ano = new Date().getFullYear();
+  const numero = op?.numero || (op?.id ? `OP-${op.id}` : "OP");
+  const estado = ESTADO_LABEL[op?.estado || op?.status] || texto(op?.estado || op?.status).toUpperCase();
   const clienteDados = op?.clienteDados || (op?.cliente && typeof op.cliente === "object" ? op.cliente : null);
+  const nomeCliente = (clienteDados?.nome || clienteDados?.empresa || texto(op?.cliente) || "—").trim() || "—";
 
-  const { logo } = await desenharCabecalhoMarca(doc, {
-    titulo: "Ordem de Produção",
-    empresa: org,
-    direitos: [numero, estado, `Impresso em ${formatarData(impressoEm)}`],
+  let y = cabecalhoProducao(doc, org, {
+    submenu: "01/06",
+    codigo: `UN01-PRD-F01/${ano}`,
+    titulo: "01. Ordem de Produção (OP) — Documento Mestre de Oficina",
+    subtitulo: "Disparo automático pós-cabimentação (Módulo Comercial)  |  Arquivo Físico: Gaveta 02 — Pasta G2-01",
   });
-  desenharMarcaDeAgua(doc, logo);
 
-  let y = 50;
-
-  // ─── Cliente (apenas o nome) ───
-  const nomeCliente = (clienteDados?.nome || texto(op?.cliente) || "—").trim() || "—";
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(...COR_MARCA_TEXTO);
-  doc.text(`Cliente: ${nomeCliente}`, x, y + 4);
-  y += 14;
-
-  // ─── Dados da OP ───
-  const campos = [
-    { rotulo: "OP / Encomenda", valor: numero },
-    { rotulo: "Quantidade", valor: op?.quantidade != null && op?.quantidade !== "" ? formatNumero(op?.quantidade) : "—" },
-    { rotulo: "Data de entrada", valor: formatarData(op?.data_entrada || op?.dataEntrada) },
-    { rotulo: "Data de entrega", valor: formatarData(op?.data_entrega || op?.dataEntrega) },
-  ];
-  const hInfo = 15;
-  doc.setFillColor(...COR_MARCA_FUNDO);
-  doc.roundedRect(x, y, w, hInfo, 2.5, 2.5, "F");
-  const colW = (w - 18 - 18) / 4;
-  campos.forEach((c, i) => {
-    const cx = x + 9 + i * (colW + 6);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(6.4);
-    doc.setTextColor(...COR_MARCA_SECUNDARIO);
-    doc.text(c.rotulo.toUpperCase(), cx, y + 6, { charSpace: 0.2 });
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.6);
-    doc.setTextColor(...COR_MARCA_TEXTO);
-    doc.text(doc.splitTextToSize(String(c.valor), colW).slice(0, 1)[0] || "—", cx, y + 11.5);
-  });
-  y += hInfo + 8;
-
-  // ─── Serviços / Produtos ───
+  // 1. Identificação da ordem e vínculo comercial
+  y = secaoProducao(doc, 1, "Identificação da Ordem e Vínculo Comercial", y);
   const itens = Array.isArray(op?.orcamentoDados?.orcamento_items) ? op.orcamentoDados.orcamento_items : [];
+  const produto = itens.length
+    ? itens.map((it) => it.descricao).filter(Boolean).join("; ")
+    : op?.produto || op?.orcamentoDados?.especificacao?.produto || "—";
+  y = campos2Ficha(
+    doc,
+    [
+      [["N.º Ordem de Produção", numero], ["Encomenda / Orçamento", op?.orcamentoDados?.numero || op?.orcamento_numero || "—"]],
+      [["Cliente / Entidade", nomeCliente], ["Estado da Ordem", estado]],
+      [["Tiragem Aprovada", op?.quantidade != null && op?.quantidade !== "" ? `${formatNumero(op.quantidade)} Unidades` : "—"], ["Data de Abertura", dataFicha(op?.data_entrada || op?.dataEntrada || op?.createdAt)]],
+      [["Prazo de Entrega (SLA)", dataFicha(op?.data_entrega || op?.dataEntrega)], ["Responsável / Operador", op?.operador || op?.responsavel || "—"]],
+    ],
+    y
+  );
+  y = campoLinhaFicha(doc, "Produto / Trabalho", produto, y);
+  y += 1;
+
+  // 2. Especificações técnicas, produtos, serviços e materiais
+  y = secaoProducao(doc, 2, "Especificações Técnicas de Impressão e Imposição", y);
+  const specs = op?.orcamentoDados?.especificacao || op?.especificacao || {};
+  const entradas = Object.entries(specs).filter(([k, v]) => k && v && k !== "produto");
+  if (entradas.length) {
+    const pares = [];
+    for (let i = 0; i < entradas.length; i += 2) {
+      const a = [entradas[i][0], String(entradas[i][1])];
+      const b = entradas[i + 1] ? [entradas[i + 1][0], String(entradas[i + 1][1])] : null;
+      pares.push(b ? [a, b] : [a]);
+    }
+    y = campos2Ficha(doc, pares, y);
+  } else {
+    y = caixaTextoFicha(doc, "Sem especificação técnica registada no orçamento vinculado.", y);
+  }
+
   const produtos = itens.length
     ? itens
     : op?.produto
       ? [{ descricao: op.produto, quantidade: op.quantidade }]
       : [];
-
   if (produtos.length) {
-    y = tituloSecaoMarca(doc, "Serviços / Produtos", x, y) + 2;
-    doc.autoTable({
+    y = tabelaFicha(doc, {
       startY: y,
-      head: [["Descrição", "Qtd"]],
+      head: ["Produto / Trabalho", "Qtd"],
       body: produtos.map((it) => [it.descricao || "—", formatNumero(it.quantidade)]),
-      ...TEMA_TABELA_MARCA,
-      columnStyles: { 0: { fontStyle: "bold" }, 1: { halign: "center", cellWidth: 24 } },
+      columnStyles: { 0: { fontStyle: "bold" }, 1: { halign: "center", cellWidth: 28 } },
     });
-    y = doc.lastAutoTable.finalY + 6;
   }
 
-  // ─── Serviços (mão de obra do orçamento) ───
   const servicos = Array.isArray(op?.orcamentoDados?.servicos) ? op.orcamentoDados.servicos : [];
   if (servicos.length) {
-    y = tituloSecaoMarca(doc, "Serviços", x, y) + 2;
-    doc.autoTable({
+    y = tabelaFicha(doc, {
       startY: y,
-      head: [["Descrição", "Trabalhadores", "Prazo", "Duração"]],
+      head: ["Serviço", "Trabalhadores", "Prazo", "Duração"],
       body: servicos.map((sv) => {
         const prazoExecucao = sv.prazoExecucao ?? sv.prazo_execucao ?? 1;
         const unidade = sv.prazoUnidade || sv.prazo_unidade || "dias";
@@ -166,42 +144,30 @@ export default async function gerarOrdemProducaoPdf(op, org = {}, matPorId = {})
           duracaoHoras ? `${duracaoHoras}h` : "—",
         ];
       }),
-      ...TEMA_TABELA_MARCA,
-      headStyles: { ...TEMA_TABELA_MARCA.headStyles, fillColor: COR_MARCA_FUNDO, textColor: COR_MARCA_PRINCIPAL },
-      columnStyles: { 1: { halign: "center" }, 2: { halign: "center" }, 3: { halign: "center" } },
+      columnStyles: { 0: { fontStyle: "bold" }, 1: { halign: "center", cellWidth: 24 }, 2: { halign: "center", cellWidth: 24 }, 3: { halign: "center", cellWidth: 22 } },
     });
-    y = doc.lastAutoTable.finalY + 6;
   }
 
-  // ─── Materiais (apenas material de stock, listado por serviço/produto) ───
   const materiais = materiaisDaOrdem(op, matPorId);
   if (materiais.length) {
-    y = tituloSecaoMarca(doc, "Materiais", x, y) + 2;
-    doc.autoTable({
+    y = tabelaFicha(doc, {
       startY: y,
-      head: [["Serviço / Produto", "Material", "Qtd"]],
+      head: ["Serviço / Produto", "Material", "Qtd"],
       body: materiais,
-      ...TEMA_TABELA_MARCA,
-      headStyles: { ...TEMA_TABELA_MARCA.headStyles, fillColor: COR_MARCA_FUNDO, textColor: COR_MARCA_PRINCIPAL },
-      columnStyles: { 0: { fontStyle: "bold" }, 2: { halign: "center", cellWidth: 42 } },
+      columnStyles: { 0: { fontStyle: "bold" }, 2: { halign: "center", cellWidth: 40 } },
     });
-    y = doc.lastAutoTable.finalY + 6;
   }
 
-  // ─── Rodapé ───
-  const total = doc.internal.getNumberOfPages();
-  for (let p = 1; p <= total; p += 1) {
-    doc.setPage(p);
-    doc.setFontSize(6.6);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(...COR_MARCA_CINZA);
-    doc.text(
-      `${numero} · impresso em ${formatarData(impressoEm)} · documento de trabalho`,
-      MARGEM_MARCA,
-      ph - 8
-    );
-    doc.text(`Página ${p} de ${total}`, pw - MARGEM_MARCA, ph - 8, { align: "right" });
-  }
+  // 3. Instruções e notas
+  y = secaoProducao(doc, 3, "Instruções de Execução e Notas de Oficina", y);
+  y = caixaTextoFicha(doc, op?.observacoes || op?.notas || "—", y);
 
+  y = assinaturasFicha(doc, y + 2, [
+    { nome: "Lucas Chiwale Rodrigues", papel: "Coordenação UN-01" },
+    { nome: op?.operador || "Planeamento & Controlo", papel: "Operador Responsável" },
+    { nome: "Gabriel Mbangui (Gerente Geral)", papel: "Homologação • Gerência" },
+  ]);
+
+  finalizarProducao(doc, org);
   doc.save(`${String(numero).replace(/[^\w-]+/g, "_")}_ordem_producao.pdf`);
 }

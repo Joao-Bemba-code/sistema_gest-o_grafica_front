@@ -13,6 +13,8 @@ import BotaoPdfLista from "@/components/ui/BotaoPdfLista";
 import { Button } from "@/components/ui/Button";
 import Modal from "@/components/Modal";
 import { getUsuario } from "@/services/auth";
+import { buscarOrganizacao } from "@/services/configuracoes";
+import gerarAcompanhamentoPdf from "@/lib/acompanhamentoPdf";
 import { textareaCls } from "@/lib/estoque";
 
 function kz(v) {
@@ -59,6 +61,7 @@ export default function AcompanhamentoTab() {
   const [faturas, setFaturas] = useState([]);
   const [alertas, setAlertas] = useState({ resumo: {}, clientes: [] });
   const [carregando, setCarregando] = useState(true);
+  const [empresa, setEmpresa] = useState(null);
   const [pedidoCliente, setPedidoCliente] = useState(null);
   const [motivoPedido, setMotivoPedido] = useState("");
   const [enviandoPedido, setEnviandoPedido] = useState(false);
@@ -66,11 +69,16 @@ export default function AcompanhamentoTab() {
 
   useEffect(() => {
     let ativo = true;
-    Promise.all([listarFaturas().catch(() => []), alertasDividas().catch(() => ({}))])
-      .then(([f, a]) => {
+    Promise.all([
+      listarFaturas().catch(() => []),
+      alertasDividas().catch(() => ({})),
+      buscarOrganizacao().catch(() => null),
+    ])
+      .then(([f, a, org]) => {
         if (!ativo) return;
         setFaturas(Array.isArray(f) ? f : f?.data || []);
         setAlertas(a || {});
+        if (org) setEmpresa(org);
       })
       .catch((e) => addToast?.(e?.response?.data?.erro || "Erro ao carregar acompanhamento", "error"))
       .finally(() => { if (ativo) setCarregando(false); });
@@ -238,6 +246,7 @@ export default function AcompanhamentoTab() {
                     <th className="px-3 py-2 text-right font-medium">Total</th>
                     <th className="px-3 py-2 text-right font-medium">Saldo</th>
                     <th className="px-3 py-2 text-left font-medium">Estado</th>
+                    <th className="px-3 py-2 text-right font-medium">Ficha</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -258,6 +267,16 @@ export default function AcompanhamentoTab() {
                         <td className="px-3 py-2 text-right tabular-nums text-primary">{kz(saldo)}</td>
                         <td className="px-3 py-2">
                           <StatusBadge tom={cfg.tom}>{cfg.label}</StatusBadge>
+                        </td>
+                        <td className="px-3 py-2 text-right">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => gerarAcompanhamentoPdf(f, empresa || {})}
+                            title="Ficha de acompanhamento (PDF)"
+                          >
+                            <Icon name="picture_as_pdf" className="text-sm" /> PDF
+                          </Button>
                         </td>
                       </tr>
                     );

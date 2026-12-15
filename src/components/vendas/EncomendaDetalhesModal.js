@@ -5,6 +5,7 @@ import Icon from "@/components/Icon";
 import Modal from "@/components/Modal";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/Ledger";
+import gerarEncomendaPdf from "@/lib/encomendaPdf";
 
 const META_ESTADO = {
   nova: { rotulo: "Por produzir", tom: "neutral" },
@@ -78,6 +79,7 @@ function Info({ label, value, badge }) {
 
 export default function EncomendaDetalhesModal({
   encomenda,
+  empresa = {},
   marcando = false,
   onClose,
   onMarcarEntregue,
@@ -112,6 +114,11 @@ export default function EncomendaDetalhesModal({
       icon="pending_actions"
       size="lg"
       footer={<>
+        {!modoProducao && (
+          <Button variant="outline" onClick={() => gerarEncomendaPdf(row, empresa || {})}>
+            <Icon name="picture_as_pdf" className="text-[16px]" /> PDF
+          </Button>
+        )}
         {podeMarcar && (
           <Button variant="outline" onClick={() => onMarcarEntregue?.(row)} disabled={marcando}>
             <Icon name="task_alt" className="text-[16px]" /> {marcando ? "A marcar…" : "Marcar como entregue"}

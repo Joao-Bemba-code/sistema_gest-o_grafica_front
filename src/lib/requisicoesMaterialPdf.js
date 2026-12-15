@@ -1,25 +1,15 @@
-import jsPDF from "jspdf";
-import { applyPlugin } from "jspdf-autotable";
 import {
-  COR_MARCA_PRINCIPAL,
-  COR_MARCA_SECUNDARIO,
-  COR_MARCA_TEXTO,
-  COR_MARCA_CINZA,
-  MARGEM_MARCA,
-  LARGURA_UTIL_MARCA,
-  TEMA_TABELA_MARCA,
-  desenharCabecalhoMarca,
-  desenharMarcaDeAgua,
-  desenharKpisMarca,
-  tituloSecaoMarca,
-  colunasProporcionaisMarca,
-  assinaturaMarca,
-  finalizarComRodapeMarca,
-  formatNumero,
-  formatarData,
-} from "@/lib/pdfEstilo";
-
-applyPlugin(jsPDF);
+  criarDocFicha,
+  cabecalhoProducao,
+  secaoProducao,
+  campos2Ficha,
+  campoLinhaFicha,
+  tabelaFicha,
+  caixaTextoFicha,
+  assinaturasFicha,
+  finalizarProducao,
+  dataFicha,
+} from "@/lib/fichaProducaoPdf";
 
 const ESTADO_LABEL = {
   pendente: "Pendente",
@@ -55,189 +45,171 @@ function dataHora(v) {
 }
 
 function quantidade(valor, unidade) {
-  return `${formatNumero(Number(valor) || 0)} ${unidade || "un"}`;
+  return `${Number(valor || 0).toLocaleString("pt-PT")} ${unidade || "un"}`;
 }
 
-/**
- * Comprovativo de uma requisição de material: dados do pedido, materiais e o
- * registo de quem preparou, entregou e recebeu. É o documento que acompanha a
- * saída do material do stock.
- */
+// 03. Requisição Interna de Material e Baixa de Stock.
 export async function gerarRequisicaoMaterialPdf(requisicao, org = {}) {
-  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-  const pw = doc.internal.pageSize.getWidth();
-  const ph = doc.internal.pageSize.getHeight();
-  const x = MARGEM_MARCA;
-
+  const doc = criarDocFicha();
+  const ano = new Date().getFullYear();
   const r = requisicao || {};
-  const numero = r.numero || (r.id ? `KREQ-${r.id}` : "KREQ");
-  const estado = ESTADO_LABEL[r.estado] || texto(r.estado);
-  const cliente = nomeCliente(r);
+  const numero = r.numero || (r.id ? `REQ-${r.id}` : "REQ");
+  const estado = ESTADO_LABEL[r.estado] || texto(r.estado).toUpperCase();
   const itens = Array.isArray(r.itens) ? r.itens : [];
 
-  const { logo } = await desenharCabecalhoMarca(doc, {
-    titulo: "Requisição de Material",
-    empresa: org,
-    direitos: [numero, estado, `Emissão: ${formatarData(new Date())}`],
+  let y = cabecalhoProducao(doc, org, {
+    submenu: "03/06",
+    codigo: `UN01-PRD-F03/${ano}`,
+    titulo: "03. Requisição Interna de Material e Baixa de Stock",
+    subtitulo: `Movimentação vinculada entre Produção (UN-01) e Armazém / Património  |  ${r.ordem_producao_numero || numero}`,
   });
-  desenharMarcaDeAgua(doc, logo);
 
-  let y = 50;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(...COR_MARCA_TEXTO);
-  doc.text(
-    doc.splitTextToSize(`Cliente: ${cliente} · ${tipoLabel(r)}`, LARGURA_UTIL_MARCA).slice(0, 2),
-    x,
-    y + 4
+  y = secaoProducao(doc, 1, "Dados da Requisição de Armazém", y);
+  y = campos2Ficha(
+    doc,
+    [
+      [["N.º Requisição Stock", numero], ["Ordem de Produção", r.ordem_producao_numero || "—"]],
+      [["Requisitante", texto(r.solicitado_por)], ["Data da Requisição", dataFicha(r.data_requisicao)]],
+      [["Cliente / Destino", nomeCliente(r)], ["Estado", estado]],
+    ],
+    y
   );
-  y += 14;
+  y = campoLinhaFicha(doc, "Centro de Custo", "UN-01 — Produção Gráfica", y);
+  y += 1;
 
-  y = desenharKpisMarca(doc, y, [
-    { label: "Ordem de produção", value: r.ordem_producao_numero || "Sem OP" },
-    { label: "Itens pedidos", value: String(itens.length) },
-    { label: "Solicitada por", value: texto(r.solicitado_por) },
-    { label: "Data", value: formatarData(r.data_requisicao) },
-  ]);
-
-  y = tituloSecaoMarca(doc, "Materiais", x, y) + 2;
-  doc.autoTable({
+  y = secaoProducao(doc, 2, "Relação de Insumos e Consumíveis Requisitados", y);
+  y = tabelaFicha(doc, {
     startY: y,
-    head: [["Material", "Pedido", "Atendido"]],
+    head: ["Código", "Descrição do Material / Especificação", "Unid.", "Qtd. Req.", "Qtd. Atendida"],
     body: itens.length
       ? itens.map((i) => [
-          [i.codigo, i.nome].filter(Boolean).join(" — ") || `Material #${i.material_id || "—"}`,
-          quantidade(i.quantidade, i.unidade),
-          Number(i.quantidade_atendida) > 0 ? quantidade(i.quantidade_atendida, i.unidade) : "—",
+          i.codigo || `MAT-${i.material_id || "—"}`,
+          i.nome || i.descricao || "—",
+          i.unidade || "un",
+          Number(i.quantidade || 0).toLocaleString("pt-PT"),
+          Number(i.quantidade_atendida) > 0 ? Number(i.quantidade_atendida).toLocaleString("pt-PT") : "—",
         ])
-      : [["Sem materiais registados", "—", "—"]],
-    ...TEMA_TABELA_MARCA,
-    columnStyles: colunasProporcionaisMarca(
-      [4, 1.5, 1.5],
-      { 1: { halign: "right" }, 2: { halign: "right" } }
-    ),
+      : [["—", "Sem materiais registados.", "—", "—", "—"]],
+    columnStyles: {
+      0: { cellWidth: 26, fontStyle: "bold" },
+      1: { fontStyle: "bold" },
+      2: { cellWidth: 16, halign: "center" },
+      3: { cellWidth: 22, halign: "right" },
+      4: { cellWidth: 24, halign: "right" },
+    },
   });
-  y = doc.lastAutoTable.finalY + 8;
+  const totalPedido = itens.reduce((s, i) => s + Number(i.quantidade || 0), 0);
+  y = campos2Ficha(
+    doc,
+    [
+      [["Total de Itens", String(itens.length)], ["Total de Quantidades Pedidas", quantidade(totalPedido, "un")]],
+    ],
+    y
+  );
 
-  const preparado = texto(r.preparado_por);
-  const entregue = texto(r.entregue_por);
-  const recebido = texto(r.recebido_por);
-  if (preparado !== "—" || entregue !== "—" || recebido !== "—" || r.entregue_em) {
-    y = tituloSecaoMarca(doc, "Preparação e entrega", x, y) + 2;
-    doc.autoTable({
-      startY: y,
-      head: [["Preparou", "Entregou", "Recebeu", "Data e hora da saída"]],
-      body: [[preparado, entregue, recebido, dataHora(r.entregue_em)]],
-      ...TEMA_TABELA_MARCA,
-      columnStyles: colunasProporcionaisMarca([1.4, 1.4, 1.4, 1.8]),
-    });
-    y = doc.lastAutoTable.finalY + 8;
+  y = secaoProducao(doc, 3, "Controlo de Devolução, Observações e Assinaturas", y);
+  y = caixaTextoFicha(
+    doc,
+    "Qualquer sobra íntegra de materiais não utilizada na tiragem deve ser devolvida ao armazém no encerramento da OP mediante guia de devolução no KAMGEST 1.0.",
+    y
+  );
+  const extras = [
+    r.preparado_por ? `Preparado por: ${r.preparado_por}` : null,
+    r.entregue_por ? `Entregue por: ${r.entregue_por}` : null,
+    r.recebido_por ? `Recebido por: ${r.recebido_por}` : null,
+    r.entregue_em ? `Saída do stock: ${dataHora(r.entregue_em)}` : null,
+    r.motivo_rejeicao ? `Motivo da rejeição: ${r.motivo_rejeicao}` : null,
+    r.observacoes ? `Observações: ${r.observacoes}` : null,
+  ].filter(Boolean);
+  if (extras.length) {
+    y = caixaTextoFicha(doc, extras.join("\n"), y);
   }
 
-  const motivo = texto(r.motivo_rejeicao);
-  const observacoes = texto(r.observacoes);
-  if (motivo !== "—" || observacoes !== "—") {
-    y = tituloSecaoMarca(doc, "Observações", x, y) + 2;
-    const linhas = [];
-    if (motivo !== "—") linhas.push(`Motivo da rejeição: ${motivo}`);
-    if (observacoes !== "—") linhas.push(observacoes);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.6);
-    doc.setTextColor(...COR_MARCA_TEXTO);
-    const partes = doc.splitTextToSize(linhas.join("\n"), LARGURA_UTIL_MARCA);
-    const altura = partes.length * 4.2;
-    if (y + altura > ph - 30) {
-      doc.addPage();
-      y = 30;
-    }
-    doc.text(partes, x, y + 4);
-    y += altura + 10;
-  }
+  y = assinaturasFicha(doc, y + 2, [
+    { nome: texto(r.solicitado_por), papel: "Requisitante (UN-01)" },
+    { nome: texto(r.preparado_por || r.entregue_por), papel: "Conferência Armazém / Stock" },
+    { nome: "Gabriel Mbangui (Gerente Geral)", papel: "Autorização de Saída" },
+  ]);
 
-  if (y > ph - 40) {
-    doc.addPage();
-    y = 30;
-  }
-  assinaturaMarca(doc, y + 8, ["Assinatura — quem entregou", "Assinatura — quem recebeu"]);
-
-  finalizarComRodapeMarca(doc);
+  finalizarProducao(doc, org);
   doc.save(`Requisicao_${String(numero).replace(/[^\w-]+/g, "_")}.pdf`);
 }
 
-/**
- * Relatório da listagem de requisições (respeita a pesquisa aplicada na ecrã).
- */
+// Listagem de requisições (respeita a pesquisa aplicada no ecrã).
 export async function gerarRelatorioRequisicoesPdf(requisicoes = [], org = {}, filtros = {}) {
-  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-  const x = MARGEM_MARCA;
+  const doc = criarDocFicha();
+  const ano = new Date().getFullYear();
   const lista = Array.isArray(requisicoes) ? requisicoes : [];
-
-  const { logo } = await desenharCabecalhoMarca(doc, {
-    titulo: "Relatório de Requisições",
-    empresa: org,
-    direitos: [`Emissão: ${formatarData(new Date())}`],
-  });
-  desenharMarcaDeAgua(doc, logo);
-
   const contar = (estado) => lista.filter((r) => r.estado === estado).length;
-  let y = desenharKpisMarca(doc, 50, [
-    { label: "Total de requisições", value: String(lista.length) },
-    { label: "Pendentes", value: String(contar("pendente")) },
-    { label: "Aprovadas", value: String(contar("aprovada")) },
-    { label: "Rejeitadas", value: String(contar("rejeitada")) },
-  ]);
-  y += 1;
 
-  const termo = String(filtros?.termo || "").trim();
-  if (termo) {
-    doc.setFont("helvetica", "italic");
-    doc.setFontSize(8);
-    doc.setTextColor(...COR_MARCA_CINZA);
-    doc.text(`Pesquisa aplicada: ${termo}`, x, y + 2);
-    y += 5;
-  }
+  let y = cabecalhoProducao(doc, org, {
+    submenu: "03/06",
+    codigo: `UN01-PRD-F03/${ano}`,
+    titulo: "03. Requisição Interna de Material — Listagem",
+    subtitulo: `Movimentação vinculada entre Produção (UN-01) e Armazém / Património${filtros?.termo ? `  |  Pesquisa: ${filtros.termo}` : ""}`,
+  });
 
-  y = tituloSecaoMarca(doc, "Requisições", x, y + 1) + 2;
-  doc.autoTable({
+  y = secaoProducao(doc, 1, "Resumo das Requisições", y);
+  y = campos2Ficha(
+    doc,
+    [
+      [["Total de Requisições", String(lista.length)], ["Pendentes", String(contar("pendente"))]],
+      [["Aprovadas", String(contar("aprovada"))], ["Rejeitadas", String(contar("rejeitada"))]],
+    ],
+    y
+  );
+
+  y = secaoProducao(doc, 2, "Relação de Requisições", y);
+  const body = lista.length
+    ? [
+        ...lista.map((r) => [
+          r.numero || (r.id ? `#${r.id}` : "—"),
+          tipoLabel(r),
+          r.ordem_producao_numero || "—",
+          nomeCliente(r),
+          texto(r.solicitado_por),
+          String((r.itens || []).length || r.total_itens || 0),
+          dataFicha(r.data_requisicao),
+          ESTADO_LABEL[r.estado] || texto(r.estado),
+        ]),
+        [
+          "TOTAL",
+          "",
+          "",
+          "",
+          "",
+          String(lista.reduce((s, r) => s + ((r.itens || []).length || Number(r.total_itens) || 0), 0)),
+          "",
+          String(lista.length),
+        ],
+      ]
+    : [["—", "Sem requisições para os filtros aplicados.", "—", "—", "—", "—", "—", "—"]];
+  y = tabelaFicha(doc, {
     startY: y,
-    head: [["Requisição", "Tipo", "OP", "Cliente", "Solicitada por", "Itens", "Data", "Estado"]],
-    body: lista.map((r) => [
-      r.numero || (r.id ? `#${r.id}` : "—"),
-      tipoLabel(r),
-      r.ordem_producao_numero || "—",
-      nomeCliente(r),
-      texto(r.solicitado_por),
-      String((r.itens || []).length || r.total_itens || 0),
-      formatarData(r.data_requisicao),
-      ESTADO_LABEL[r.estado] || texto(r.estado),
-    ]),
-    foot: [[
-      { content: "TOTAL", colSpan: 5, styles: { fontStyle: "bold" } },
-      { content: String(lista.reduce((s, r) => s + ((r.itens || []).length || Number(r.total_itens) || 0), 0)), styles: { fontStyle: "bold", halign: "right" } },
-      { content: "", styles: { fontStyle: "bold" } },
-      { content: `${lista.length}`, styles: { fontStyle: "bold", halign: "right" } },
-    ]],
-    ...TEMA_TABELA_MARCA,
-    footStyles: {
-      fillColor: [244, 244, 244],
-      textColor: COR_MARCA_PRINCIPAL,
-      fontStyle: "bold",
-      fontSize: 7.8,
+    head: ["Requisição", "Tipo", "OP", "Cliente", "Solicitada por", "Itens", "Data", "Estado"],
+    body,
+    fontSize: 6.6,
+    columnStyles: {
+      0: { cellWidth: 24, fontStyle: "bold" },
+      1: { cellWidth: 24 },
+      2: { cellWidth: 20, halign: "center" },
+      5: { cellWidth: 12, halign: "center" },
+      6: { cellWidth: 20, halign: "center" },
+      7: { cellWidth: 20, halign: "center" },
     },
-    columnStyles: colunasProporcionaisMarca(
-      [1.2, 1.7, 1.2, 2.3, 1.6, 0.7, 1.2, 1.2],
-      { 5: { halign: "right" }, 7: { halign: "center" } }
-    ),
-    didParseCell(data) {
-      if (data.section === "body" && data.column.index === 7) {
-        const v = String(data.cell.raw);
-        if (v === "Rejeitada" || v === "Cancelada") {
-          data.cell.styles.textColor = COR_MARCA_SECUNDARIO;
-        }
+    didParseCell: (data) => {
+      if (data.row.index === body.length - 1) {
+        data.cell.styles.fontStyle = "bold";
+        data.cell.styles.fillColor = [235, 235, 235];
       }
     },
   });
 
-  finalizarComRodapeMarca(doc);
+  y = assinaturasFicha(doc, y + 2, [
+    { nome: "Armazém / Stock", papel: "Conferência" },
+    { nome: "Lucas Chiwale Rodrigues", papel: "Coordenação UN-01" },
+  ]);
+
+  finalizarProducao(doc, org);
   doc.save(`Relatorio_Requisicoes_${new Date().toISOString().slice(0, 10)}.pdf`);
 }
