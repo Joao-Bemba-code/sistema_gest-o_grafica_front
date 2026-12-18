@@ -131,6 +131,11 @@ function formatData(v) {
   return isNaN(d.getTime()) ? "—" : d.toLocaleDateString("pt-BR");
 }
 
+function formatHora(v) {
+  if (!v) return "";
+  return String(v).split(":").slice(0, 2).join(":");
+}
+
 function rotuloConta(conta) {
   return `${conta.banco_nome}${conta.numero_conta ? ` — Conta ${conta.numero_conta}` : ""}`;
 }
@@ -690,11 +695,13 @@ export default function TesourariaTab({ aba = "movimentos", children, painel }) 
                   const conta = contasPorId[String(m.conta_bancaria_id)];
                   return (
                     <LedgerTr key={m.id}>
-                      <LedgerTd className="tabular-nums whitespace-nowrap text-muted-foreground">{formatData(m.data_movimento || m.data)}</LedgerTd>
+                      <LedgerTd className="tabular-nums whitespace-nowrap text-muted-foreground">
+                        {formatData(m.data_movimento || m.data)}{m.hora_movimento ? ` · ${formatHora(m.hora_movimento)}` : ""}
+                      </LedgerTd>
                       <LedgerTd className="max-w-56">
                         <IdCell
                           id={m.descricao || m.categoria || "—"}
-                          meta={[m.categoria, m.referencia && `Ref: ${m.referencia}`].filter(Boolean).join(" · ") || "—"}
+                          meta={[m.categoria, m.referencia && `Ref: ${m.referencia}`, m.usuario?.nome && `Por: ${m.usuario.nome}`].filter(Boolean).join(" · ") || "—"}
                         />
                       </LedgerTd>
                       <LedgerTd className="max-w-40"><span className="block truncate text-muted-foreground">{conta ? rotuloConta(conta) : "—"}</span></LedgerTd>
