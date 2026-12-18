@@ -22,7 +22,7 @@ import {
   LedgerEmpty,
 } from "@/components/ui/Ledger";
 import { listarContas, criarConta, atualizarConta, removerConta } from "@/services/contasBancarias";
-import { getUsuario } from "@/services/auth";
+import { podeAtual } from "@/lib/permissoes";
 import { listarMovimentos } from "@/services/tesouraria";
 
 function formatKz(v) { return `Kz ${Number(v || 0).toLocaleString("pt-AO")}`; }
@@ -54,7 +54,7 @@ const formVazio = { banco_nome: "", tipo_conta: "corrente", numero_conta: "", ib
 
 export default function ContasBancariasTab() {
   const { addToast } = useToast();
-  const ehAdmin = getUsuario()?.perfil === "admin";
+  const podeEditarSaldo = podeAtual("tesouraria", "editar");
   const [carregando, setCarregando] = useState(true);
   const [contas, setContas] = useState([]);
   const [movimentos, setMovimentos] = useState([]);
@@ -119,8 +119,8 @@ export default function ContasBancariasTab() {
         iban: tipoConta === "caixa" ? null : form.iban.trim(),
         titular: tipoConta === "caixa" ? null : form.titular.trim(),
       };
-      // Apenas administrador pode definir/alterar o saldo da conta.
-      if (ehAdmin && form.saldo !== "" && form.saldo !== null && form.saldo !== undefined) {
+      // Apenas quem tem permissão de edição da tesouraria pode definir/alterar o saldo.
+      if (podeEditarSaldo && form.saldo !== "" && form.saldo !== null && form.saldo !== undefined) {
         if (editando) {
           dados.saldo_atual = parseFloat(form.saldo) || 0;
         } else {
@@ -318,7 +318,7 @@ export default function ContasBancariasTab() {
                   </FormField>
                 </>
               )}
-              {ehAdmin && (
+              {podeEditarSaldo && (
                 <FormField label={editando ? "Saldo atual (Kz)" : "Saldo inicial (Kz)"}>
                   <input
                     type="number"
