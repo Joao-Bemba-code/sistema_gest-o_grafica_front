@@ -22,6 +22,7 @@ import {
   LedgerEmpty,
 } from "@/components/ui/Ledger";
 import { listarContas, criarConta, atualizarConta, removerConta } from "@/services/contasBancarias";
+import { getUsuario } from "@/services/auth";
 import { listarMovimentos } from "@/services/tesouraria";
 
 function formatKz(v) { return `Kz ${Number(v || 0).toLocaleString("pt-AO")}`; }
@@ -49,10 +50,11 @@ const CAMPOS = [
   { value: "iban", label: "IBAN", obter: (c) => c.iban || "" },
 ];
 
-const formVazio = { banco_nome: "", tipo_conta: "corrente", numero_conta: "", iban: "", titular: "" };
+const formVazio = { banco_nome: "", tipo_conta: "corrente", numero_conta: "", iban: "", titular: "", saldo: "" };
 
 export default function ContasBancariasTab() {
   const { addToast } = useToast();
+  const ehAdmin = getUsuario()?.perfil === "admin";
   const [carregando, setCarregando] = useState(true);
   const [contas, setContas] = useState([]);
   const [movimentos, setMovimentos] = useState([]);
@@ -95,6 +97,7 @@ export default function ContasBancariasTab() {
       numero_conta: conta.numero_conta || "",
       iban: conta.iban || "",
       titular: conta.titular || "",
+      saldo: conta.saldo_atual ?? "",
     });
     setEditando(conta);
     setMostrarForm(true);
@@ -116,6 +119,14 @@ export default function ContasBancariasTab() {
         iban: tipoConta === "caixa" ? null : form.iban.trim(),
         titular: tipoConta === "caixa" ? null : form.titular.trim(),
       };
+      // Apenas administrador pode definir/alterar o saldo da conta.
+      if (ehAdmin && form.saldo !== "" && form.saldo !== null && form.saldo !== undefined) {
+        if (editando) {
+          dados.saldo_atual = parseFloat(form.saldo) || 0;
+        } else {
+          dados.saldo_inicial = parseFloat(form.saldo) || 0;
+        }
+      }
       if (editando) {
         await atualizarConta(editando.id, dados);
         notificar(tipoConta === "caixa" ? "Caixa atualizado com sucesso" : "Conta bancária atualizada com sucesso");
@@ -306,6 +317,18 @@ export default function ContasBancariasTab() {
                     <input value={form.iban} onChange={(e) => setForm((p) => ({ ...p, iban: e.target.value }))} className={inputCls} placeholder="AO06 0000 0000..." />
                   </FormField>
                 </>
+              )}
+              {ehAdmin && (
+                <FormField label={editando ? "Saldo atual (Kz)" : "Saldo inicial (Kz)"}>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={form.saldo}
+                    onChange={(e) => setForm((p) => ({ ...p, saldo: e.target.value }))}
+                    className={inputCls}
+                    placeholder="0,00"
+                  />
+                </FormField>
               )}
             </div>
             <div className="flex justify-end gap-2">
