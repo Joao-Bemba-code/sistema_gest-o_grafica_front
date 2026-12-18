@@ -38,7 +38,9 @@ function linhasTotaisOrcamento(doc, y, linhas) {
   const ph = doc.internal.pageSize.getHeight();
   const largura = 86;
   const alturaLinha = 5.6;
-  const altura = linhas.length * alturaLinha + 4;
+  const temTotal = linhas.some((l) => l.total);
+  const extraTotal = temTotal ? 3.6 : 0;
+  const altura = linhas.length * alturaLinha + 4 + extraTotal;
   if (y + altura > ph - 18) {
     const nova = doc.internal.getNumberOfPages() + 1;
     doc.addPage();
@@ -51,6 +53,12 @@ function linhasTotaisOrcamento(doc, y, linhas) {
   let ty = y + 4.8;
   for (const l of linhas) {
     const total = l.total;
+    if (total) {
+      ty += 3;
+      doc.setDrawColor(...FC.preto);
+      doc.setLineWidth(0.3);
+      doc.line(x + 2, ty - 3, x + largura - 2, ty - 3);
+    }
     doc.setFont("helvetica", total ? "bold" : "normal");
     doc.setFontSize(total ? 8.6 : 7.6);
     doc.setTextColor(...(total ? FC.preto : FC.texto));
@@ -59,9 +67,6 @@ function linhasTotaisOrcamento(doc, y, linhas) {
     doc.text(l.value, x + largura - 3, ty, { align: "right" });
     ty += alturaLinha;
   }
-  doc.setDrawColor(...FC.preto);
-  doc.setLineWidth(0.3);
-  doc.line(x, y + altura - 6.4, x + largura, y + altura - 6.4);
   return y + altura + 5;
 }
 

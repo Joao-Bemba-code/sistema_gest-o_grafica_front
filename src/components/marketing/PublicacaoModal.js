@@ -28,6 +28,42 @@ const PASSOS = [
   "Conteúdo e checklist",
 ];
 
+// Lê a imagem escolhida, redimensiona (máx. 1280px) e devolve um data URL JPEG.
+function prepararImagem(ficheiro) {
+  return new Promise((resolve, reject) => {
+    if (!ficheiro || !ficheiro.type.startsWith("image/")) {
+      reject(new Error("Escolha um ficheiro de imagem (PNG, JPG ou WEBP)."));
+      return;
+    }
+    const leitor = new FileReader();
+    leitor.onerror = () => reject(new Error("Não foi possível ler a imagem."));
+    leitor.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Imagem inválida."));
+      img.onload = () => {
+        const max = 1280;
+        const escala = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round((img.width || 1) * escala));
+        const h = Math.max(1, Math.round((img.height || 1) * escala));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        try {
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        } catch {
+          reject(new Error("Não foi possível preparar a imagem."));
+        }
+      };
+      img.src = String(leitor.result || "");
+    };
+    leitor.readAsDataURL(ficheiro);
+  });
+}
+
 export default function PublicacaoModal({ open, onClose, publicacao, campanhas = [], onConfirm }) {
   const [form, setForm] = useState(() => ({
     plataforma: publicacao?.plataforma || "instagram",
@@ -35,10 +71,12 @@ export default function PublicacaoModal({ open, onClose, publicacao, campanhas =
     data_publicacao: publicacao?.data_publicacao || new Date().toISOString().slice(0, 10),
     hora_publicacao: publicacao?.hora_publicacao || "",
     conteudo: publicacao?.conteudo || "",
+    imagem: publicacao?.imagem || "",
     cta: publicacao?.cta || "",
     estado: publicacao?.estado || "agendada",
     alcance_meta: publicacao?.alcance_meta ?? "",
     alcance: publicacao?.alcance ?? "",
+    link: publicacao?.link || "",
     verba_paga: publicacao?.verba_paga ?? "",
     ordem_pagamento: publicacao?.ordem_pagamento || "",
     aprovado_por: publicacao?.aprovado_por || "",
@@ -49,6 +87,23 @@ export default function PublicacaoModal({ open, onClose, publicacao, campanhas =
   const [erro, setErro] = useState("");
   const [submetendo, setSubmetendo] = useState(false);
   const [passo, setPasso] = useState(1);
+  const [aPrepararImagem, setAPrepararImagem] = useState(false);
+
+  const escolherImagem = async (e) => {
+    const ficheiro = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!ficheiro) return;
+    setErro("");
+    setAPrepararImagem(true);
+    try {
+      const dataUrl = await prepararImagem(ficheiro);
+      set("imagem", dataUrl);
+    } catch (err) {
+      setErro(err.message || "Erro ao carregar a imagem");
+    } finally {
+      setAPrepararImagem(false);
+    }
+  };
 
   const set = (campo, valor) => setForm((f) => ({ ...f, [campo]: valor }));
 
@@ -155,11 +210,44 @@ export default function PublicacaoModal({ open, onClose, publicacao, campanhas =
               <input value={form.ordem_pagamento} onChange={(e) => set("ordem_pagamento", e.target.value)} className={inputCls} placeholder="Ex.: KSCP-TES-F03/____" />
             </FormField>
           </div>
+          <FormField label="Link da Publicação" hint="Cole o link do Facebook, Instagram ou TikTok. Depois use «Atualizar estatísticas» na lista para buscar visualizações, visualizadores, gostos e comentários.">
+            <input type="url" value={form.link} onChange={(e) => set("link", e.target.value)} className={inputCls} placeholder="https://www.instagram.com/p/..." />
+          </FormField>
+          {(publicacao?.visualizacoes != null || publicacao?.visualizadores != null || publicacao?.estatisticas_em) && (
+            <p className="text-[11px] text-muted-foreground">
+              Última leitura: {publicacao?.estatisticas_em ? new Date(publicacao.estatisticas_em).toLocaleString("pt-AO") : "—"}
+              {" · "}Visualizações: {publicacao?.visualizacoes != null ? Number(publicacao.visualizacoes).toLocaleString("pt-AO") : "—"}
+              {" · "}Visualizadores: {publicacao?.visualizadores != null ? Number(publicacao.visualizadores).toLocaleString("pt-AO") : "—"}
+            </p>
+          )}
         </section>
         )}
 
         {passo === 3 && (
         <div className="space-y-5">
+        <FormField label="Imagem da Publicação" hint="PNG, JPG ou WEBP. A imagem aparece na lista de publicações.">
+          {form.imagem ? (
+            <div className="space-y-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={form.imagem} alt="Pré-visualização da publicação" className="max-h-56 w-auto max-w-full rounded-lg border border-border object-contain" />
+              <div className="flex flex-wrap items-center gap-2">
+                <label htmlFor="pub-imagem" className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted">
+                  <Icon name="upload" className="text-base" /> Trocar imagem
+                </label>
+                <button type="button" onClick={() => set("imagem", "")} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted">
+                  <Icon name="delete" className="text-base" /> Remover
+                </button>
+              </div>
+            </div>
+          ) : (
+            <label htmlFor="pub-imagem" className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-muted/30 px-4 py-6 text-center transition-colors hover:bg-muted/60">
+              <Icon name="add_photo_alternate" className="text-2xl text-muted-foreground" />
+              <span className="text-xs font-medium text-foreground">{aPrepararImagem ? "A preparar imagem..." : "Clique para inserir a imagem da publicação"}</span>
+              <span className="text-[11px] text-muted-foreground">PNG, JPG ou WEBP</span>
+            </label>
+          )}
+          <input id="pub-imagem" type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={escolherImagem} disabled={aPrepararImagem} />
+        </FormField>
         <FormField label="Conteúdo / Legenda Oficial" obrigatorio>
           <textarea rows={4} value={form.conteudo} onChange={(e) => set("conteudo", e.target.value)} className={`${inputCls} resize-y`} placeholder="Escreva o conteúdo da publicação..." />
         </FormField>

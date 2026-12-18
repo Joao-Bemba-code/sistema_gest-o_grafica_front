@@ -70,7 +70,9 @@ function linhasTotaisFatura(doc, y, linhas) {
   const ph = doc.internal.pageSize.getHeight();
   const largura = 110;
   const alturaLinha = 5.6;
-  const altura = linhas.length * alturaLinha + 4;
+  const temTotal = linhas.some((l) => l.total);
+  const extraTotal = temTotal ? 3.6 : 0;
+  const altura = linhas.length * alturaLinha + 4 + extraTotal;
   if (y + altura > ph - 18) {
     doc.addPage();
     y = 30;
@@ -80,6 +82,12 @@ function linhasTotaisFatura(doc, y, linhas) {
   doc.rect(x, y, largura, altura, "F");
   let ty = y + 4.8;
   for (const l of linhas) {
+    if (l.total) {
+      ty += 3;
+      doc.setDrawColor(...FC.preto);
+      doc.setLineWidth(0.3);
+      doc.line(x + 2, ty - 3, x + largura - 2, ty - 3);
+    }
     doc.setFont("helvetica", l.total ? "bold" : "normal");
     doc.setFontSize(l.total ? 8.6 : 7.6);
     doc.setTextColor(...(l.total ? FC.preto : FC.texto));
@@ -88,9 +96,6 @@ function linhasTotaisFatura(doc, y, linhas) {
     doc.text(l.value, x + largura - 3, ty, { align: "right" });
     ty += alturaLinha;
   }
-  doc.setDrawColor(...FC.preto);
-  doc.setLineWidth(0.3);
-  doc.line(x, y + altura - 6.4, x + largura, y + altura - 6.4);
   return y + altura + 5;
 }
 

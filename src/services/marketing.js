@@ -87,3 +87,8 @@ export async function anularPublicacao(id, motivo) {
   const { data } = await api.post(`/marketing/publicacoes/${id}/anular`, { motivo });
   return data;
 }
+
+export async function sincronizarEstatisticas(id, link) {
+  const { data } = await api.post(`/marketing/publicacoes/${id}/estatisticas`, link ? { link } : {});
+  return data;
+}

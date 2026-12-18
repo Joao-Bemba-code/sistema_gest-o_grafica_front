@@ -24,7 +24,6 @@ import { gerarFichaMarketing } from "@/lib/marketingPdf";
 import { podeAtual } from "@/lib/permissoes";
 import LeadModal from "./LeadModal";
 import FichaModal from "./FichaModal";
-import Indicadores from "./Indicadores";
 
 const HORA = 60 * 60 * 1000;
 
@@ -40,20 +39,16 @@ function inicioLead(lead) {
   return prazo && !isNaN(prazo.getTime()) ? new Date(prazo.getTime() - 24 * HORA) : null;
 }
 
-// Indicadores calculados a partir dos leads registados.
-function calcularIndicadores(leads, carregando) {
-  const agora = new Date();
-  const activos = leads.filter((l) => ["novo", "contactado", "qualificado"].includes(l.estado));
+// Indicadores do centro de leads (estilo «Visão geral dos leads» do Meta).
+function calcularResumo(leads, carregando) {
+  const total = leads.length;
+  const emAnalise = leads.filter((l) => ["novo", "contactado", "qualificado"].includes(l.estado)).length;
+  const convertidos = leads.filter((l) => l.estado === "convertido").length;
+  const perdidos = leads.filter((l) => l.estado === "perdido").length;
+  const naoQualificados = leads.filter((l) => l.resultado_triagem === "descartado").length;
 
-  const contactados = leads.filter((l) => l.data_contacto);
-  const dentro = contactados.filter((l) => {
-    const contacto = new Date(l.data_contacto);
-    const prazo = new Date(l.prazo_sla);
-    return !isNaN(contacto.getTime()) && !isNaN(prazo.getTime()) && contacto <= prazo;
-  });
-  const pct = contactados.length ? (dentro.length / contactados.length) * 100 : null;
-
-  const respostas = contactados
+  const respostas = leads
+    .filter((l) => l.data_contacto)
     .map((l) => {
       const inicio = inicioLead(l);
       const contacto = new Date(l.data_contacto);
@@ -61,54 +56,14 @@ function calcularIndicadores(leads, carregando) {
     })
     .filter((v) => v !== null && v >= 0);
   const media = respostas.length ? respostas.reduce((s, v) => s + v, 0) / respostas.length : null;
-
-  const alerta = activos
-    .filter((l) => !l.data_contacto)
-    .map((l) => {
-      const inicio = inicioLead(l);
-      return { decorrido: inicio ? agora - inicio : 0 };
-    })
-    .filter((a) => a.decorrido > 18 * HORA)
-    .sort((a, b) => b.decorrido - a.decorrido);
-
-  const qualificados = leads.filter((l) => l.estado === "qualificado");
-  const n = (v) => (carregando ? "—" : String(v));
+  const taxa = total ? (convertidos / total) * 100 : null;
 
   return [
-    {
-      chave: "triagem",
-      icon: "person_search",
-      label: "Leads em triagem",
-      value: n(activos.length),
-      unit: "activos",
-      badge: `Tempo médio de resposta: ${carregando ? "—" : fmtDuracao(media)}`,
-    },
-    {
-      chave: "sla",
-      icon: "task_alt",
-      label: "Cumprimento SLA ≤ 24h",
-      value: carregando || pct === null ? "—" : `${pct.toFixed(1).replace(".", ",")}%`,
-      badge: contactados.length ? `${dentro.length} de ${contactados.length} dentro do prazo · meta ≥ 95%` : "Sem contactos registados · meta ≥ 95%",
-      barPct: pct === null ? undefined : pct,
-      tone: pct !== null && pct < 95 ? "alert" : "neutral",
-    },
-    {
-      chave: "alerta",
-      icon: "hourglass_top",
-      label: "Em alerta (> 18h)",
-      value: n(alerta.length),
-      unit: alerta.length === 1 ? "lead" : "leads",
-      badge: alerta.length ? `Mais antigo: ${fmtDuracao(alerta[0].decorrido)} decorridas sem contacto` : "Sem leads em alerta",
-      tone: alerta.length ? "alert" : "neutral",
-    },
-    {
-      chave: "handoff",
-      icon: "swap_horiz",
-      label: "Transferidos (handoff)",
-      value: n(qualificados.length),
-      unit: qualificados.length === 1 ? "lead" : "leads",
-      badge: "Qualificados, encaminhados para o comercial",
-    },
+    { label: "Leads em análise", valor: carregando ? "—" : String(emAnalise) },
+    { label: "Leads convertidos", valor: carregando ? "—" : String(convertidos) },
+    { label: "Tempo de conversão médio dos leads", valor: carregando ? "—" : fmtDuracao(media) },
+    { label: "Leads perdidos", valor: carregando ? "—" : String(perdidos) },
+    { label: "Leads não qualificados", valor: carregando ? "—" : String(naoQualificados) },
   ];
 }
 
@@ -225,7 +180,10 @@ export default function LeadsTab() {
     }
   };
 
-  const indicadores = useMemo(() => calcularIndicadores(leads, carregando), [leads, carregando]);
+  const resumo = useMemo(() => calcularResumo(leads, carregando), [leads, carregando]);
+  const totalLeads = leads.length;
+  const convertidosN = leads.filter((l) => l.estado === "convertido").length;
+  const taxaConversao = !carregando && totalLeads ? `${((convertidosN / totalLeads) * 100).toFixed(1).replace(".", ",")}%` : "0%";
 
   // Ficha do registo: alimenta o painel de detalhes e o PDF individual.
   const fichaDe = (lead) => {
@@ -235,38 +193,38 @@ export default function LeadsTab() {
     return {
       titulo: `Ficha de Lead — ${lead.codigo || lead.nome || ""}`,
       campos: [
-          { label: "Código", valor: lead.codigo },
-          { label: "Nome do lead", valor: lead.nome },
-          { label: "Entidade / empresa", valor: lead.empresa },
-          { label: "NIF da entidade", valor: lead.nif },
-          { label: "Tipo de cliente", valor: lead.tipo_cliente },
-          { label: "Telefone", valor: lead.telefone },
-          { label: "Email", valor: lead.email },
-          { label: "Ponto focal / decisor", valor: lead.ponto_focal },
-          { label: "Cargo", valor: lead.cargo },
-          { label: "Departamento", valor: lead.departamento },
-          { label: "Canal de origem", valor: lead.canal },
-          { label: "Origem", valor: lead.origem },
-          {
-            label: "Publicação de origem",
-            valor: pub ? `${PLATAFORMAS[pub.plataforma] || "Outro"} · ${dataStr(pub.data_publicacao)}` : "",
-          },
-          { label: "Unidade de negócio executora", valor: lead.interesse },
-          { label: "Valor estimado", valor: Number(lead.valor_estimado) > 0 ? formatKz(lead.valor_estimado) : "" },
-          { label: "Consulta prévia de crédito", valor: CREDITO[lead.consulta_credito] || "" },
-          { label: "Modalidade de pagamento", valor: lead.modalidade_pagamento },
-          { label: "Amostra solicitada", valor: lead.amostra_solicitada ? "Sim" : "Não" },
-          { label: "Descrição do pedido", valor: lead.descricao_pedido },
-          { label: "Resultado da triagem", valor: TRIAGEM[lead.resultado_triagem] || "Ainda não triado" },
-          { label: "Gestor comercial", valor: lead.gestor_comercial },
-          { label: "Código gerado no comercial", valor: lead.codigo_gerado },
-          { label: "Estado", valor: (ESTADO_LEAD[lead.estado] || ESTADO_LEAD.novo).label },
-          { label: "Responsável", valor: lead.responsavel },
-          { label: "Data de registo", valor: dataStr(lead.data_registo) },
-          { label: "Prazo SLA", valor: dataStr(lead.prazo_sla) },
-          { label: "Data de contacto", valor: dataStr(lead.data_contacto) },
-          { label: "Cliente associado", valor: lead.cliente_id ? `#${lead.cliente_id}` : "" },
-          { label: "Notas", valor: lead.notas },
+        { label: "Código", valor: lead.codigo },
+        { label: "Nome do lead", valor: lead.nome },
+        { label: "Entidade / empresa", valor: lead.empresa },
+        { label: "NIF da entidade", valor: lead.nif },
+        { label: "Tipo de cliente", valor: lead.tipo_cliente },
+        { label: "Telefone", valor: lead.telefone },
+        { label: "Email", valor: lead.email },
+        { label: "Ponto focal / decisor", valor: lead.ponto_focal },
+        { label: "Cargo", valor: lead.cargo },
+        { label: "Departamento", valor: lead.departamento },
+        { label: "Canal de origem", valor: lead.canal },
+        { label: "Origem", valor: lead.origem },
+        {
+          label: "Publicação de origem",
+          valor: pub ? `${PLATAFORMAS[pub.plataforma] || "Outro"} · ${dataStr(pub.data_publicacao)}` : "",
+        },
+        { label: "Unidade de negócio executora", valor: lead.interesse },
+        { label: "Valor estimado", valor: Number(lead.valor_estimado) > 0 ? formatKz(lead.valor_estimado) : "" },
+        { label: "Consulta prévia de crédito", valor: CREDITO[lead.consulta_credito] || "" },
+        { label: "Modalidade de pagamento", valor: lead.modalidade_pagamento },
+        { label: "Amostra solicitada", valor: lead.amostra_solicitada ? "Sim" : "Não" },
+        { label: "Descrição do pedido", valor: lead.descricao_pedido },
+        { label: "Resultado da triagem", valor: TRIAGEM[lead.resultado_triagem] || "Ainda não triado" },
+        { label: "Gestor comercial", valor: lead.gestor_comercial },
+        { label: "Código gerado no comercial", valor: lead.codigo_gerado },
+        { label: "Estado", valor: (ESTADO_LEAD[lead.estado] || ESTADO_LEAD.novo).label },
+        { label: "Responsável", valor: lead.responsavel },
+        { label: "Data de registo", valor: dataStr(lead.data_registo) },
+        { label: "Prazo SLA", valor: dataStr(lead.prazo_sla) },
+        { label: "Data de contacto", valor: dataStr(lead.data_contacto) },
+        { label: "Cliente associado", valor: lead.cliente_id ? `#${lead.cliente_id}` : "" },
+        { label: "Notas", valor: lead.notas },
       ],
       secoesCampos: [
         {
@@ -306,7 +264,7 @@ export default function LeadsTab() {
             { label: "Código gerado no comercial", valor: lead.codigo_gerado },
             { label: "Estado", valor: (ESTADO_LEAD[lead.estado] || ESTADO_LEAD.novo).label },
             { label: "Responsável", valor: lead.responsavel },
-            { label: "Data de registo", valor: dataStr(lead.data_registro) },
+            { label: "Data de registo", valor: dataStr(lead.data_registo) },
             { label: "Prazo SLA", valor: dataStr(lead.prazo_sla) },
             { label: "Data de contacto", valor: dataStr(lead.data_contacto) },
             { label: "Cliente associado", valor: lead.cliente_id ? `#${lead.cliente_id}` : "" },
@@ -332,7 +290,30 @@ export default function LeadsTab() {
 
   return (
     <>
-      <Indicadores rotulo="Indicadores de leads e triagem" itens={indicadores} />
+      {/* Indicadores — cartão «Visão geral dos leads» */}
+      <section className="rounded-xl border border-border bg-card p-4" aria-label="Indicadores de leads e triagem">
+        <h2 className="text-sm font-semibold text-foreground">Visão geral dos leads</h2>
+        <div className="mt-3 flex flex-col gap-4 xl:flex-row xl:items-start">
+          <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+            {resumo.map((m) => (
+              <div key={m.label} className="min-w-0">
+                <p className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                  <span className="truncate">{m.label}</span>
+                  <Icon name="info" className="shrink-0 text-xs" />
+                </p>
+                <p className="mt-1 text-xl font-semibold text-foreground">{m.valor}</p>
+              </div>
+            ))}
+          </div>
+          <div className="border-t border-border pt-3 xl:shrink-0 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
+            <p className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+              Taxa de conversão <Icon name="info" className="text-xs" />
+            </p>
+            <p className="mt-1 text-xl font-semibold text-foreground">{taxaConversao}</p>
+          </div>
+        </div>
+      </section>
+
       <div className="flex flex-wrap items-center justify-end gap-2">
         {podeCriar && (
           <button type="button" onClick={abrirNovo} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">

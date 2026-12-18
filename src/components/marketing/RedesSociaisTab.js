@@ -5,39 +5,34 @@ import Icon from "@/components/Icon";
 import RowMenu from "@/components/ui/RowMenu";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CardSkeleton } from "@/components/Skeleton";
-import {
-  Ledger,
-  FilterRow,
-  LedgerTable,
-  LedgerTh,
-  LedgerTr,
-  LedgerTd,
-  StatusBadge,
-  LedgerEmpty,
-} from "@/components/ui/Ledger";
 import { useToast } from "@/components/Toast";
-import { listarPublicacoes, listarLeads, listarCampanhas, criarPublicacao, atualizarPublicacao, anularPublicacao } from "@/services/marketing";
+import { listarPublicacoes, listarLeads, listarCampanhas, criarPublicacao, atualizarPublicacao, anularPublicacao, sincronizarEstatisticas } from "@/services/marketing";
 import { buscarOrganizacao } from "@/services/configuracoes";
 import { formatKz } from "@/lib/pdfEstilo";
 import { gerarFichaMarketing } from "@/lib/marketingPdf";
 import { podeAtual } from "@/lib/permissoes";
 import PublicacaoModal from "./PublicacaoModal";
 import FichaModal from "./FichaModal";
-import Indicadores from "./Indicadores";
 
 const PLATAFORMA = {
-  instagram: { label: "Instagram", icon: "share" },
-  facebook: { label: "Facebook", icon: "share" },
-  linkedin: { label: "LinkedIn", icon: "share" },
-  tiktok: { label: "TikTok", icon: "share" },
-  x: { label: "X", icon: "share" },
-  outro: { label: "Outro", icon: "share" },
+  instagram: { label: "Instagram", icon: "photo_camera" },
+  facebook: { label: "Facebook", icon: "thumb_up" },
+  linkedin: { label: "LinkedIn", icon: "work" },
+  tiktok: { label: "TikTok", icon: "music_note" },
+  x: { label: "X", icon: "tag" },
+  outro: { label: "Outro", icon: "public" },
 };
 const ESTADO = {
-  agendada: { label: "Agendada", badge: "border-transparent bg-info/15 text-info-ink" },
-  publicada: { label: "Publicada", badge: "border-transparent bg-success/15 text-success-ink" },
-  cancelada: { label: "Cancelada", badge: "border-transparent bg-error/15 text-error-ink" },
+  agendada: { label: "Agendada", badge: "bg-muted text-muted-foreground" },
+  publicada: { label: "Concluído", badge: "bg-success/15 text-success-ink" },
+  cancelada: { label: "Cancelada", badge: "bg-error/15 text-error-ink" },
 };
+const PERIODOS = [
+  { valor: "tudo", label: "Todo o período" },
+  { valor: "7", label: "Últimos 7 dias" },
+  { valor: "30", label: "Últimos 30 dias" },
+  { valor: "365", label: "Últimos 12 meses" },
+];
 
 function dataStr(v) {
   if (!v) return "—";
@@ -45,79 +40,10 @@ function dataStr(v) {
   return isNaN(d.getTime()) ? "—" : d.toLocaleDateString("pt-AO");
 }
 
-// Indicadores da aba: contagens e alcance das publicações registadas,
-// cruzados com os leads que cada publicação gerou.
-function calcularIndicadores(itens, leads, carregando) {
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
-  const mes = hoje.getMonth();
-  const ano = hoje.getFullYear();
-
-  const publicadas = itens.filter((i) => i.estado === "publicada");
-  const agendadas = itens.filter((i) => i.estado === "agendada");
-  const canceladas = itens.filter((i) => i.estado === "cancelada");
-  const plataformas = new Set(itens.map((i) => i.plataforma).filter(Boolean));
-
-  // Só as publicações com alcance medido entram na soma e na média.
-  const comAlcance = publicadas.filter((i) => Number(i.alcance) > 0);
-  const alcanceTotal = comAlcance.reduce((s, i) => s + Number(i.alcance), 0);
-  const alcanceMedio = comAlcance.length ? alcanceTotal / comAlcance.length : null;
-
-  // Meta: soma do alcance pretendido nas publicações que o definiram.
-  const metaTotal = publicadas.reduce((s, i) => s + (Number(i.alcance_meta) || 0), 0);
-  const cumprimento = metaTotal > 0 ? (alcanceTotal / metaTotal) * 100 : null;
-
-  const leadsPublicacoes = leads.filter((l) => l.publicacao_id);
-  const publicacoesComLeads = new Set(leadsPublicacoes.map((l) => l.publicacao_id)).size;
-
-  const publicadasMes = publicadas.filter((i) => {
-    const d = new Date(i.data_publicacao);
-    return !isNaN(d.getTime()) && d.getMonth() === mes && d.getFullYear() === ano;
-  }).length;
-
-  const n = (valor) => (carregando ? "—" : String(valor));
-
-  return [
-    {
-      chave: "registadas",
-      icon: "share",
-      label: "Publicações registadas",
-      value: n(itens.length),
-      unit: "publicações",
-      badge: `${plataformas.size} plataformas · ${agendadas.length} agendadas`,
-    },
-    {
-      chave: "publicadas",
-      icon: "task_alt",
-      label: "Publicadas",
-      value: n(publicadas.length),
-      unit: "publicações",
-      badge: `${publicadasMes} este mês · ${canceladas.length} canceladas`,
-    },
-    {
-      chave: "alcance",
-      icon: "visibility",
-      label: "Alcance total",
-      value: carregando ? "—" : alcanceTotal.toLocaleString("pt-AO"),
-      unit: "pessoas",
-      badge: cumprimento !== null
-        ? `${Math.round(cumprimento)}% da meta de ${metaTotal.toLocaleString("pt-AO")}`
-        : alcanceMedio === null
-          ? "Sem alcance medido nas publicações"
-          : `Média de ${Math.round(alcanceMedio).toLocaleString("pt-AO")} por publicação`,
-      barPct: cumprimento === null ? undefined : Math.min(100, Math.round(cumprimento)),
-    },
-    {
-      chave: "leads",
-      icon: "person_search",
-      label: "Leads das publicações",
-      value: n(leadsPublicacoes.length),
-      unit: "leads",
-      badge: leadsPublicacoes.length
-        ? `${publicacoesComLeads} de ${itens.length} publicações com leads`
-        : "Sem leads ligados a publicações",
-    },
-  ];
+function dataCurta(v) {
+  if (!v) return "—";
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? "—" : d.toLocaleDateString("pt-PT", { day: "numeric", month: "short" });
 }
 
 export default function RedesSociaisTab() {
@@ -127,10 +53,15 @@ export default function RedesSociaisTab() {
   const [campanhas, setCampanhas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [termo, setTermo] = useState("");
+  const [filtroEstado, setFiltroEstado] = useState("todos");
+  const [filtroPlataforma, setFiltroPlataforma] = useState("todos");
+  const [periodo, setPeriodo] = useState("tudo");
   const [modal, setModal] = useState({ open: false, item: null, sessao: 0 });
   const [anular, setAnular] = useState({ open: false, item: null });
   const [anulando, setAnulando] = useState(false);
   const [detalhe, setDetalhe] = useState(null);
+  const [agoraMs, setAgoraMs] = useState(0);
+  const [sincronizandoId, setSincronizandoId] = useState(null);
 
   const podeCriar = podeAtual("marketing", "criar");
   const podeEditar = podeAtual("marketing", "editar");
@@ -148,19 +79,31 @@ export default function RedesSociaisTab() {
 
   useEffect(() => {
     let activo = true;
-    (async () => { await recarregar(); if (activo) setCarregando(false); })();
+    (async () => {
+      await recarregar();
+      if (activo) {
+        setAgoraMs(Date.now());
+        setCarregando(false);
+      }
+    })();
     return () => { activo = false; };
   }, [recarregar]);
 
   const listaFiltrada = useMemo(() => {
     const t = termo.trim().toLowerCase();
-    if (!t) return itens;
-    return itens.filter((i) => `${i.conteudo} ${i.plataforma}`.toLowerCase().includes(t));
-  }, [itens, termo]);
+    return itens.filter((i) => {
+      if (t && !`${i.conteudo || ""} ${i.plataforma || ""} ${i.codigo || ""}`.toLowerCase().includes(t)) return false;
+      if (filtroEstado !== "todos" && i.estado !== filtroEstado) return false;
+      if (filtroPlataforma !== "todos" && i.plataforma !== filtroPlataforma) return false;
+      if (periodo !== "tudo" && agoraMs > 0) {
+        const d = new Date(i.data_publicacao);
+        if (isNaN(d.getTime())) return false;
+        if (agoraMs - d.getTime() > Number(periodo) * 24 * 3600 * 1000) return false;
+      }
+      return true;
+    });
+  }, [itens, termo, filtroEstado, filtroPlataforma, periodo, agoraMs]);
 
-  const indicadores = useMemo(() => calcularIndicadores(itens, leads, carregando), [itens, leads, carregando]);
-
-  // Ficha do registo: alimenta o painel de detalhes e o PDF individual.
   const fichaDe = (pub) => {
     const campanha = campanhas.find((c) => c.id === pub.campanha_id);
     const meta = Number(pub.alcance_meta) || 0;
@@ -169,24 +112,31 @@ export default function RedesSociaisTab() {
     return {
       titulo: `Ficha de Publicação — ${pub.codigo || ""}`,
       campos: [
-          { label: "Código da peça", valor: pub.codigo },
-          { label: "Plataforma", valor: (PLATAFORMA[pub.plataforma] || PLATAFORMA.outro).label },
-          { label: "Campanha associada", valor: campanha ? `${campanha.codigo ? `${campanha.codigo} — ` : ""}${campanha.nome}` : "" },
-          { label: "Estado", valor: (ESTADO[pub.estado] || ESTADO.agendada).label },
-          { label: "Data programada", valor: dataStr(pub.data_publicacao) },
-          { label: "Hora", valor: pub.hora_publicacao },
-          { label: "Alcance pretendido", valor: meta > 0 ? meta.toLocaleString("pt-AO") : "" },
-          { label: "Alcance alcançado", valor: alcance > 0 ? alcance.toLocaleString("pt-AO") : "" },
-          { label: "Cumprimento da meta", valor: meta > 0 ? `${Math.round((alcance / meta) * 100)}%` : "" },
-          { label: "Verba paga", valor: Number(pub.verba_paga) > 0 ? formatKz(pub.verba_paga) : "" },
-          { label: "Ordem de pagamento", valor: pub.ordem_pagamento },
-          { label: "Aprovado por", valor: pub.aprovado_por },
-          { label: "Responsável pela execução", valor: pub.responsavel },
-          { label: "Leads gerados", valor: nLeads },
-          { label: "Conteúdo / legenda oficial", valor: pub.conteudo },
-          { label: "Chamada para ação (CTA)", valor: pub.cta },
-          { label: "Checklist antes de publicar", valor: pub.checklist },
-          { label: "Observações", valor: pub.observacoes },
+        { label: "Código da peça", valor: pub.codigo },
+        { label: "Plataforma", valor: (PLATAFORMA[pub.plataforma] || PLATAFORMA.outro).label },
+        { label: "Campanha associada", valor: campanha ? `${campanha.codigo ? `${campanha.codigo} — ` : ""}${campanha.nome}` : "" },
+        { label: "Estado", valor: (ESTADO[pub.estado] || ESTADO.agendada).label },
+        { label: "Data programada", valor: dataStr(pub.data_publicacao) },
+        { label: "Hora", valor: pub.hora_publicacao },
+        { label: "Alcance pretendido", valor: meta > 0 ? meta.toLocaleString("pt-AO") : "" },
+        { label: "Alcance alcançado", valor: alcance > 0 ? alcance.toLocaleString("pt-AO") : "" },
+        { label: "Visualizações", valor: pub.visualizacoes != null ? Number(pub.visualizacoes).toLocaleString("pt-AO") : "" },
+        { label: "Visualizadores", valor: pub.visualizadores != null ? Number(pub.visualizadores).toLocaleString("pt-AO") : "" },
+        { label: "Gostos", valor: pub.gostos != null ? Number(pub.gostos).toLocaleString("pt-AO") : "" },
+        { label: "Comentários", valor: pub.comentarios != null ? Number(pub.comentarios).toLocaleString("pt-AO") : "" },
+        { label: "Partilhas", valor: pub.partilhas != null ? Number(pub.partilhas).toLocaleString("pt-AO") : "" },
+        { label: "Link da publicação", valor: pub.link },
+        { label: "Estatísticas lidas em", valor: pub.estatisticas_em ? new Date(pub.estatisticas_em).toLocaleString("pt-AO") : "" },
+        { label: "Cumprimento da meta", valor: meta > 0 ? `${Math.round((alcance / meta) * 100)}%` : "" },
+        { label: "Verba paga", valor: Number(pub.verba_paga) > 0 ? formatKz(pub.verba_paga) : "" },
+        { label: "Ordem de pagamento", valor: pub.ordem_pagamento },
+        { label: "Aprovado por", valor: pub.aprovado_por },
+        { label: "Responsável pela execução", valor: pub.responsavel },
+        { label: "Leads gerados", valor: nLeads },
+        { label: "Conteúdo / legenda oficial", valor: pub.conteudo },
+        { label: "Chamada para ação (CTA)", valor: pub.cta },
+        { label: "Checklist antes de publicar", valor: pub.checklist },
+        { label: "Observações", valor: pub.observacoes },
       ],
       secoesCampos: [
         {
@@ -207,6 +157,13 @@ export default function RedesSociaisTab() {
           campos: [
             { label: "Alcance pretendido", valor: meta > 0 ? meta.toLocaleString("pt-AO") : "" },
             { label: "Alcance alcançado", valor: alcance > 0 ? alcance.toLocaleString("pt-AO") : "" },
+            { label: "Visualizações", valor: pub.visualizacoes != null ? Number(pub.visualizacoes).toLocaleString("pt-AO") : "" },
+            { label: "Visualizadores", valor: pub.visualizadores != null ? Number(pub.visualizadores).toLocaleString("pt-AO") : "" },
+            { label: "Gostos", valor: pub.gostos != null ? Number(pub.gostos).toLocaleString("pt-AO") : "" },
+            { label: "Comentários", valor: pub.comentarios != null ? Number(pub.comentarios).toLocaleString("pt-AO") : "" },
+            { label: "Partilhas", valor: pub.partilhas != null ? Number(pub.partilhas).toLocaleString("pt-AO") : "" },
+            { label: "Link da publicação", valor: pub.link },
+            { label: "Estatísticas lidas em", valor: pub.estatisticas_em ? new Date(pub.estatisticas_em).toLocaleString("pt-AO") : "" },
             { label: "Cumprimento da meta", valor: meta > 0 ? `${Math.round((alcance / meta) * 100)}%` : "" },
             { label: "Verba paga", valor: Number(pub.verba_paga) > 0 ? formatKz(pub.verba_paga) : "" },
             { label: "Ordem de pagamento", valor: pub.ordem_pagamento },
@@ -233,6 +190,19 @@ export default function RedesSociaisTab() {
       addToast("Ficha da publicação gerada em PDF", "success");
     } catch {
       addToast("Erro ao gerar o PDF", "error");
+    }
+  };
+
+  const atualizarEstatisticas = async (pub) => {
+    setSincronizandoId(pub.id);
+    try {
+      await sincronizarEstatisticas(pub.id);
+      await recarregar();
+      addToast("Estatísticas actualizadas", "success");
+    } catch (err) {
+      addToast(err.response?.data?.erro || "Erro ao obter estatísticas da publicação", "error");
+    } finally {
+      setSincronizandoId(null);
     }
   };
 
@@ -268,80 +238,168 @@ export default function RedesSociaisTab() {
   };
 
   const carregandoInicial = carregando && itens.length === 0;
-  const vazio = !carregandoInicial && listaFiltrada.length === 0;
+  const selectCls = "h-8 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground outline-none";
 
   return (
-    <>
-      <Indicadores rotulo="Indicadores de redes sociais" itens={indicadores} />
-      <div className="flex flex-wrap items-center justify-end gap-2">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">Publicações</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">Configuração e gestão das publicações promovidas nas redes sociais.</p>
+        </div>
         {podeCriar && (
-          <button type="button" onClick={abrirNovo} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
-            <Icon name="add" className="text-base" /> Nova Publicação
+          <button type="button" onClick={abrirNovo} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
+            <Icon name="add" className="text-base" /> Criar publicação
           </button>
         )}
       </div>
 
-      <Ledger rotulo="Redes sociais ledger">
-        <FilterRow termo={termo} setTermo={setTermo} aoLimpar={() => setTermo("")} placeholder="Pesquisar por conteúdo ou plataforma..." />
-        {carregandoInicial ? (
-          <div className="p-4"><CardSkeleton lines={6} /></div>
-        ) : (
-          <>
-            <LedgerTable>
-              <thead>
-                <tr className="border-b border-border">
-                  <LedgerTh>Código</LedgerTh>
-                  <LedgerTh>Plataforma</LedgerTh>
-                  <LedgerTh>Conteúdo</LedgerTh>
-                  <LedgerTh>Data</LedgerTh>
-                  <LedgerTh>Hora</LedgerTh>
-                  <LedgerTh className="text-center">Estado</LedgerTh>
-                  <LedgerTh className="text-center">Alcance / Meta</LedgerTh>
-                  <LedgerTh className="text-center">Leads</LedgerTh>
-                  <LedgerTh className="w-10" />
+      <div className="overflow-hidden rounded-[14px] border border-border bg-card">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
+          <div className="relative min-w-[180px] flex-1 sm:max-w-xs">
+            <Icon name="search" className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-base text-muted-foreground" />
+            <input
+              value={termo}
+              onChange={(e) => setTermo(e.target.value)}
+              placeholder="Pesquisa"
+              className="h-8 w-full rounded-lg border border-border bg-background pl-8 pr-2.5 text-xs text-foreground outline-none placeholder:text-muted-foreground"
+            />
+          </div>
+          <select value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)} className={selectCls} aria-label="Filtrar por estado">
+            <option value="todos">Filtrar: todos</option>
+            <option value="publicada">Concluído</option>
+            <option value="agendada">Agendada</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+          <select value={filtroPlataforma} onChange={(e) => setFiltroPlataforma(e.target.value)} className={selectCls} aria-label="Filtrar por plataforma">
+            <option value="todos">Todas as plataformas</option>
+            {Object.entries(PLATAFORMA).map(([k, v]) => (
+              <option key={k} value={k}>{v.label}</option>
+            ))}
+          </select>
+          {(termo || filtroEstado !== "todos" || filtroPlataforma !== "todos" || periodo !== "tudo") && (
+            <button
+              type="button"
+              onClick={() => { setTermo(""); setFiltroEstado("todos"); setFiltroPlataforma("todos"); setPeriodo("tudo"); }}
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              Apagar
+            </button>
+          )}
+          <div className="ml-auto flex items-center gap-1.5">
+            <Icon name="calendar_month" className="text-base text-muted-foreground" />
+            <select value={periodo} onChange={(e) => setPeriodo(e.target.value)} className={selectCls} aria-label="Período">
+              {PERIODOS.map((p) => (
+                <option key={p.valor} value={p.valor}>{p.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[860px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <th className="px-4 py-2.5">Publicações</th>
+                <th className="w-28 px-3 py-2.5 text-center">Apresentação</th>
+                <th className="w-24 px-3 py-2.5 text-right">Visualizações</th>
+                <th className="w-24 px-3 py-2.5 text-right">Visualizadores</th>
+                <th className="w-24 px-3 py-2.5 text-right">Resultados</th>
+                <th className="w-32 px-3 py-2.5 text-right">Montante gasto</th>
+                <th className="w-10 px-2 py-2.5" />
+              </tr>
+            </thead>
+            <tbody>
+              {carregandoInicial ? (
+                <tr>
+                  <td colSpan={7} className="p-4"><CardSkeleton lines={6} /></td>
                 </tr>
-              </thead>
-              <tbody>
-                {listaFiltrada.map((i) => {
+              ) : listaFiltrada.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-4 py-12 text-center text-sm text-muted-foreground">
+                    <Icon name="share" className="mb-1 block text-2xl" />
+                    {itens.length === 0 ? "Nenhuma publicação registada" : "Nenhuma publicação corresponde aos filtros"}
+                  </td>
+                </tr>
+              ) : (
+                listaFiltrada.map((i) => {
                   const st = ESTADO[i.estado] || ESTADO.agendada;
                   const pf = PLATAFORMA[i.plataforma] || PLATAFORMA.outro;
                   const nLeads = leads.filter((l) => l.publicacao_id === i.id).length;
-                  const itens = [
+                  const visualizacoes = i.visualizacoes != null ? Number(i.visualizacoes) || 0 : Number(i.alcance) || 0;
+                  const visualizadores = i.visualizadores != null ? Number(i.visualizadores) || 0 : 0;
+                  const gasto = Number(i.verba_paga) || 0;
+                  const menu = [
                     { icone: "picture_as_pdf", rotulo: "PDF do registo", onClick: () => exportarFicha(i) },
                   ];
                   if (podeEditar) {
-                    itens.push({ icone: "edit", rotulo: "Editar", onClick: () => abrirEditar(i) });
-                    itens.push({ icone: "cancel", rotulo: "Anular", danger: true, onClick: () => setAnular({ open: true, item: i }) });
+                    menu.push({
+                      icone: "sync",
+                      rotulo: sincronizandoId === i.id ? "A atualizar..." : "Atualizar estatísticas",
+                      onClick: () => atualizarEstatisticas(i),
+                    });
+                  }
+                  if (podeEditar) {
+                    menu.push({ icone: "edit", rotulo: "Editar", onClick: () => abrirEditar(i) });
+                    menu.push({ icone: "cancel", rotulo: "Anular", danger: true, onClick: () => setAnular({ open: true, item: i }) });
                   }
                   return (
-                    <LedgerTr key={i.id} onClick={() => setDetalhe(i)}>
-                      <LedgerTd className="whitespace-nowrap font-mono text-xs text-muted-foreground">{i.codigo || "—"}</LedgerTd>
-                      <LedgerTd className="whitespace-nowrap"><Icon name={pf.icon} className="mr-1.5 text-sm align-[-2px] text-muted-foreground" />{pf.label}</LedgerTd>
-                      <LedgerTd className="max-w-60"><span className="block truncate text-muted-foreground">{i.conteudo}</span></LedgerTd>
-                      <LedgerTd className="whitespace-nowrap text-muted-foreground">{dataStr(i.data_publicacao)}</LedgerTd>
-                      <LedgerTd className="text-muted-foreground">{i.hora_publicacao || "—"}</LedgerTd>
-                      <LedgerTd className="text-center"><StatusBadge tom="neutral" className={st.badge}>{st.label}</StatusBadge></LedgerTd>
-                      <LedgerTd className="text-center whitespace-nowrap text-muted-foreground">
-                        {Number(i.alcance) > 0 ? Number(i.alcance).toLocaleString("pt-AO") : "—"}
+                    <tr key={i.id} className="border-b border-border/70 align-middle transition-colors last:border-0 hover:bg-muted/30">
+                      <td className="px-4 py-3">
+                        <div className="flex items-start gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setDetalhe(i)}
+                                                        className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted text-muted-foreground"
+                            aria-label="Ver publicação"
+                          >
+                            {i.imagem ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={i.imagem} alt={i.codigo || "Imagem da publicação"} className="h-full w-full object-cover" />
+                            ) : (
+                              <Icon name={pf.icon} className="text-xl" />
+                            )}
+                          </button>
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-medium text-muted-foreground">Publicação do {pf.label} promovida</p>
+                            <button type="button" onClick={() => setDetalhe(i)} className="block max-w-[320px] truncate text-left text-sm font-semibold text-foreground hover:underline">
+                              {i.codigo ? `${i.codigo} · ` : ""}{dataCurta(i.data_publicacao)} · {i.hora_publicacao || "—"}
+                            </button>
+                            <p className="mt-0.5 line-clamp-1 max-w-[320px] text-xs text-muted-foreground">{i.conteudo || "—"}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-3 py-3 text-center">
+                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${st.badge}`}>{st.label}</span>
+                      </td>
+                      <td className="px-3 py-3 text-right text-sm font-semibold tabular-nums text-foreground">
+                        {visualizacoes > 0 ? visualizacoes.toLocaleString("pt-AO") : "—"}
                         {Number(i.alcance_meta) > 0 && (
-                          <span className="text-muted-foreground/70"> / {Number(i.alcance_meta).toLocaleString("pt-AO")}</span>
+                          <span className="block text-[10px] font-normal text-muted-foreground">meta {Number(i.alcance_meta).toLocaleString("pt-AO")}</span>
                         )}
-                      </LedgerTd>
-                      <LedgerTd className="text-center text-muted-foreground">{nLeads || "—"}</LedgerTd>
-                      <LedgerTd><RowMenu ariaLabel="Ações da publicação" itens={itens} /></LedgerTd>
-                    </LedgerTr>
+                      </td>
+                      <td className="px-3 py-3 text-right text-sm tabular-nums text-muted-foreground">
+                        {visualizadores > 0 ? visualizadores.toLocaleString("pt-AO") : "—"}
+                      </td>
+                      <td className="px-3 py-3 text-right">
+                        <span className="text-sm font-semibold tabular-nums text-foreground">{nLeads || "—"}</span>
+                        {nLeads > 0 && <span className="block text-[10px] text-muted-foreground">leads</span>}
+                      </td>
+                      <td className="px-3 py-3 text-right">
+                        <span className="text-sm font-semibold tabular-nums text-foreground">{gasto > 0 ? formatKz(gasto) : "—"}</span>
+                        {gasto > 0 && <span className="block text-[10px] text-muted-foreground">gasto</span>}
+                      </td>
+                      <td className="px-2 py-3">
+                        <RowMenu ariaLabel="Ações da publicação" itens={menu} />
+                      </td>
+                    </tr>
                   );
-                })}
-              </tbody>
-            </LedgerTable>
-            {vazio && (
-              <LedgerEmpty icone="share">
-                {termo ? "Nenhuma publicação corresponde à pesquisa" : "Nenhuma publicação registada"}
-              </LedgerEmpty>
-            )}
-          </>
-        )}
-      </Ledger>
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       <PublicacaoModal key={`pub-${modal.sessao}`} open={modal.open} onClose={() => setModal((s) => ({ ...s, open: false }))} publicacao={modal.item} campanhas={campanhas} onConfirm={confirmar} />
       <ConfirmDialog open={anular.open} onClose={() => setAnular({ open: false, item: null })} onConfirm={confirmarAnular} loading={anulando} title="Anular publicação" description={anular.item ? `Tem a certeza que deseja anular esta publicação de ${anular.item.plataforma}?` : ""} />
@@ -355,6 +413,6 @@ export default function RedesSociaisTab() {
           if (registo) exportarFicha(registo);
         }}
       />
-    </>
+    </div>
   );
 }
