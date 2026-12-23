@@ -527,6 +527,50 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
     radial-gradient(42% 38% at 78% 8%, color-mix(in oklab, var(--brand-ink) 14%, transparent), transparent 70%);
 }
 
+html:has(.landing) {
+  scroll-behavior: smooth;
+}
+
+.landing-highlight {
+  background-image: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--brand) 42%, transparent) 0,
+    color-mix(in oklab, var(--brand) 42%, transparent) 0.28em,
+    transparent 0.28em
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.landing-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(64px);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.landing-stage-frame {
+  background:
+    linear-gradient(145deg, color-mix(in oklab, var(--brand) 45%, transparent), transparent 38%),
+    linear-gradient(180deg, var(--border), transparent 65%);
+}
+
+.landing-card-sheen {
+  background:
+    radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--brand) 28%, transparent), transparent 55%),
+    linear-gradient(180deg, color-mix(in oklab, var(--card) 92%, transparent), var(--card));
+}
+
+.landing-dot-grid {
+  background-image: radial-gradient(color-mix(in oklab, var(--foreground) 18%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000 10%, transparent 78%);
+  mask-image: radial-gradient(70% 70% at 50% 50%, #000 10%, transparent 78%);
+}
+
 .landing-grid {
   background-image:
     linear-gradient(to right, color-mix(in oklab, var(--foreground) 5%, transparent) 1px, transparent 1px),
@@ -587,10 +631,22 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
   0%, 100% { opacity: 0.5; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.45); }
 }
+@keyframes landing-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes landing-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(18px, -16px, 0) scale(1.06); }
+}
 
 .animate-landing-lamp { animation: landing-lamp 0.8s cubic-bezier(0.23, 1, 0.32, 1) both; }
 .animate-landing-rise { animation: landing-rise 0.8s cubic-bezier(0.23, 1, 0.32, 1) both; }
 .animate-landing-pulse { animation: landing-pulse 2.4s ease-in-out infinite; }
+.animate-landing-float { animation: landing-float 6s ease-in-out infinite; }
+.animate-landing-float-delay { animation: landing-float 7s ease-in-out -2.6s infinite; }
+.animate-landing-drift { animation: landing-drift 16s ease-in-out infinite; }
+.animate-landing-drift-delay { animation: landing-drift 20s ease-in-out -7s infinite; }
 
 
 .animate-msg-in, .animate-card-in { opacity: 1; animation: none; }

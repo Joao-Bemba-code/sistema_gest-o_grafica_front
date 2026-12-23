@@ -7,7 +7,7 @@ const ALTURA = 657;
 
 export default function DashboardPreview() {
   return (
-    <div className="overflow-hidden rounded-[1.35rem] border border-border bg-card shadow-[0_50px_110px_-45px_rgba(0,0,0,0.6)]">
+    <div className="relative overflow-hidden rounded-[1.5rem] bg-card shadow-[0_50px_110px_-45px_rgba(0,0,0,0.6)]">
       <div
         aria-hidden="true"
         className="flex items-center gap-3 border-b border-border bg-muted/60 px-4 py-2.5"
@@ -21,7 +21,10 @@ export default function DashboardPreview() {
           <LuLock className="h-2.5 w-2.5" />
           app.kamgest.ao/painel
         </div>
-        <span className="hidden font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground sm:block">
+        <span className="hidden items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground sm:flex">
+          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[8px] font-semibold text-brand-foreground">
+            K
+          </span>
           KAMGEST
         </span>
       </div>
@@ -32,7 +35,13 @@ export default function DashboardPreview() {
         width={LARGURA}
         height={ALTURA}
         fetchPriority="high"
+        decoding="async"
         className="block h-auto w-full"
+      />
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[1.5rem] ring-1 ring-inset ring-foreground/[0.06]"
       />
     </div>
   );

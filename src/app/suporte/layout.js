@@ -31,6 +31,7 @@ const TITULOS = {
   "/suporte": "Resumo",
   "/suporte/organizacoes": "Organizações",
   "/suporte/acessos": "Acessos",
+  "/suporte/pedidos": "Pedidos de demonstração",
   "/suporte/auditoria": "Auditoria",
   "/suporte/configuracoes": "Configurações",
 };

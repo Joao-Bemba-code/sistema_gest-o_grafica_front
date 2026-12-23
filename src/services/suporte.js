@@ -117,3 +117,8 @@ export async function listarAuditoria(params = {}) {
   const { data } = await apiSuporte.get("/auditoria", { params });
   return data;
 }
+
+export async function listarPedidosDemonstracao(params = {}) {
+  const { data } = await apiSuporte.get("/pedidos-demonstracao", { params });
+  return data;
+}

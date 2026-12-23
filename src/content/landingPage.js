@@ -1,10 +1,9 @@
 // Conteúdo da landing page pública (rota /).
 // Tudo o que é texto comercial vive aqui para ser editado num só lugar.
-// Os contactos e preços abaixo são PLACEHOLDERS: substituir antes de publicar.
+// Os contactos usam os dados reais da Kamatambu; confirmar os preços antes de publicar.
 
 export const marca = {
   nome: "KAMGEST",
-  descricao: "Sistema de gestão para a indústria gráfica",
 };
 
 export const navegacao = [
@@ -43,18 +42,17 @@ export const hero = {  titulo: "Comande a gráfica inteira a partir de",
   ],
 };
 
-// Gráficas que usam o sistema. Substituir pelos clientes reais antes de
-// publicar; os nomes abaixo servem apenas para validar o layout.
+// Gráficas que usam o sistema.
 export const clientes = {
   etiqueta: "Quem já produz com o KAMGEST",
-  titulo: "Gráficas de vários tamanhos, o mesmo fluxo de trabalho",
+  titulo: "Uma gráfica real, a produzir com o KAMGEST",
   itens: [
-    { nome: "Gráfica Kudissanga", cidade: "Luanda", segmento: "Offset e digital" },
-    { nome: "Print & Cia", cidade: "Luanda", segmento: "Grande formato" },
-    { nome: "Tipografia Sagrada Esperança", cidade: "Benguela", segmento: "Editorial" },
-    { nome: "Artes Gráficas Kilamba", cidade: "Luanda", segmento: "Embalagens" },
-    { nome: "Gráfica do Lobito", cidade: "Lobito", segmento: "Digital" },
-    { nome: "Cores & Formas", cidade: "Huambo", segmento: "Sinalética" },
+    {
+      nome: "Kamatambu Oficinas de Artes Gráficas",
+      cidade: "Luanda",
+      segmento: "Offset, digital e grande formato",
+      logo: "/landing/kamatambu.jpg",
+    },
   ],
 };
 
@@ -274,17 +272,27 @@ export const contacto = {
   titulo: "Veja o KAMGEST com os seus dados",
   descricao:
     "Uma demonstração de 30 minutos, com o fluxo da sua gráfica: do orçamento à fatura. Sem apresentação genérica.",
-  email: "comercial@kamgest.ao",
-  telefone: "+244 900 000 000",
-  telefoneHref: "+244900000000",
+  email: "comercial@kamatambu.com",
+  telefone: "+244 936 192 668",
+  telefoneHref: "+244936192668",
+  whatsappHref:
+    "https://wa.me/244936192668?text=Ol%C3%A1%2C%20gostaria%20de%20saber%20mais%20sobre%20o%20KAMGEST.",
   morada: "Luanda, Angola",
   horario: "Segunda a sexta, 8h às 17h",
   nota: "Resposta típica em menos de um dia útil.",
 };
 
+export const pedidoDemonstracao = {
+  etiqueta: "Demonstração personalizada",
+  titulo: "Vamos falar sobre a sua gráfica.",
+  descricao: "Preencha os seus dados e entraremos em contacto.",
+  sucesso: "Pedido enviado. A nossa equipa entra em contacto consigo em breve.",
+  aviso: "Sem compromisso. Respondemos normalmente em 1 dia útil.",
+};
+
 export const rodape = {
   descricao:
-    "Sistema de gestão para a indústria gráfica. Orçamentos, produção, stock, faturação e tesouraria num só lugar.",
+    "Orçamentos, produção, stock, faturação e tesouraria num só lugar.",
   colunas: [
     {
       titulo: "Produto",
