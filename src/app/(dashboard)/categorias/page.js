@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/Ledger";
@@ -83,6 +84,7 @@ function categoriaLabel(c) {
 }
 
 export default function CategoriasPage() {
+  const router = useRouter();
   const { addToast } = useToast();
   const [categorias, setCategorias] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -403,9 +405,18 @@ export default function CategoriasPage() {
   return (
     <div className="space-y-6">
       <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Categorias</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Organização de materiais e serviços por família e grupo</p>
+        <div className="flex items-start gap-3">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="mt-0.5 inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <Icon name="arrow_back" className="text-base" /> Voltar
+          </button>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Categorias</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Organização de materiais e serviços por família e grupo</p>
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <Button variant="outline" onClick={abrirGerirServicos}>

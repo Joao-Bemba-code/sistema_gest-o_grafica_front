@@ -9,6 +9,7 @@ import { FormField } from "@/components/ui/FormField";
 import { StatusBadge } from "@/components/ui/Ledger";
 import { CardSkeleton } from "@/components/Skeleton";
 import Icon from "@/components/Icon";
+import ChavesAcessoModal from "@/components/marketing/ChavesAcessoModal";
 import {
   buscarOrganizacao, guardarOrganizacao,
   buscarSistema, guardarSistema,
@@ -50,6 +51,7 @@ const SECCOES = [
   { id: "compras", label: "Compras", titulo: "Compras", sub: "Alçadas, cotações e anti-fracionamento", desc: "Alçadas e regras de compra", icon: "shopping_cart" },
   { id: "seguranca", label: "Segurança", titulo: "Segurança", sub: "Acesso e privacidade", desc: "Acesso e privacidade", icon: "shield" },
   { id: "agt", label: "Faturação AGT", titulo: "Faturação AGT", sub: "Credenciais da AGT desta empresa", desc: "Comunicação com a AGT", icon: "receipt_long" },
+  { id: "redes", label: "Redes Sociais", titulo: "Redes Sociais", sub: "Chaves da Meta e do TikTok desta organização", desc: "Chaves das suas publicações", icon: "share" },
   { id: "conta", label: "Conta", titulo: "Conta de Utilizador", sub: "Email, senha e dados pessoais", desc: "Email, senha e perfil", icon: "person" },
 ];
 
@@ -124,6 +126,7 @@ export default function ConfiguracoesPage() {
 
   const [carregando, setCarregando] = useState(true);
   const [aba, setAba] = useState("organizacao");
+  const [chavesOpen, setChavesOpen] = useState(false);
   const [org, setOrg] = useState({ nome: "", sigla: "", endereco: "", telefone: "", email: "", nif: "", website: "", logo_url: "", template_contrato: CONTRATO_TEMPLATE });
   const [sis, setSis] = useState(SIS_PADRAO);
   const [seg, setSeg] = useState(SEG_PADRAO);
@@ -188,6 +191,7 @@ export default function ConfiguracoesPage() {
     if (aba === "compras") return handleGuardar(() => guardarSistema(sis), "Parâmetros de compras guardados");
     if (aba === "seguranca") return handleGuardar(() => guardarSeguranca(seg), "Configurações de segurança guardadas");
     if (aba === "agt") return handleGuardarAgt();
+    if (aba === "redes") return setChavesOpen(true);
     notificar("Não há alterações a guardar nesta secção", "info");
   };
 
@@ -266,6 +270,7 @@ export default function ConfiguracoesPage() {
       badge: agtInfo.pronto ? "Pronta para emitir" : agtInfo.definida ? "Faltam dados" : "Sem configuração",
       tom: agtInfo.pronto ? "success" : agtInfo.definida ? "warning" : "neutral",
     },
+    redes: { valor: "Chaves privadas", badge: "Só desta organização", tom: "info" },
     conta: { valor: userAtual.nome || "—", badge: userAtual.funcao || "—", tom: "info" },
   }[aba];
 
@@ -305,6 +310,9 @@ export default function ConfiguracoesPage() {
     ],
     agt: [
       { label: "Guardar Configuração", icon: "save", estilo: "primary", onClick: handleGuardarAgt },
+    ],
+    redes: [
+      { label: "Chaves de acesso", icon: "key", estilo: "primary", onClick: () => setChavesOpen(true) },
     ],
     conta: [
       { label: "Alterar Email", icon: "email", estilo: "neutro", onClick: () => { setAba("conta"); setMostrarAlterarEmail(true); } },
@@ -689,6 +697,30 @@ export default function ConfiguracoesPage() {
               </>
             )}
 
+            {aba === "redes" && (
+              <>
+                <div className="space-y-1 rounded-[14px] border border-border bg-muted/40 p-4 text-xs leading-relaxed text-muted-foreground">
+                  <p className="text-sm font-semibold text-foreground">As chaves são desta organização</p>
+                  <p>Cada organização insere aqui as chaves das suas próprias contas. As visualizações e os visualizadores lidos vêm sempre destas contas.</p>
+                  <p>O sistema não mostra as chaves guardadas. Só mostra o fim da chave, para confirmar que está definida.</p>
+                </div>
+
+                <div className="space-y-2 rounded-[14px] border border-border bg-card p-4">
+                  <p className="text-sm font-medium text-foreground">O que se cola em cada campo</p>
+                  <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+                    <li><strong className="text-foreground">Token da Meta:</strong> o Page access token da Página de Facebook da sua organização, com a permissão read_insights.</li>
+                    <li><strong className="text-foreground">ID do Instagram:</strong> o número da conta profissional de Instagram ligada a essa Página.</li>
+                    <li><strong className="text-foreground">Token do TikTok:</strong> o token da conta de TikTok, com o escopo video.list. Só é preciso para publicações do TikTok.</li>
+                  </ul>
+                  <p className="text-xs text-muted-foreground">As chaves da aplicação ficam no servidor. Aqui só entram as chaves da sua organização.</p>
+                </div>
+
+                <button type="button" onClick={() => setChavesOpen(true)} className={`${estiloBotao.primary} sm:max-w-[16rem]`}>
+                  <Icon name="key" className="text-sm" /> Abrir chaves de acesso
+                </button>
+              </>
+            )}
+
             {aba === "conta" && (
               <>
                 <div className="flex items-center gap-4 rounded-[14px] border border-border bg-muted/40 p-4">
@@ -761,6 +793,12 @@ export default function ConfiguracoesPage() {
         </section>
       </div>
 
+      <ChavesAcessoModal
+        key={`chaves-${chavesOpen ? "aberto" : "fechado"}`}
+        open={chavesOpen}
+        onClose={() => setChavesOpen(false)}
+        onGuardado={() => notificar("Chaves de acesso guardadas")}
+      />
     </div>
   );
 }

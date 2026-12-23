@@ -76,6 +76,8 @@ export default function PublicacaoModal({ open, onClose, publicacao, campanhas =
     estado: publicacao?.estado || "agendada",
     alcance_meta: publicacao?.alcance_meta ?? "",
     alcance: publicacao?.alcance ?? "",
+    visualizacoes: publicacao?.visualizacoes ?? "",
+    visualizadores: publicacao?.visualizadores ?? "",
     link: publicacao?.link || "",
     verba_paga: publicacao?.verba_paga ?? "",
     ordem_pagamento: publicacao?.ordem_pagamento || "",
@@ -213,6 +215,14 @@ export default function PublicacaoModal({ open, onClose, publicacao, campanhas =
           <FormField label="Link da Publicação" hint="Cole o link do Facebook, Instagram ou TikTok. Depois use «Atualizar estatísticas» na lista para buscar visualizações, visualizadores, gostos e comentários.">
             <input type="url" value={form.link} onChange={(e) => set("link", e.target.value)} className={inputCls} placeholder="https://www.instagram.com/p/..." />
           </FormField>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField label="Visualizações" hint="Preencha à mão se a Meta bloquear a leitura automática.">
+              <input type="number" min="0" value={form.visualizacoes} onChange={(e) => set("visualizacoes", e.target.value)} className={inputCls} placeholder="0" />
+            </FormField>
+            <FormField label="Visualizadores" hint="Número de contas únicas que viram a publicação.">
+              <input type="number" min="0" value={form.visualizadores} onChange={(e) => set("visualizadores", e.target.value)} className={inputCls} placeholder="0" />
+            </FormField>
+          </div>
           {(publicacao?.visualizacoes != null || publicacao?.visualizadores != null || publicacao?.estatisticas_em) && (
             <p className="text-[11px] text-muted-foreground">
               Última leitura: {publicacao?.estatisticas_em ? new Date(publicacao.estatisticas_em).toLocaleString("pt-AO") : "—"}
