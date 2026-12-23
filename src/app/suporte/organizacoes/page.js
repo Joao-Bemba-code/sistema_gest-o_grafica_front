@@ -7,7 +7,7 @@ import Modal from "@/components/Modal";
 import { inputCls } from "@/lib/formClasses";
 import CredenciaisModal from "@/components/suporte/CredenciaisModal";
 import { Badge, Frame, FramePanel, BotaoPrimario, BotaoVariante, IconeBotao, Paginacao, Avatar } from "@/components/suporte/ui";
-import { listarOrganizacoes, criarOrganizacao } from "@/services/suporte";
+import { listarOrganizacoes, criarOrganizacao, listarPlanos } from "@/services/suporte";
 import { LuPlus, LuSearch, LuX, LuBuilding2, LuArrowRight, LuFilter, LuListFilter, LuKeyRound } from "react-icons/lu";
 
 function formatarDataHora(valor) {
@@ -38,6 +38,13 @@ export default function SuporteOrganizacoesPage() {
   const [enviando, setEnviando] = useState(false);
   const [erroModal, setErroModal] = useState(null);
   const [credenciais, setCredenciais] = useState(null);
+  const [planos, setPlanos] = useState([]);
+
+  useEffect(() => {
+    listarPlanos()
+      .then((d) => setPlanos((d.itens || []).filter((p) => p.activo)))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => { setBusca(buscaInput.trim()); setPagina(1); }, 350);
@@ -283,6 +290,21 @@ export default function SuporteOrganizacoesPage() {
                 />
               </div>
             ))}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-foreground">
+              Plano <span className="font-normal text-muted-foreground">(módulos a que a organização tem acesso)</span>
+            </label>
+            <select
+              value={formOrg.plano_id || ""}
+              onChange={(e) => setFormOrg((v) => ({ ...v, plano_id: e.target.value }))}
+              className={inputCls}
+            >
+              <option value="">Sem plano definido (todos os módulos)</option>
+              {planos.map((p) => (
+                <option key={p.id} value={p.id}>{p.nome}</option>
+              ))}
+            </select>
           </div>
           <div className="flex flex-col gap-3">
             <p className="text-sm font-medium text-foreground">

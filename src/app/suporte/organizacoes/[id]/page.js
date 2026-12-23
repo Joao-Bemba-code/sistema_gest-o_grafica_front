@@ -13,6 +13,7 @@ import {
   listarUsuarios,
   criarUsuario,
   atualizarUsuario,
+  listarPlanos,
 } from "@/services/suporte";
 import { LuArrowLeft, LuPlus, LuKeyRound, LuPower, LuScrollText, LuBuilding2 } from "react-icons/lu";
 
@@ -59,6 +60,8 @@ export default function SuporteOrgDetalhePage() {
   const [erroModal, setErroModal] = useState(null);
   const [credenciais, setCredenciais] = useState(null);
   const [accaoEmCurso, setAccaoEmCurso] = useState(null);
+  const [planos, setPlanos] = useState([]);
+  const [planoSelecionado, setPlanoSelecionado] = useState("");
 
   const carregar = useCallback(async () => {
     if (!orgId) return;
@@ -66,12 +69,32 @@ export default function SuporteOrgDetalhePage() {
     try {
       const [o, us] = await Promise.all([obterOrganizacao(orgId), listarUsuarios(orgId)]);
       setOrg(o); setUsuarios(Array.isArray(us) ? us : []);
+      setPlanoSelecionado(o?.plano_id ? String(o.plano_id) : "");
     } catch (e) {
       setErro(e?.response?.data?.erro || "Não foi possível carregar a organização.");
     } finally { setCarregando(false); }
   }, [orgId]);
 
   useEffect(() => { carregar(); }, [carregar]);
+
+  useEffect(() => {
+    listarPlanos()
+      .then((d) => setPlanos(d.itens || []))
+      .catch(() => {});
+  }, []);
+
+  const guardarPlano = async () => {
+    if (!org) return;
+    setAccaoEmCurso("plano");
+    try {
+      await atualizarOrganizacao(org.id, { plano_id: planoSelecionado || null });
+      await carregar();
+    } catch (e) {
+      setErro(e?.response?.data?.erro || "Não foi possível alterar o plano.");
+    } finally {
+      setAccaoEmCurso(null);
+    }
+  };
 
   const alternarEstado = async () => {
     if (!org) return;
@@ -190,6 +213,32 @@ export default function SuporteOrgDetalhePage() {
             <LinhaInfo rotulo="Acessos totais" valor={String(org?.totalAcessos ?? "—")} />
             <LinhaInfo rotulo="Último acesso" valor={formatarDataHora(org?.ultimoAcesso)} />
           </dl>
+          <div className="mt-4 flex flex-col gap-2 border-t border-border pt-3 sm:flex-row sm:items-end">
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <label className="text-xs font-medium text-muted-foreground">
+                Plano da organização
+              </label>
+              <select
+                value={planoSelecionado}
+                onChange={(e) => setPlanoSelecionado(e.target.value)}
+                className={inputCls}
+              >
+                <option value="">Sem plano definido (todos os módulos)</option>
+                {planos.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome}{p.activo === false ? " (inactivo)" : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <BotaoPrimario
+              type="button"
+              onClick={guardarPlano}
+              disabled={accaoEmCurso === "plano"}
+            >
+              {accaoEmCurso === "plano" ? <span className="spinner" /> : "Guardar plano"}
+            </BotaoPrimario>
+          </div>
         </FramePanel>
 
         {/* Utilizadores */}

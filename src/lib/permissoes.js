@@ -149,9 +149,24 @@ export function permissoesDoUsuario(usuario) {
   return algumModuloVisivel ? efetivas : perfil;
 }
 
+// Verifica se o plano da organização permite o módulo.
+// `modulos_plano` null/undefined = plano sem restrição de módulos.
+export function planoPermiteModulo(usuario, modulo) {
+  if (!usuario) return false;
+  const modulos = usuario.modulos_plano;
+  if (!Array.isArray(modulos)) return true;
+  return modulos.includes(modulo);
+}
+
+export function modulosDoPlano(usuario) {
+  const modulos = usuario?.modulos_plano;
+  return Array.isArray(modulos) ? modulos : null;
+}
+
 // Verifica se o utilizador tem permissão para acao no modulo.
 export function pode(usuario, modulo, acao) {
   if (!usuario) return false;
+  if (!planoPermiteModulo(usuario, modulo)) return false;
   if (usuario.perfil === "admin") return true;
   const p = permissoesDoUsuario(usuario);
   return !!(p && p[modulo] && p[modulo][acao]);

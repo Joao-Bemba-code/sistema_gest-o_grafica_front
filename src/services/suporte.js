@@ -122,3 +122,23 @@ export async function listarPedidosDemonstracao(params = {}) {
   const { data } = await apiSuporte.get("/pedidos-demonstracao", { params });
   return data;
 }
+
+export async function listarPlanos() {
+  const { data } = await apiSuporte.get("/planos");
+  return data;
+}
+
+export async function criarPlano(dados) {
+  const { data } = await apiSuporte.post("/planos", dados);
+  return data;
+}
+
+export async function atualizarPlano(id, dados) {
+  const { data } = await apiSuporte.put(`/planos/${id}`, dados);
+  return data;
+}
+
+export async function removerPlano(id) {
+  const { data } = await apiSuporte.delete(`/planos/${id}`);
+  return data;
+}
