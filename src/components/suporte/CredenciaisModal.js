@@ -22,7 +22,8 @@ export default function CredenciaisModal({ open, onClose, credenciais, titulo = 
 
   const copiarTudo = async () => {
     if (!credenciais) return;
-    await copiar(`Email: ${credenciais.email}\nSenha: ${credenciais.senha}`, "tudo");
+    const validade = credenciais.data_fim ? `\nTeste válido até: ${credenciais.data_fim}` : "";
+    await copiar(`Email: ${credenciais.email}\nSenha: ${credenciais.senha}${validade}`, "tudo");
   };
 
   const linha = (rotulo, valor, chave) => (
@@ -56,6 +57,13 @@ export default function CredenciaisModal({ open, onClose, credenciais, titulo = 
           <div className="space-y-2.5">
             {linha("Email", credenciais.email, "email")}
             {linha("Senha", credenciais.senha, "senha")}
+            {credenciais.data_fim && (
+              linha(
+                credenciais.dias ? `Teste válido por ${credenciais.dias} dias (até)` : "Teste válido até",
+                credenciais.data_fim,
+                "data_fim"
+              )
+            )}
           </div>
         )}
 

@@ -58,7 +58,7 @@ export default function SuportePedidosPage() {
 
   const [planos, setPlanos] = useState([]);
   const [pedidoConverter, setPedidoConverter] = useState(null);
-  const [form, setForm] = useState({ nome_organizacao: "", nome_admin: "", email_admin: "", plano_id: "" });
+  const [form, setForm] = useState({ nome_organizacao: "", nome_admin: "", email_admin: "", plano_id: "", dias: "7" });
   const [enviando, setEnviando] = useState(false);
   const [erroModal, setErroModal] = useState(null);
   const [credenciais, setCredenciais] = useState(null);
@@ -102,12 +102,14 @@ export default function SuportePedidosPage() {
   }, [carregar]);
 
   const abrirConverter = (p) => {
-    const destaque = planos.find((pl) => pl.destaque) || planos[0];
+    const teste = planos.find((pl) => /teste|demonstra/i.test(pl.nome || ""));
+    const planoPadrao = teste || planos.find((pl) => pl.destaque) || planos[0];
     setForm({
       nome_organizacao: p.empresa || "",
       nome_admin: p.nome || "",
       email_admin: p.email || "",
-      plano_id: destaque ? String(destaque.id) : "",
+      plano_id: planoPadrao ? String(planoPadrao.id) : "",
+      dias: "7",
     });
     setErroModal(null);
     setPedidoConverter(p);
@@ -131,10 +133,15 @@ export default function SuportePedidosPage() {
         nome_organizacao: form.nome_organizacao.trim(),
         nome_admin: form.nome_admin.trim(),
         email_admin: form.email_admin.trim(),
+        dias: Number(form.dias) || 7,
         ...(form.plano_id ? { plano_id: form.plano_id } : {}),
       });
       setPedidoConverter(null);
-      setCredenciais(data.credenciais || null);
+      setCredenciais(
+        data.credenciais
+          ? { ...data.credenciais, data_fim: data.subscricao?.data_fim || null, dias: data.subscricao?.dias }
+          : null
+      );
       await carregar();
     } catch (err) {
       setErroModal(err?.response?.data?.erro || "Não foi possível criar a conta do cliente.");
@@ -376,6 +383,23 @@ export default function SuportePedidosPage() {
                 <option key={pl.id} value={pl.id}>{pl.nome}</option>
               ))}
             </select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-foreground">
+              Dias de teste
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={365}
+              value={form.dias}
+              onChange={(e) => setForm((v) => ({ ...v, dias: e.target.value }))}
+              className={inputCls}
+            />
+            <p className="text-xs text-muted-foreground">
+              Por omissão 7 dias. Quando o teste terminar, o acesso do cliente é bloqueado até o suporte reactivar.
+            </p>
           </div>
 
           <div className="rounded-lg border border-border bg-muted/40 px-3.5 py-2.5 text-xs text-muted-foreground">
