@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/Badge";
 import Icon from "@/components/Icon";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import AprovarRequisicaoModal from "@/components/estoque/AprovarRequisicaoModal";
+import { useToast } from "@/components/Toast";
+import { gerarRequisicaoMaterialPdf } from "@/lib/requisicoesMaterialPdf";
 import { inputCls } from "@/lib/estoque";
 
 const estados = {
@@ -47,6 +49,7 @@ export default function RequisicoesMaterialModal({
   requisicoes,
   carregando,
   materiaisPorId,
+  org = {},
   nomeUsuario = "",
   podeAprovar = false,
   onAprovar,
@@ -61,6 +64,8 @@ export default function RequisicoesMaterialModal({
   // zero, com hoje/agora e o nome de quem aprova já preenchidos.
   const [sessaoAprovacao, setSessaoAprovacao] = useState(0);
   const [processando, setProcessando] = useState(null);
+  const [pdfId, setPdfId] = useState(null);
+  const { addToast } = useToast();
 
   const termo = busca.trim().toLowerCase();
   const filtrados = useMemo(() => {
@@ -119,6 +124,20 @@ export default function RequisicoesMaterialModal({
   const aprovar = (r) => {
     setSessaoAprovacao((s) => s + 1);
     setAAprovar(r);
+  };
+
+  // Usa o mesmo PDF do módulo de Produção: uma requisição gerada pela OP
+  // (ou criada à mão) pode ser baixada também a partir do Stock.
+  const baixarPdf = async (r) => {
+    if (!r) return;
+    setPdfId(r.id);
+    try {
+      await gerarRequisicaoMaterialPdf(r, org || {});
+    } catch {
+      addToast("Erro ao gerar o PDF da requisição", "error");
+    } finally {
+      setPdfId(null);
+    }
   };
 
   const confirmarAprovacao = async (r, dados) => {
@@ -252,26 +271,37 @@ export default function RequisicoesMaterialModal({
                             : ""}
                         </p>
                       </div>
-                      {r.estado === "pendente" && podeAprovar && (
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="success"
-                            loading={processando === r.id}
-                            disabled={bloqueada}
-                            title={bloqueada ? "Há materiais sem stock suficiente" : undefined}
-                            onClick={() => aprovar(r)}
-                          >
-                            <Icon name="check" className="text-base" /> Aprovar
-                          </Button>
-                          <Button size="sm" variant="outline" onClick={() => setRejeitar(r)}>
-                            <Icon name="close" className="text-base" /> Rejeitar
-                          </Button>
-                        </div>
-                      )}
-                      {r.estado === "pendente" && !podeAprovar && (
-                        <p className="text-[11px] text-muted-foreground">Aguarda aprovação por um responsável do stock.</p>
-                      )}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          loading={pdfId === r.id}
+                          onClick={() => baixarPdf(r)}
+                          title="Baixar o PDF da requisição"
+                        >
+                          <Icon name="picture_as_pdf" className="text-base" /> PDF
+                        </Button>
+                        {r.estado === "pendente" && podeAprovar && (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="success"
+                              loading={processando === r.id}
+                              disabled={bloqueada}
+                              title={bloqueada ? "Há materiais sem stock suficiente" : undefined}
+                              onClick={() => aprovar(r)}
+                            >
+                              <Icon name="check" className="text-base" /> Aprovar
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={() => setRejeitar(r)}>
+                              <Icon name="close" className="text-base" /> Rejeitar
+                            </Button>
+                          </>
+                        )}
+                        {r.estado === "pendente" && !podeAprovar && (
+                          <p className="text-[11px] text-muted-foreground">Aguarda aprovação por um responsável do stock.</p>
+                        )}
+                      </div>
                     </div>
 
                     {bloqueada && (

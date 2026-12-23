@@ -720,6 +720,7 @@ function ConteudoEstoque() {
         requisicoes={requisicoes}
         carregando={reqCarregando}
         materiaisPorId={materiaisPorId}
+        org={org}
         nomeUsuario={nomeUsuario}
         podeAprovar={podeAtual("estoque", "editar")}
         onAprovar={confirmarAprovacaoRequisicao}
