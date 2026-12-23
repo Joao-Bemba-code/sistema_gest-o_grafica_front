@@ -72,7 +72,8 @@ export default function CotacaoFormModal({ open, onClose, fornecedores, materiai
             <select className={inputCls} value={form.material_id} onChange={(e) => {
               const id = e.target.value;
               const mat = (materiais || []).find((m) => String(m.id) === id);
-              const precoMat = mat ? (toNum(mat.preco_custo) > 0 ? toNum(mat.preco_custo) : toNum(mat.preco_unit) > 0 ? toNum(mat.preco_unit) : 0) : 0;
+              // Preço base da compra: custo de aquisição (não o preço de venda).
+              const precoMat = mat ? toNum(mat.custo_unit) || 0 : 0;
               setForm((f) => ({
                 ...f,
                 material_id: id,

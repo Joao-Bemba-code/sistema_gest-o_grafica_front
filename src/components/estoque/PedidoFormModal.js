@@ -15,9 +15,10 @@ function vencimentoPadrao() {
   return d.toISOString().slice(0, 10);
 }
 
+// Compra usa o custo de aquisição, nunca o preço de venda (custo + margem).
 function precoSugerido(material) {
   if (!material) return "";
-  const valor = material.preco_venda ?? material.custo_unit ?? material.preco ?? "";
+  const valor = material.custo_unit ?? material.preco_compra ?? material.preco_custo ?? material.preco ?? "";
   return valor === "" || valor == null ? "" : String(valor);
 }
 

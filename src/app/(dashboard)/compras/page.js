@@ -150,7 +150,8 @@ function ConteudoCompras() {
   const podeCriarEncomenda = podeAtual("estoque", "criar") || podeAtual("compras", "criar");
   const podeAprovar = podeAtual("estoque", "aprovar") || podeAtual("compras", "aprovar");
   const podeRejeitar = podeAtual("estoque", "rejeitar") || podeAtual("compras", "rejeitar");
-  const podeCancelar = podeAtual("estoque", "cancelar") || podeAtual("compras", "cancelar");
+  const podeCancelar = podeAtual("estoque", "cancelar") || podeAtual("compras", "cancelar")
+    || podeAtual("compras", "criar") || podeAtual("compras", "editar");
 
   const recebidos = useMemo(() => pedidos.filter((p) => p.estado === "recebido"), [pedidos]);
 
@@ -306,10 +307,10 @@ function ConteudoCompras() {
     try {
       await cancelarPedido(cancelar.pedido.id);
       await recarregar();
-      addToast("Compra cancelada", "success");
+      addToast("Compra anulada", "success");
       setCancelar({ open: false, pedido: null });
     } catch (err) {
-      addToast(err.response?.data?.erro || "Erro ao cancelar compra", "error");
+      addToast(err.response?.data?.erro || "Erro ao anular compra", "error");
     } finally {
       setCancelando(false);
     }
@@ -514,7 +515,7 @@ function ConteudoCompras() {
                         itens.push({ icone: "payments", rotulo: "Registar pagamento", onClick: () => abrirPagar(p) });
                       }
                       if (["pendente", "aprovado", "enviado"].includes(p.estado) && podeCancelar) {
-                        itens.push({ icone: "delete", rotulo: "Cancelar", danger: true, onClick: () => setCancelar({ open: true, pedido: p }) });
+                        itens.push({ icone: "block", rotulo: "Anular", danger: true, onClick: () => setCancelar({ open: true, pedido: p }) });
                       }
                       return (
                         <LedgerTr key={p.id}>
@@ -703,8 +704,11 @@ function ConteudoCompras() {
         onClose={() => setCancelar({ open: false, pedido: null })}
         onConfirm={confirmarCancelamento}
         loading={cancelando}
-        title="Cancelar compra"
-        description={cancelar.pedido ? `Tem a certeza que deseja cancelar a compra ${cancelar.pedido.numero}?` : ""}
+        title="Anular compra"
+        confirmLabel="Anular"
+        cancelLabel="Voltar"
+        icon="block"
+        description={cancelar.pedido ? `Tem a certeza que deseja anular a compra ${cancelar.pedido.numero}? A compra fica no registo como anulada.` : ""}
       />
     </div>
   );
