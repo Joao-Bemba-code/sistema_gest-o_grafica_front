@@ -171,7 +171,7 @@ export const precos = {
   etiqueta: "Preços",
   titulo: "Um plano para cada dimensão de gráfica",
   descricao:
-    "Todos os planos incluem a plataforma completa. Muda o número de utilizadores, o volume e o acompanhamento.",
+    "Escolha o plano adequado à sua gráfica. Cada plano indica os módulos e utilizadores incluídos.",
   nota: "Valores em kwanzas, por empresa. Sem custos de instalação.",
   planos: [
     {

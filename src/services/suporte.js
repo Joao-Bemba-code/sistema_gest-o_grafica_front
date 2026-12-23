@@ -123,6 +123,11 @@ export async function listarPedidosDemonstracao(params = {}) {
   return data;
 }
 
+export async function converterPedidoDemonstracao(id, dados = {}) {
+  const { data } = await apiSuporte.post(`/pedidos-demonstracao/${id}/converter`, dados);
+  return data;
+}
+
 export async function listarPlanos() {
   const { data } = await apiSuporte.get("/planos");
   return data;
