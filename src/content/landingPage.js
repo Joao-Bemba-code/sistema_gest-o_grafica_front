@@ -313,7 +313,6 @@ export const rodape = {
       titulo: "Acesso",
       links: [
         { rotulo: "Entrar na conta", href: "/login" },
-        { rotulo: "Criar empresa", href: "/registro" },
       ],
     },
   ],

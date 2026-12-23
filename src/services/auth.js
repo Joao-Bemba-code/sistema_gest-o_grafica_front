@@ -29,11 +29,6 @@ export async function login(email, senha) {
   return guardarSessao(data);
 }
 
-export async function registrar(dados) {
-  const { data } = await api.post("/auth/registrar", dados);
-  return guardarSessao(data);
-}
-
 export async function carregarPerfil() {
   const { data } = await api.get("/auth/perfil");
   return data;

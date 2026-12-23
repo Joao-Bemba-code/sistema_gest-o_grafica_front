@@ -182,13 +182,7 @@ export default function LoginPage() {
               </button>
             </form>
 
-              <p className="mt-6 text-center text-sm text-muted-foreground">
-                Ainda não tem conta?{" "}
-                <Link href="/registro" className="font-medium text-foreground underline underline-offset-4 hover:text-primary">
-                  Criar empresa
-                </Link>
-              </p>
-              <p className="mt-3 text-center text-xs text-muted-foreground">
+              <p className="mt-6 text-center text-xs text-muted-foreground">
                 Ainda a avaliar?{" "}
                 <Link href="/" className="font-medium text-foreground underline underline-offset-4 hover:text-primary">
                   Conhecer o KAMGEST
