@@ -117,13 +117,31 @@ export default function useEstoque() {
     if (m.status === "rejected" && tentativa === 0) {
       return carregarDados(1);
     }
-    setMateriais(m.status === "fulfilled" && Array.isArray(m.value) ? m.value : []);
-    setCategorias(c.status === "fulfilled" && Array.isArray(c.value) ? c.value.filter((cat) => cat.tipo !== "servico") : []);
+    const mats = m.status === "fulfilled" && Array.isArray(m.value) ? m.value : [];
+    setMateriais(mats);
+    const idsUsados = new Set(mats.map((x) => x.categoria_id).filter(Boolean));
+    const nomesUsados = new Set();
+    mats.forEach((x) => {
+      const n = String(x.categoria?.nome || "").trim().toLowerCase();
+      if (n) nomesUsados.add(n);
+      const esp = especificacoesObjeto(x.especificacoes);
+      const en = String(esp.categoria || "").trim().toLowerCase();
+      if (en) nomesUsados.add(en);
+    });
+    setCategorias(
+      c.status === "fulfilled" && Array.isArray(c.value)
+        ? c.value.filter((cat) => cat.tipo !== "servico" && (idsUsados.has(cat.id) || nomesUsados.has(String(cat.nome || "").trim().toLowerCase())))
+        : []
+    );
     setFornecedores(f.status === "fulfilled" && Array.isArray(f.value) ? f.value : []);
     setClientes(cl.status === "fulfilled" && Array.isArray(cl.value) ? cl.value : []);
     setFormatos(fm.status === "fulfilled" && Array.isArray(fm.value) ? fm.value : []);
     setOrg(o.status === "fulfilled" ? o.value || {} : {});
-    setErro(m.status === "rejected" ? true : null);
+    setErro(
+      m.status === "rejected"
+        ? m.reason?.response?.data?.erro || m.reason?.message || "Não foi possível obter os materiais do servidor."
+        : null
+    );
     setCarregando(false);
   }, []);
 

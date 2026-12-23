@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
 import Modal from "@/components/Modal";
 import RowMenu from "@/components/ui/RowMenu";
@@ -263,7 +264,17 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
 }
 
 export default function PatrimonioPage() {
+  return (
+    <Suspense fallback={<CardSkeleton lines={8} />}>
+      <ConteudoPatrimonio />
+    </Suspense>
+  );
+}
+
+function ConteudoPatrimonio() {
   const { addToast } = useToast();
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [bens, setBens] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -318,6 +329,23 @@ export default function PatrimonioPage() {
     },
     [org, addToast]
   );
+
+  const tabAtual = searchParams.get("tab") || "bens";
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (tabAtual === "inventario") setInventarioAberto(true);
+      else if (tabAtual === "historico") setInfoTipo("historico");
+      else if (tabAtual === "depreciacao") setInfoTipo("depreciacao");
+      else if (tabAtual === "manutencao") setEstadoFiltro("manutencao");
+      else {
+        setInventarioAberto(false);
+        setInfoTipo("");
+        setEstadoFiltro("");
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [tabAtual]);
 
   const podeCriar = podeAtual("patrimonio", "criar");
   const podeEditar = podeAtual("patrimonio", "editar");
@@ -581,31 +609,6 @@ export default function PatrimonioPage() {
           <p className="mt-1 text-xs font-medium text-muted-foreground">Equipamentos, mobiliário e manutenção.</p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" onClick={() => setInventarioAberto(true)}>
-            <Icon name="inventory" className="text-base" /> Inventário
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setInfoTipo("historico")}>
-            <Icon name="history" className="text-base" /> Histórico
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setInfoTipo("depreciacao")}>
-            <Icon name="calculate" className="text-base" /> Depreciação
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={filtrarManutencao}
-            aria-pressed={estadoFiltro === "manutencao"}
-            className={cn(
-              estadoFiltro === "manutencao" && "border-primary/40 bg-primary/5 text-foreground"
-            )}
-          >
-            <Icon name="build" className="text-base" /> Manutenção
-            {emManutencao > 0 && (
-              <span className="ml-0.5 rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">
-                {emManutencao}
-              </span>
-            )}
-          </Button>
           {podeCriar && (
             <Button size="sm" onClick={abrirNovo}>
               <Icon name="add" className="text-base" /> Novo Bem
@@ -662,7 +665,7 @@ export default function PatrimonioPage() {
             className="h-8 rounded-lg border border-border bg-card px-2 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer"
           >
             <option value="">Todas as categorias</option>
-            {todasCategorias.map((c) => (
+            {categorias.map((c) => (
               <option key={c} value={c}>{tituloCategoria(c)}</option>
             ))}
           </select>
@@ -816,7 +819,7 @@ export default function PatrimonioPage() {
 
       <InventarioBensModal
         open={inventarioAberto}
-        onClose={() => setInventarioAberto(false)}
+                onClose={() => { setInventarioAberto(false); router.replace("/patrimonio?tab=bens", { scroll: false }); }}
         bens={bens}
         org={org}
       />
@@ -832,7 +835,7 @@ export default function PatrimonioPage() {
 
       <Modal
         open={infoTipo !== ""}
-        onClose={() => setInfoTipo("")}
+        onClose={() => { setInfoTipo(""); router.replace("/patrimonio?tab=bens", { scroll: false }); }}
         title={infoTipo === "depreciacao" ? "Depreciação estimada" : "Histórico de aquisições"}
         icon={infoTipo === "depreciacao" ? "calculate" : "history"}
         size="lg"

@@ -78,6 +78,15 @@ export const SUBITENS_RELATORIOS = [
   { nome: "Marketing", tab: "marketing", icone: "campaign" },
 ];
 
+// Submenu de Stocks — as acções do módulo descem na vertical, como no Comercial.
+export const SUBITENS_ESTOQUE = [
+  { nome: "Materiais", tab: "materiais", icone: "inventory_2" },
+  { nome: "Inventário", tab: "inventario", icone: "fact_check" },
+  { nome: "Requisições", tab: "requisicoes", icone: "inventory_2" },
+  { nome: "Conversor", tab: "conversor", icone: "calculate" },
+  { nome: "Movimentações", tab: "movimentacoes", icone: "sync_alt" },
+];
+
 // Itens do menu lateral (com permissão associada)
 export const ITENS_NAVEGACAO = [
   { icone: LuHouse, nome: "Visão Geral", para: "/painel", perm: ["comercial", "ver"] },
@@ -110,7 +119,15 @@ export const ITENS_NAVEGACAO = [
     rotas: { "/producao/ordens": "ordens" },
     relatorio: "producao",
   },
-  { icone: LuBox, nome: "Stocks", para: "/estoque", perm: ["estoque", "ver"] },
+  {
+    icone: LuBox,
+    nome: "Stocks",
+    para: "/estoque",
+    perm: ["estoque", "ver"],
+    subitens: SUBITENS_ESTOQUE,
+    tabPadrao: "materiais",
+    relatorio: "stocks",
+  },
   {
     icone: LuShoppingBag,
     nome: "Compras",
@@ -132,7 +149,21 @@ export const ITENS_NAVEGACAO = [
     tabPadrao: "movimentos",
     relatorio: "tesouraria",
   },
-  { icone: LuBuilding, nome: "Património", para: "/patrimonio", perm: ["patrimonio", "ver"] },
+  {
+    icone: LuBuilding,
+    nome: "Património",
+    para: "/patrimonio",
+    perm: ["patrimonio", "ver"],
+    subitens: [
+      { nome: "Bens", tab: "bens", icone: "category" },
+      { nome: "Inventário", tab: "inventario", icone: "inventory" },
+      { nome: "Histórico", tab: "historico", icone: "history" },
+      { nome: "Depreciação", tab: "depreciacao", icone: "calculate" },
+      { nome: "Manutenção", tab: "manutencao", icone: "build" },
+    ],
+    tabPadrao: "bens",
+    relatorio: "patrimonio",
+  },
   { icone: LuUsers, nome: "Recursos Humanos", para: "/utilizadores", perm: ["utilizadores", "ver"] },
   {
     icone: LuFileText,
@@ -152,7 +183,7 @@ export const PAGINAS_BUSCA = [
   { icone: LuClipboardList, nome: "Orçamentos", para: "/orcamentos", perm: ["comercial", "ver"] },
   { icone: LuUser, nome: "Clientes", para: "/clientes", perm: ["comercial", "ver"], permOu: [["compras", "ver"]] },
   { icone: LuBox, nome: "Ordens de Produção", para: "/producao/ordens", perm: ["producao", "ver"] },
-  { icone: LuBuilding, nome: "Unidades de Negócio", para: "/unidades-negocio", perm: ["categorias", "ver"] },
+  { icone: LuBuilding, nome: "Unidades de Negócio", para: "/unidades-negocio", perm: ["categorias", "ver"], permOu: [["estoque", "ver"], ["utilizadores", "ver"]] },
 ];
 
 // Melhor correspondência para o caminho atual (breadcrumb / estado ativo do menu)

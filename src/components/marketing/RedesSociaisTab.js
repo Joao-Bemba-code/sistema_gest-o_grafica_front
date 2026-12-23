@@ -247,11 +247,13 @@ export default function RedesSociaisTab() {
           <h2 className="text-lg font-semibold tracking-tight text-foreground">Publicações</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">Configuração e gestão das publicações promovidas nas redes sociais.</p>
         </div>
-        {podeCriar && (
-          <button type="button" onClick={abrirNovo} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
-            <Icon name="add" className="text-base" /> Criar publicação
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {podeCriar && (
+            <button type="button" onClick={abrirNovo} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
+              <Icon name="add" className="text-base" /> Criar publicação
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-[14px] border border-border bg-card">

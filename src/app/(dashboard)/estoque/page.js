@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Icon from "@/components/Icon";
 import { Button } from "@/components/ui/Button";
@@ -44,20 +44,6 @@ import { remover as removerMaterial } from "@/services/materiais";
 import { podeAtual } from "@/lib/permissoes";
 import { useToast } from "@/components/Toast";
 
-const TIPO_META = {
-  materia_prima: { label: "Matéria-Prima", icon: "inventory" },
-  artigo: { label: "Artigo / Produto", icon: "inventory_2" },
-  produto_acabado: { label: "Produto Acabado", icon: "inventory_2" },
-  servico: { label: "Serviço", icon: "home_repair_service" },
-  maquina: { label: "Maquinaria", icon: "precision_manufacturing" },
-  funcionario: { label: "Funcionário", icon: "groups" },
-  colaborador: { label: "Colaborador", icon: "group" },
-  consumiveis: { label: "Consumíveis", icon: "local_fire_department" },
-  materiais: { label: "Materiais", icon: "inventory" },
-  ferramentas: { label: "Ferramentas", icon: "handyman" },
-  equipamentos: { label: "Equipamentos", icon: "precision_manufacturing" },
-};
-
 /* Paleta do módulo stocks (referência KAMGEST) */
 const STATUS_META = {
   ok: { label: "Normal", badge: "border-transparent bg-success/15 text-success-ink" },
@@ -65,24 +51,10 @@ const STATUS_META = {
   esgotado: { label: "Crítico", badge: "border-transparent bg-error/15 text-error-ink" },
 };
 
-// Agrupa o tipo de uma categoria/material num identificador canónico:
-// variantes do mesmo tipo (ex.: "matéria prima" vs "materia_prima") colapsam
-// num único grupo. Tipos desconhecidos mantêm-se separados.
-function tipoGrupo(v) {
-  const chave = String(v || "").trim();
-  if (!chave) return "";
-  const txt = chave.toLowerCase();
-  if (TIPO_META[txt]) return txt;
-  const n = normalizarTipoItem(chave);
-  if (TIPO_META[n]) return n;
-  return `custom:${txt}`;
-}
-
 // Categoria/grupo/família podem vir da categoria ligada ou dos campos digitados à mão.
 const espDe = (i) => especificacoesObjeto(i.especificacoes);
 const nomeCategoriaDe = (i) => (i.categoria && i.categoria.nome) || espDe(i).categoria || "";
 const familiaDe = (i) => (i.categoria && i.categoria.familia) || espDe(i).familia || "";
-const tipoDe = (i) => (i.categoria && i.categoria.tipo) || tipoChaveDe(espDe(i).grupo);
 
 const CAMPOS = [
   { value: "geral", label: "Todos os campos", obter: (i) => [i.nome, i.codigo, i.fornecedor, nomeCategoriaDe(i), familiaDe(i), espDe(i).grupo, espDe(i).subfamilia].join(" ") },
@@ -96,10 +68,6 @@ const CAMPOS = [
 const pillBase = "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap transition-colors";
 const pillAtiva = "bg-accent text-foreground";
 const pillInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
-
-const tabBase = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
-const tabAtiva = "bg-accent text-foreground";
-const tabInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
 
 export default function EstoquePage() {
   return (
@@ -133,16 +101,25 @@ function ConteudoEstoque() {
   const [novoPedido, setNovoPedido] = useState({ open: false, materialInicial: null, sessao: 0 });
 
   const [filtro, setFiltro] = useState({ campo: "geral", operador: "contem", termo: "" });
+  const [categoriaFiltro, setCategoriaFiltro] = useState("");
   const [ordem, setOrdem] = useState({ chave: "", dir: 1 });
   const [filtrosAbertos, setFiltrosAbertos] = useState(true);
-  const [tipoFiltro, setTipoFiltro] = useState("todos");
-  const [subFiltro, setSubFiltro] = useState("todas");
-  const [categoriaFiltro, setCategoriaFiltro] = useState("");
   const [mov, setMov] = useState({ open: false, item: null, tipo: "entrada" });
   const [movSessao, setMovSessao] = useState(0);
   const [edit, setEdit] = useState({ open: false, item: null });
   const [editSessao, setEditSessao] = useState(0);
   const [convOpen, setConvOpen] = useState(false);
+
+  // Quando o menu lateral pede "Movimentações", carregar os dados (uma vez por abertura).
+  const tabAtual = searchParams.get("tab");
+  const movAbertoRef = useRef(false);
+  useEffect(() => {
+    if (tabAtual === "movimentacoes" && !movAbertoRef.current) {
+      movAbertoRef.current = true;
+      movs.abrir();
+    }
+    if (tabAtual !== "movimentacoes") movAbertoRef.current = false;
+  }, [tabAtual, movs.abrir]); // eslint-disable-line react-hooks/exhaustive-deps
   const [convSessao, setConvSessao] = useState(0);
   const [invOpen, setInvOpen] = useState(false);
   const [res, setRes] = useState({ open: false, item: null, reservas: [], carregando: false });
@@ -151,24 +128,12 @@ function ConteudoEstoque() {
   const [transfer, setTransfer] = useState({ open: false, item: null });
   const [pdModal, setPdModal] = useState({ open: false, item: null, tipo: "perda" });
 
-  const tiposRegistados = useMemo(() => {
-    const mapa = new Map();
-    categorias.forEach((c) => {
-      const g = tipoGrupo(c.tipo);
-      if (!g || mapa.has(g)) return;
-      const meta = TIPO_META[g] || {};
-      mapa.set(g, {
-        value: g,
-        label: meta.label || c.tipo,
-        icon: meta.icon || "label",
-      });
-    });
-    return [...mapa.values()];
-  }, [categorias]);
-
   const filtrados = useMemo(() => {
     const termo = filtro.termo.trim().toLowerCase();
     let res = [...materiais];
+    if (categoriaFiltro) {
+      res = res.filter((i) => nomeCategoriaDe(i).toLowerCase() === categoriaFiltro.toLowerCase());
+    }
     if (termo) {
       const cfg = CAMPOS.find((c) => c.value === filtro.campo) || CAMPOS[0];
       res = res.filter((i) => {
@@ -178,68 +143,15 @@ function ConteudoEstoque() {
         return alvo.includes(termo);
       });
     }
-    if (tipoFiltro !== "todos") {
-      res = res.filter((i) => tipoGrupo(tipoDe(i)) === tipoFiltro);
-    }
     if (ordem.chave === "nome") res.sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt") * ordem.dir);
     if (ordem.chave === "codigo") res.sort((a, b) => String(a.codigo || "").localeCompare(String(b.codigo || ""), "pt") * ordem.dir);
     if (ordem.chave === "stock") res.sort((a, b) => (toNum(a.estoque_disponivel) - toNum(b.estoque_disponivel)) * ordem.dir);
     return res;
-  }, [materiais, filtro, tipoFiltro, ordem]);
+  }, [materiais, filtro, ordem, categoriaFiltro]);
 
-  const contagensTipo = useMemo(() => {
-    const c = { todos: materiais.length };
-    for (const t of tiposRegistados) c[t.value] = materiais.filter((i) => tipoGrupo(tipoDe(i)) === t.value).length;
-    return c;
-  }, [materiais, tiposRegistados]);
-
-  const subFiltros = useMemo(() => {
-    if (tipoFiltro === "todos") return [];
-    const metas = new Map();
-    categorias.forEach((c) => {
-      if (tipoGrupo(c.tipo) !== tipoFiltro) return;
-      const chave = normalizarFamilia(c.familia);
-      if (!chave || metas.has(chave)) return;
-      const cfg = familias[chave] || {};
-      metas.set(chave, {
-        value: chave,
-        label: cfg.label || c.familia || chave,
-        icon: cfg.icon || "label",
-      });
-    });
-    return [...metas.values()];
-  }, [categorias, tipoFiltro]);
-
-  const nomesCategorias = useMemo(() => {
-    const nomes = new Set();
-    categorias.forEach((c) => {
-      const n = String(c.nome || "").trim();
-      if (n) nomes.add(n);
-    });
-    materiais.forEach((m) => {
-      const n = String(nomeCategoriaDe(m) || "").trim();
-      if (n) nomes.add(n);
-    });
-    return [...nomes].sort((a, b) => a.localeCompare(b, "pt"));
-  }, [categorias, materiais]);
-
-  const visiveis = useMemo(() => {
-    let res = filtrados;
-    if (subFiltro && subFiltro !== "todas") {
-      res = res.filter((i) => normalizarFamilia(familiaDe(i)) === subFiltro);
-    }
-    if (categoriaFiltro) {
-      res = res.filter((i) => String(nomeCategoriaDe(i) || "").trim() === categoriaFiltro);
-    }
-    return res;
-  }, [filtrados, subFiltro, categoriaFiltro]);
+  const visiveis = filtrados;
 
   const { visiveis: paginaVisiveis, ...pag } = usePaginacao({ items: visiveis });
-
-  const aoMudarTipo = (v) => {
-    setTipoFiltro(v);
-    setSubFiltro("todas");
-  };
 
   const abrirEntrada = useCallback((item) => {
     setMovSessao((s) => s + 1);
@@ -436,7 +348,7 @@ function ConteudoEstoque() {
       <div role="alert" className="rounded-[14px] border border-destructive/30 bg-destructive/10 p-8 text-center">
         <Icon name="error" className="text-4xl text-destructive mb-2 block mx-auto" />
         <p className="font-semibold text-destructive">Erro ao carregar estoque</p>
-        <p className="text-xs text-muted-foreground mt-1">Não foi possível obter os materiais do servidor. Verifica a ligação à internet e tenta de novo.</p>
+        <p className="text-xs text-muted-foreground mt-1">{typeof erro === "string" ? erro : "Não foi possível obter os materiais do servidor. Verifica a ligação à internet e tenta de novo."}</p>
         <Button className="mt-4" variant="outline" onClick={() => carregar()} loading={carregando}>
           <Icon name="refresh" className="text-sm" />
           Tentar novamente
@@ -446,12 +358,6 @@ function ConteudoEstoque() {
   }
 
   const carregandoInicial = carregando && materiais.length === 0;
-
-  const acoesTopo = [
-    { icon: "inventory", label: "Inventário", onClick: () => setInvOpen(true) },
-    { icon: "inventory_2", label: "Requisições", onClick: abrirRequisicoes },
-    { icon: "calculate", label: "Conversor", onClick: abrirConversor },
-  ];
 
   return (
     <div className="space-y-4">
@@ -463,18 +369,6 @@ function ConteudoEstoque() {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-          {acoesTopo.map((a) => (
-            <button key={a.label} type="button" onClick={a.onClick} className={`${pillBase} ${pillInativa}`}>
-              <Icon name={a.icon} className="text-sm" /> {a.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={movs.abrir}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
-          >
-            <Icon name="sync_alt" className="text-base" /> Movimentações
-          </button>
           <button
             type="button"
             onClick={() => router.push("/estoque/novo")}
@@ -515,82 +409,31 @@ function ConteudoEstoque() {
       <Ledger rotulo="Materiais ledger">
         <LedgerHeader
           titulo="Materiais"
-          subtitulo={`${visiveis.length} de ${materiais.length} materiais · ${tiposRegistados.length} tipos`}
+          subtitulo={`${visiveis.length} de ${materiais.length} materiais`}
           onToggleFiltros={() => setFiltrosAbertos((v) => !v)}
           filtrosAbertos={filtrosAbertos}
         />
-        <div className="flex flex-wrap items-center gap-1 px-4 pt-3">
-          <button
-            type="button"
-            onClick={() => aoMudarTipo("todos")}
-            aria-pressed={tipoFiltro === "todos"}
-            className={`${tabBase} ${tipoFiltro === "todos" ? tabAtiva : tabInativa}`}
-          >
-            Todos <span className="text-[11px] font-medium text-muted-foreground">{contagensTipo.todos}</span>
-          </button>
-          {tiposRegistados.map((t) => (
-            <button
-              key={t.value}
-              type="button"
-              onClick={() => aoMudarTipo(t.value)}
-              aria-pressed={tipoFiltro === t.value}
-              className={`${tabBase} ${tipoFiltro === t.value ? tabAtiva : tabInativa}`}
-            >
-              <Icon name={t.icon} className="text-base" /> {t.label}
-              <span className="text-[11px] font-medium text-muted-foreground">{contagensTipo[t.value] ?? 0}</span>
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5 px-4 py-1.5">
-          <select
-            value={categoriaFiltro}
-            onChange={(e) => setCategoriaFiltro(e.target.value)}
-            aria-label="Filtrar por categoria"
-            className="h-8 rounded-lg border border-border bg-card px-2 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer"
-          >
-            <option value="">Todas as categorias</option>
-            {nomesCategorias.map((n) => (
-              <option key={n} value={n}>{n}</option>
-            ))}
-          </select>
-        </div>
         {filtrosAbertos && (
-          <FilterRow
-            campo={filtro.campo}
-            setCampo={(v) => setFiltro((f) => ({ ...f, campo: v }))}
-            campos={CAMPOS.map(({ value, label }) => ({ value, label }))}
-            operador={filtro.operador}
-            setOperador={(v) => setFiltro((f) => ({ ...f, operador: v }))}
-            termo={filtro.termo}
-            setTermo={(v) => setFiltro((f) => ({ ...f, termo: v }))}
-            aoLimpar={() => setFiltro((f) => ({ ...f, termo: "" }))}
-            placeholder="Pesquisar materiais por nome, código, fornecedor..."
-          />
-        )}
-        {subFiltros.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 px-4 py-1.5">
-            <button
-              type="button"
-              onClick={() => setSubFiltro("todas")}
-              aria-pressed={subFiltro === "todas"}
-              className={`${pillBase} ${subFiltro === "todas" ? pillAtiva : pillInativa}`}
+          <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5">
+            <select
+              value={categoriaFiltro}
+              onChange={(e) => setCategoriaFiltro(e.target.value)}
+              aria-label="Filtrar por categoria"
+              className="h-8 rounded-lg border border-border bg-card px-2 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer"
             >
-              Todas famílias
-            </button>
-            {subFiltros.map((f) => (
-              <button
-                key={f.value}
-                type="button"
-                onClick={() => setSubFiltro(f.value)}
-                aria-pressed={subFiltro === f.value}
-                className={`${pillBase} ${subFiltro === f.value ? pillAtiva : pillInativa}`}
-              >
-                <Icon name={f.icon} className="text-sm" /> {f.label}
-              </button>
-            ))}
+              <option value="">Todas as categorias</option>
+              {categorias.map((c) => (
+                <option key={c.id} value={c.nome}>{String(c.nome || "").trim()}</option>
+              ))}
+            </select>
+            <FilterRow
+              termo={filtro.termo}
+              setTermo={(v) => setFiltro((f) => ({ ...f, termo: v }))}
+              aoLimpar={() => setFiltro((f) => ({ ...f, termo: "" }))}
+              placeholder="Pesquisar materiais por nome, código, fornecedor..."
+            />
           </div>
         )}
-
         {carregandoInicial ? (
           <div className="p-4"><CardSkeleton lines={6} /></div>
         ) : (
@@ -687,8 +530,11 @@ function ConteudoEstoque() {
       />
 
       <MovimentacoesModal
-        open={movs.open}
-        onClose={movs.fechar}
+        open={movs.open || tabAtual === "movimentacoes"}
+        onClose={() => {
+          movs.fechar();
+          router.replace("/estoque?tab=materiais");
+        }}
         movimentos={movs.movimentos}
         filtrados={movs.filtrados}
         visiveis={movs.visiveis}
@@ -715,8 +561,11 @@ function ConteudoEstoque() {
       />
 
       <RequisicoesMaterialModal
-        open={reqOpen}
-        onClose={() => setReqOpen(false)}
+        open={reqOpen || tabAtual === "requisicoes"}
+        onClose={() => {
+          setReqOpen(false);
+          router.replace("/estoque?tab=materiais");
+        }}
         requisicoes={requisicoes}
         carregando={reqCarregando}
         materiaisPorId={materiaisPorId}
@@ -728,8 +577,11 @@ function ConteudoEstoque() {
       />
 
       <InventarioModal
-        open={invOpen}
-        onClose={() => setInvOpen(false)}
+        open={invOpen || tabAtual === "inventario"}
+        onClose={() => {
+          setInvOpen(false);
+          router.replace("/estoque?tab=materiais");
+        }}
         materiais={materiais}
         categorias={categorias}
         org={org}
@@ -738,8 +590,11 @@ function ConteudoEstoque() {
 
       <ConversorModal
         key={`conv-${convSessao}`}
-        open={convOpen}
-        onClose={() => setConvOpen(false)}
+        open={convOpen || tabAtual === "conversor"}
+        onClose={() => {
+          setConvOpen(false);
+          router.replace("/estoque?tab=materiais");
+        }}
         formatos={formatos}
         onCalcular={converterFormatos}
       />

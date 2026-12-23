@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/Ledger";
@@ -16,6 +17,7 @@ import { listar as listarServicos, criar as criarServico, atualizar as atualizar
 import { buscarOrganizacao, guardarOrganizacao } from "@/services/configuracoes";
 import FilterBar, { useFilter } from "@/components/ui/FilterBar";
 import { useOpcoesCategoria } from "@/hooks/useOpcoesCategoria";
+import { podeAtual } from "@/lib/permissoes";
 
 const blankForm = { familia: "", subfamilia: "", tipo: "Artigo / Produto", descricao: "" };
 const todosFamilias = { ...familias, ...familiasServico };
@@ -83,6 +85,7 @@ function categoriaLabel(c) {
 }
 
 export default function CategoriasPage() {
+  const router = useRouter();
   const { addToast } = useToast();
   const [categorias, setCategorias] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -398,22 +401,38 @@ export default function CategoriasPage() {
     }
   };
 
+  // As categorias fazem parte do Stock: as permissões do Stock também contam.
+  const podeCriar = podeAtual("categorias", "criar") || podeAtual("estoque", "criar") || podeAtual("utilizadores", "criar");
+  const podeEditar = podeAtual("categorias", "editar") || podeAtual("estoque", "editar") || podeAtual("utilizadores", "editar");
+  const podeEliminar = podeAtual("categorias", "eliminar") || podeAtual("estoque", "eliminar") || podeAtual("utilizadores", "eliminar");
+
   if (carregando) return <ListSkeleton count={4} />;
 
   return (
     <div className="space-y-6">
       <div className="rounded-[14px] border border-border bg-card shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Categorias</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Organização de materiais e serviços por família e grupo</p>
+        <div className="flex items-start gap-3">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="mt-0.5 inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <Icon name="arrow_back" className="text-base" /> Voltar
+          </button>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Categorias</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Organização de materiais e serviços por família e grupo</p>
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <Button variant="outline" onClick={abrirGerirServicos}>
             <Icon name="home_repair_service" className="text-lg" /> Serviços
           </Button>
-          <Button onClick={() => abrirNova()}>
-            <Icon name="add" className="text-lg" /> Novo
-          </Button>
+          {podeCriar && (
+            <Button onClick={() => abrirNova()}>
+              <Icon name="add" className="text-lg" /> Novo
+            </Button>
+          )}
         </div>
       </div>
 
@@ -525,15 +544,21 @@ export default function CategoriasPage() {
                   )}
 
                   <div className="flex justify-end gap-1 pt-2 border-t border-border flex-wrap">
-                    <Button variant="outline" size="sm" onClick={() => abrirDuplicar(c)} title="Duplicar esta categoria">
-                      <Icon name="content_copy" className="text-sm" /> Duplicar
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => abrirEdicao(c)}>
-                      <Icon name="edit" className="text-sm" /> Editar
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={() => setEliminar(c)} className="text-destructive">
-                      <Icon name="delete" className="text-sm" /> Remover
-                    </Button>
+                    {podeCriar && (
+                      <Button variant="outline" size="sm" onClick={() => abrirDuplicar(c)} title="Duplicar esta categoria">
+                        <Icon name="content_copy" className="text-sm" /> Duplicar
+                      </Button>
+                    )}
+                    {podeEditar && (
+                      <Button variant="outline" size="sm" onClick={() => abrirEdicao(c)}>
+                        <Icon name="edit" className="text-sm" /> Editar
+                      </Button>
+                    )}
+                    {podeEliminar && (
+                      <Button variant="ghost" size="sm" onClick={() => setEliminar(c)} className="text-destructive">
+                        <Icon name="delete" className="text-sm" /> Remover
+                      </Button>
+                    )}
                   </div>
                 </div>
               );
@@ -690,7 +715,9 @@ export default function CategoriasPage() {
           </div>
           <div className="flex justify-between items-center">
             <p className="text-xs text-muted-foreground">{servicos.length} serviço(s) registado(s)</p>
-            <Button size="sm" onClick={abrirNovoServico}><Icon name="add" className="text-sm" /> Novo Serviço</Button>
+            {podeCriar && (
+              <Button size="sm" onClick={abrirNovoServico}><Icon name="add" className="text-sm" /> Novo Serviço</Button>
+            )}
           </div>
           {carregandoServicos ? <ListSkeleton count={3} /> : servicos.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
@@ -706,8 +733,12 @@ export default function CategoriasPage() {
                     {s.descricao && <p className="text-xs text-muted-foreground truncate">{s.descricao}</p>}
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    <Button variant="ghost" size="icon" onClick={() => abrirEditarServico(s)} title="Editar"><Icon name="edit" className="text-sm" /></Button>
-                    <Button variant="ghost" size="icon" onClick={() => setEliminarServico(s)} title="Remover"><Icon name="delete" className="text-sm text-destructive" /></Button>
+                    {podeEditar && (
+                      <Button variant="ghost" size="icon" onClick={() => abrirEditarServico(s)} title="Editar"><Icon name="edit" className="text-sm" /></Button>
+                    )}
+                    {podeEliminar && (
+                      <Button variant="ghost" size="icon" onClick={() => setEliminarServico(s)} title="Remover"><Icon name="delete" className="text-sm text-destructive" /></Button>
+                    )}
                   </div>
                 </div>
               ))}

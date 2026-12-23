@@ -92,3 +92,15 @@ export async function sincronizarEstatisticas(id, link) {
   const { data } = await api.post(`/marketing/publicacoes/${id}/estatisticas`, link ? { link } : {});
   return data;
 }
+
+/* ── Chaves de acesso às redes sociais ───────────────────────────── */
+
+export async function buscarConfiguracaoMarketing() {
+  const { data } = await api.get("/marketing/configuracoes");
+  return data;
+}
+
+export async function guardarConfiguracaoMarketing(dados) {
+  const { data } = await api.put("/marketing/configuracoes", dados);
+  return data;
+}
