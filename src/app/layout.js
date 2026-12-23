@@ -1,3 +1,4 @@
+import Script from "next/script";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import PwaReload from "@/components/PwaReload";
@@ -56,11 +57,9 @@ export default function RootLayout({ children }) {
         <link rel="stylesheet" href="/fonts/material-symbols-outlined.css" />
         {/* Aplica o tema guardado antes do primeiro paint para evitar flash
             e manter o <html> coerente com o estado do ThemeContext. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("sigraf-theme");if(t==="dark"){document.documentElement.classList.add("dark")}else{document.documentElement.classList.remove("dark")}}catch(e){}})()`,
-          }}
-        />
+        <Script id="tema-inicial" strategy="beforeInteractive">
+          {`(function(){try{var t=localStorage.getItem("sigraf-theme");if(t==="dark"){document.documentElement.classList.add("dark")}else{document.documentElement.classList.remove("dark")}}catch(e){}})()`}
+        </Script>
       </head>
       <body className="bg-background text-foreground min-h-screen">
         <ThemeProvider>
