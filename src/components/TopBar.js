@@ -13,6 +13,7 @@ import { getInitials, cn } from "@/lib/utils";
 import { podeAtual } from "@/lib/permissoes";
 import { useTheme } from "@/contexts/ThemeContext";
 import useNotificacoes from "@/hooks/useNotificacoes";
+import { pedirPermissaoNotificacoes } from "@/lib/notificacoesNavegador";
 import CommandPalette from "@/components/CommandPalette";
 import { ITENS_NAVEGACAO, itemAtivo } from "@/lib/navegacao";
 import {
@@ -86,6 +87,16 @@ export default function TopBar({ onOpenMenu = () => {}, onToggleColapso = () => 
   const [modalSenha, setModalSenha] = useState(false);
   const [senhaForm, setSenhaForm] = useState({ senha_atual: "", nova_senha: "", confirmar_senha: "" });
   const [salvandoSenha, setSalvandoSenha] = useState(false);
+
+  // Pede ao navegador permissão para mostrar avisos. Sem esta permissão não
+  // aparece nenhum aviso no ecrã.
+  const ativarAvisosNavegador = async () => {
+    const r = await pedirPermissaoNotificacoes();
+    if (r === "granted") addToast?.("Avisos no navegador ativados", "success");
+    else if (r === "denied") addToast?.("O navegador bloqueou os avisos. Permita nas definições do site.", "error");
+    else if (r === "indisponivel") addToast?.("Este navegador não suporta avisos", "error");
+    else addToast?.("Permissão de avisos não concedida", "info");
+  };
 
   const handleAlterarSenha = async () => {
     if (!senhaForm.senha_atual) { addToast?.("Indique a senha atual", "error"); return; }
@@ -215,6 +226,15 @@ export default function TopBar({ onOpenMenu = () => {}, onToggleColapso = () => 
                     Marcar lidas
                   </button>
                 )}
+              </div>
+              <div className="border-b border-border px-2 py-2">
+                <button
+                  type="button"
+                  onClick={ativarAvisosNavegador}
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  <LuBell className="h-3.5 w-3.5" /> Ativar avisos no navegador
+                </button>
               </div>
               <div className="max-h-[60vh] overflow-y-auto p-1 custom-scrollbar">
                 {carregando && notificacoes.length === 0 ? (

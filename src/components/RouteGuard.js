@@ -21,7 +21,8 @@ const rotasProtegidas = [
   { prefixo: "/qualidade", perm: ["producao", "ver"] },
   { prefixo: "/estoque", perm: ["estoque", "ver"] },
   { prefixo: "/compras", perm: ["estoque", "ver"], permOu: [["compras", "ver"]] },
-  { prefixo: "/categorias", perm: ["categorias", "ver"] },
+  // As categorias podem ser vistas por quem vê Stocks ou Utilizadores (Recursos Humanos).
+  { prefixo: "/categorias", perm: ["categorias", "ver"], permOu: [["estoque", "ver"], ["utilizadores", "ver"]] },
   { prefixo: "/unidades-negocio", perm: ["categorias", "ver"] },
   { prefixo: "/maquinas", perm: ["maquinas", "ver"] },
   { prefixo: "/patrimonio", perm: ["patrimonio", "ver"] },

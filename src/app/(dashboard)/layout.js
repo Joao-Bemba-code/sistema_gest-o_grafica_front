@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
 import RouteGuard from "@/components/RouteGuard";
+import AvisosNavegador from "@/components/AvisosNavegador";
 import { ToastProvider } from "@/components/Toast";
 
 export default function DashboardLayout({ children }) {
@@ -31,6 +32,7 @@ export default function DashboardLayout({ children }) {
               </div>
             </main>
           </div>
+          <AvisosNavegador />
         </div>
       </ToastProvider>
     </RouteGuard>
