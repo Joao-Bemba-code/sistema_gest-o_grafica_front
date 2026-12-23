@@ -113,6 +113,7 @@ function ConteudoEstoque() {
   // Quando o menu lateral pede "Movimentações", carregar os dados (uma vez por abertura).
   const tabAtual = searchParams.get("tab");
   const movAbertoRef = useRef(false);
+  const reqAbertoRef = useRef(false);
   useEffect(() => {
     if (tabAtual === "movimentacoes" && !movAbertoRef.current) {
       movAbertoRef.current = true;
@@ -279,6 +280,17 @@ function ConteudoEstoque() {
     }, 0);
     return () => clearTimeout(timer);
   }, [querRequisicoes, abrirRequisicoes, router]);
+
+  // Quando o menu lateral pede "Requisições", abrir o painel e carregar a
+  // lista. Sem isto o modal abria vazio: a lista só era carregada pelo link
+  // da notificação (?requisicoes=1) ou pelo botão antigo da página.
+  useEffect(() => {
+    if (tabAtual === "requisicoes" && !reqAbertoRef.current) {
+      reqAbertoRef.current = true;
+      abrirRequisicoes();
+    }
+    if (tabAtual !== "requisicoes") reqAbertoRef.current = false;
+  }, [tabAtual, abrirRequisicoes]);
 
   const confirmarAprovacaoRequisicao = useCallback(
     async (requisicao, dados) => {
