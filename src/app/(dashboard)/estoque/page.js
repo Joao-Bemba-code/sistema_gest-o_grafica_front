@@ -242,14 +242,18 @@ function ConteudoEstoque() {
     }
   }, [eliminar, carregar, addToast]);
 
+  // Busca TODAS as requisições da organização (pendentes, aprovadas,
+  // rejeitadas, canceladas e concluídas) — o backend não aplica filtro por
+  // estado quando nenhum é enviado. Qualquer falha é mostrada ao utilizador
+  // em vez de deixar o painel vazio sem explicação.
   const recarregarRequisicoes = useCallback(async () => {
     try {
       const data = await listarRequisicoes();
       setRequisicoes(Array.isArray(data) ? data : []);
-    } catch {
-      // silencioso: o modal mostra o estado anterior
+    } catch (err) {
+      addToast(err.response?.data?.erro || "Erro ao carregar as requisições", "error");
     }
-  }, []);
+  }, [addToast]);
 
   const abrirRequisicoes = useCallback(async () => {
     setReqOpen(true);
