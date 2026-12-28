@@ -505,6 +505,43 @@ export function desenharKpisMarca(doc, y, kpis) {
   return y + cardH + 5;
 }
 
+// Banda de identificação da organização (logotipo + nome) no topo das fichas
+// em papel (PAT-FIC, PAT-INV, PAT-TER, PAT-MAN...). Devolve o Y onde começa o
+// cabeçalho do modelo.
+export async function desenharBandaOrganizacao(doc, org = {}, margem = 12) {
+  const pw = doc.internal.pageSize.getWidth();
+  const y = 8;
+  const box = 12;
+  let logo = null;
+  try {
+    logo = await carregarLogo(org);
+  } catch {
+    logo = null;
+  }
+  doc.setTextColor(17, 17, 17);
+  doc.setDrawColor(17, 17, 17);
+  doc.setLineWidth(0.25);
+  if (logo && logo.data) {
+    const escala = Math.min(box / logo.w, box / logo.h);
+    const lw = logo.w * escala;
+    const lh = logo.h * escala;
+    doc.addImage(logo.data, logo.formato, margem + (box - lw) / 2, y + (box - lh) / 2, lw, lh);
+  } else {
+    doc.rect(margem, y, box, box);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.text(String(org.nome || "K").trim().charAt(0).toUpperCase(), margem + box / 2, y + 8.2, { align: "center" });
+  }
+  const textoX = margem + box + 4;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10.5);
+  const linhas = doc.splitTextToSize(String(org.nome || "KAMGEST"), pw - margem - textoX).slice(0, 2);
+  doc.text(linhas[0], textoX, y + 5);
+  if (linhas[1]) doc.text(linhas[1], textoX, y + 9.5);
+  doc.line(margem, y + box + 2.5, pw - margem, y + box + 2.5);
+  return y + box + 6;
+}
+
 // Rodapé de marca desenhado em todas as páginas
 export function finalizarComRodapeMarca(doc) {
   const pw = doc.internal.pageSize.getWidth();

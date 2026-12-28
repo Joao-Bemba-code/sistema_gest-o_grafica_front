@@ -364,70 +364,442 @@ async function gerarFichaMaterialPDFLegado(mat, org = {}) {
 // ============================================================
 // PEDIDO DE COMPRA
 // ============================================================
+const PRIORIDADE_LABEL = {
+  normal: "Normal",
+  urgente: "Urgente",
+  reposicao: "Reposição Stock Mínimo",
+};
+
+// Caixa de barra preta com título branco (cabeçalho de secção do modelo CMP-REQ-001).
+function barraPreta(doc, y, texto) {
+  doc.setFillColor(17, 17, 17);
+  doc.rect(MARGEM, y, LARGURA_UTIL, 5.5, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8.5);
+  doc.text(texto, MARGEM + 2, y + 4);
+  return y + 5.5;
+}
+
+const TEMA_FICHA = {
+  theme: "grid",
+  tableWidth: LARGURA_UTIL,
+  margin: { left: MARGEM, right: MARGEM, bottom: 18 },
+  styles: { fontSize: 8, cellPadding: 1.4, lineColor: [17, 17, 17], lineWidth: 0.15, textColor: [17, 17, 17], overflow: "linebreak" },
+  headStyles: { fillColor: [236, 236, 236], textColor: [17, 17, 17], fontStyle: "bold", fontSize: 8 },
+};
+
+// Ficha de Requisição Interna de Compra (CMP-REQ-001), igual ao modelo em papel:
+// cabeçalho com código, identificação 2x2, itens solicitados, quadro comparativo
+// de cotações, assinaturas e pagamento/observações.
 export async function gerarPedidoPDF(pedido, org = {}) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const pw = doc.internal.pageSize.getWidth();
-  const { linhaY } = await desenharCabecalho(doc, org, "Requisição");
+  const { linhaY } = await desenharCabecalho(doc, org, "");
 
   const numero = pedido.numero || `KPED-${pedido.id || ""}`;
-  const data = pedido.data_pedido ? new Date(pedido.data_pedido) : null;
-  const dataStr = data && !isNaN(data.getTime()) ? data.toLocaleDateString("pt-PT") : "—";
+  const importacao = !!pedido.importacao;
+  const dataDe = (v) => {
+    if (!v) return "____/____/20____";
+    const d = new Date(v);
+    return isNaN(d.getTime()) ? "—" : formatarData(d);
+  };
   const itens = (pedido.itens || []).map((i) => ({
     nome: i.nome || "—",
     unidade: i.unidade || "un",
     quantidade: Number(i.quantidade) || 0,
+    preco_unit: Number(i.preco_unit) || 0,
+    total: Number(i.total) || 0,
+    stock_atual: i.stock_atual != null ? Number(i.stock_atual) : null,
+    data_necessaria: i.data_necessaria || null,
   }));
+  const cotacoes = Array.isArray(pedido.cotacoes) ? pedido.cotacoes : [];
 
+  // Cabeçalho do modelo (título + caixa de código e nº REQ).
+  let y = linhaY + 1;
+  const hCab = 15;
+  const xCod = MARGEM + LARGURA_UTIL - 62;
+  doc.setDrawColor(17, 17, 17);
+  doc.setLineWidth(0.25);
+  doc.rect(MARGEM, y, LARGURA_UTIL, hCab);
+  doc.line(xCod, y, xCod, y + hCab);
+  doc.setTextColor(17, 17, 17);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.text("REQUISIÇÃO INTERNA DE COMPRA", MARGEM + 3, y + 6);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(90, 90, 90);
+  doc.text("Solicitação de materiais, insumos, peças ou serviços técnicos", MARGEM + 3, y + 11);
+  doc.setTextColor(17, 17, 17);
+  doc.setFontSize(8.5);
+  doc.setFont("helvetica", "normal");
+  doc.text("Código:", xCod + 2, y + 5);
+  doc.setFont("helvetica", "bold");
+  doc.text("CMP-REQ-001", xCod + 15, y + 5);
+  doc.setFont("helvetica", "normal");
+  doc.text("Nº REQ:", xCod + 2, y + 10);
+  doc.setFont("helvetica", "bold");
+  doc.text(numero, xCod + 15, y + 10);
+  y += hCab + 1.5;
+
+  // Identificação 2x2: setor, data, solicitante e prioridade.
+  const selPrioridade = pedido.prioridade || "normal";
+  const prioridadeTexto = ["normal", "urgente", "reposicao"]
+    .map((p) => `${p === selPrioridade ? "[X]" : "[ ]"} ${PRIORIDADE_LABEL[p]}`)
+    .join("   ");
   autoTable(doc, {
-    startY: linhaY + 6,
-    head: [["", ""]],
+    startY: y,
     body: [
-      ["Pedido nº", numero],
-      ["Fornecedor", pedido.fornecedor_nome || "—"],
-      ["Data do pedido", dataStr],
-      ["Solicitado por", pedido.solicitado_por || "—"],
+      ["Setor Solicitante:", pedido.setor_solicitante || "", "Data Pedido:", dataDe(pedido.data_pedido)],
+      ["Solicitante:", pedido.solicitado_por || "", "Prioridade:", prioridadeTexto],
     ],
-    theme: "plain",
-    tableWidth: LARGURA_UTIL,
-    styles: { fontSize: 9, cellPadding: 1.5, overflow: "linebreak" },
-    margin: MARGEM_TABELA,
-    columnStyles: colunasProporcionais([1, 3], {
-      0: { fontStyle: "bold", textColor: PRETO },
+    ...TEMA_FICHA,
+    columnStyles: colunasProporcionais([1.15, 2.1, 1, 2.2], {
+      0: { fillColor: [236, 236, 236], fontStyle: "bold" },
+      2: { fillColor: [236, 236, 236], fontStyle: "bold" },
     }),
   });
+  y = doc.lastAutoTable.finalY + 2;
 
-  autoTable(doc, {
-    startY: doc.lastAutoTable.finalY + 6,
-    head: [["Material", "Unid.", "Quantidade"]],
-    body: itens.map((i) => [
-      i.nome,
-      i.unidade,
-      formatNumero(i.quantidade),
-    ]),
-    ...TEMA_RELATORIO,
-    columnStyles: colunasProporcionais(
-      [3.4, 0.8, 1.5],
-      {
-        1: { halign: "center" },
-        2: { halign: "right" },
-      }
-    ),
+  // 1. Itens solicitados.
+  y = barraPreta(doc, y, "1. ITENS SOLICITADOS");
+  const headItens = ["Item", "Descrição Técnica do Material / Serviço", "Unid.", "Stock Atual", "Qtd. Pedida", "Data Nec."];
+  const pesosItens = [0.45, 2.6, 0.55, 0.9, 0.9, 1.05];
+  const estilosItens = {
+    0: { halign: "center", fontStyle: "bold" },
+    2: { halign: "center" },
+    3: { halign: "right" },
+    4: { halign: "right" },
+    5: { halign: "center" },
+  };
+  if (!importacao) {
+    headItens.push("Preço Unit.", "Total");
+    pesosItens.push(1, 1);
+    estilosItens[6] = { halign: "right" };
+    estilosItens[7] = { halign: "right" };
+  }
+  const linhasItens = (itens.length ? itens : [null, null, null]).map((i, idx) => {
+    const linha = [
+      String(idx + 1).padStart(2, "0"),
+      i ? i.nome : "",
+      i ? i.unidade : "",
+      i && i.stock_atual != null ? formatNumero(i.stock_atual) : "",
+      i ? formatNumero(i.quantidade) : "",
+      i && i.data_necessaria ? dataDe(i.data_necessaria) : "",
+    ];
+    if (!importacao) {
+      linha.push(
+        i && i.preco_unit > 0 ? formatKz(i.preco_unit) : "",
+        i && i.preco_unit > 0 ? formatKz(i.total) : ""
+      );
+    }
+    return linha;
   });
+  autoTable(doc, {
+    startY: y,
+    head: [headItens],
+    body: linhasItens,
+    ...TEMA_FICHA,
+    columnStyles: colunasProporcionais(pesosItens, estilosItens),
+  });
+  y = doc.lastAutoTable.finalY + 2;
 
-  if (pedido.observacoes) {
-    const yObs = doc.lastAutoTable.finalY + 8;
-    doc.setFontSize(9);
+  if (!importacao && Number(pedido.total) > 0) {
     doc.setFont("helvetica", "bold");
-    doc.setTextColor(...PRETO);
-    doc.text("Observações:", MARGEM, yObs);
+    doc.setFontSize(8);
+    doc.setTextColor(17, 17, 17);
+    doc.text(`TOTAL DA COMPRA: ${formatKz(Number(pedido.total))}`, MARGEM + LARGURA_UTIL, y + 3, { align: "right" });
+    y += 5;
+  }
+
+  // 2. Quadro comparativo de cotações (área de compras).
+  y = barraPreta(doc, y, "2. QUADRO COMPARATIVO DE COTAÇÕES (ÁREA DE COMPRAS)");
+  const linhasCot = [0, 1, 2].map((idx) => {
+    const c = cotacoes[idx];
+    return [
+      `${idx + 1}.`,
+      c ? [c.fornecedor, c.fornecedor_id ? `Cód. ${c.fornecedor_id}` : ""].filter(Boolean).join(" · ") : "",
+      c && Number(c.valor_total) > 0 ? formatKz(Number(c.valor_total)) : "",
+      c?.prazo_entrega || "",
+      c?.condicao_pagamento || "",
+      c?.selecionada ? "X" : "",
+    ];
+  });
+  linhasCot.push([
+    { content: "Justificativa da Escolha:", colSpan: 2, styles: { fillColor: [236, 236, 236], fontStyle: "bold", textColor: [17, 17, 17] } },
+    { content: pedido.justificativa || "", colSpan: 4 },
+  ]);
+  autoTable(doc, {
+    startY: y,
+    head: [["Nº", "Fornecedor Homologado (Cód. / Nome)", "Valor Total", "Prazo Entrega", "Cond. Pagto", "Seleção"]],
+    body: linhasCot,
+    ...TEMA_FICHA,
+    columnStyles: colunasProporcionais([0.45, 3.2, 1.3, 1.15, 1.2, 0.9], {
+      0: { halign: "center" },
+      2: { halign: "right" },
+      5: { halign: "center", fontStyle: "bold" },
+    }),
+  });
+  y = doc.lastAutoTable.finalY + 3;
+
+  // Assinaturas em caixas (Solicitante, Compras, Direção/Financeiro).
+  const assinaturas = [
+    "Solicitante / Coordenação de Área",
+    "Cotado por (Área de Compras)",
+    "Autorização (Direção / Financeiro)",
+  ];
+  const boxH = 13;
+  const colW = LARGURA_UTIL / 3;
+  doc.setDrawColor(17, 17, 17);
+  doc.setLineWidth(0.25);
+  doc.setTextColor(17, 17, 17);
+  assinaturas.forEach((rotulo, i) => {
+    const x = MARGEM + i * colW;
+    doc.rect(x, y, colW, boxH);
+    doc.line(x + 6, y + 7, x + colW - 6, y + 7);
     doc.setFont("helvetica", "normal");
-    doc.setTextColor(...CINZA_ESCURO);
-    const obsLines = doc.splitTextToSize(String(pedido.observacoes), LARGURA_UTIL);
-    doc.text(obsLines, MARGEM, yObs + 5);
+    doc.setFontSize(7.5);
+    doc.text(rotulo, x + colW / 2, y + 10.5, { align: "center" });
+  });
+  y += boxH + 3;
+
+  // Pagamento e observações.
+  const textoPag = [];
+  if (!importacao) {
+    textoPag.push(
+      `Forma de pagamento: ${pedido.forma_pagamento === "credito" ? "Crédito do fornecedor" : "À vista"}` +
+      (pedido.forma_pagamento === "credito" && pedido.data_vencimento ? ` (vencimento ${dataDe(pedido.data_vencimento)})` : "")
+    );
+  }
+  if (pedido.observacoes) textoPag.push(`Observações: ${pedido.observacoes}`);
+  if (textoPag.length && y < ALTURA_A4 - 32) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    const corpo = textoPag.flatMap((t) => doc.splitTextToSize(t, LARGURA_UTIL - 4));
+    const hCorpo = corpo.length * 3.6 + 3;
+    doc.rect(MARGEM, y, LARGURA_UTIL, 5 + hCorpo, "S");
+    doc.setFillColor(236, 236, 236);
+    doc.rect(MARGEM, y, LARGURA_UTIL, 5, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    doc.setTextColor(17, 17, 17);
+    doc.text("PAGAMENTO E OBSERVAÇÕES", MARGEM + 2, y + 3.4);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.text(corpo, MARGEM + 2, y + 8);
   }
 
   finalizarComRodape(doc);
   doc.save(`Requisicao_${numero.replace(/[^\w-]+/g, "_")}.pdf`);
+}
+
+// ============================================================
+// FICHA DE CONTROLO DE ORDENS DE COMPRA (CMP-REG-001)
+// ============================================================
+const MESES_CONTROLO = [
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+];
+
+// Mapa cronológico das OC do período, igual ao modelo em papel (A4 horizontal):
+// cabeçalho com código e período, tabela e rodapé com o valor comprometido.
+export async function gerarControloOCPDF(pedidos = [], opcoes = {}) {
+  const org = opcoes.org || {};
+  const mes = Number(opcoes.mes) || (new Date().getMonth() + 1);
+  const ano = Number(opcoes.ano) || new Date().getFullYear();
+  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape" });
+  const { linhaY, pw } = await desenharCabecalho(doc, org, "");
+  const util = pw - MARGEM * 2;
+
+  const dataDe = (v) => {
+    if (!v) return "";
+    const d = new Date(v);
+    return isNaN(d.getTime()) ? "" : formatarData(d);
+  };
+  const descricao = (p) => (p.itens || []).map((i) => i.nome).filter(Boolean).join(", ");
+  const previsao = (p) => {
+    const datas = (p.itens || [])
+      .map((i) => i.data_necessaria)
+      .filter(Boolean)
+      .map((d) => new Date(d))
+      .filter((d) => !isNaN(d.getTime()))
+      .sort((a, b) => a - b);
+    return datas.length ? formatarData(datas[0]) : "";
+  };
+
+  // Cabeçalho do modelo (título + caixa de código e período).
+  let y = linhaY + 1;
+  const hCab = 15;
+  const xCod = MARGEM + util - 82;
+  doc.setDrawColor(17, 17, 17);
+  doc.setLineWidth(0.25);
+  doc.rect(MARGEM, y, util, hCab);
+  doc.line(xCod, y, xCod, y + hCab);
+  doc.setTextColor(17, 17, 17);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.text("FICHA DE CONTROLO DE ORDENS DE COMPRA", MARGEM + 3, y + 6);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(90, 90, 90);
+  doc.text("Mapa cronológico de acompanhamento de pedidos, prazos de entrega e execução financeira", MARGEM + 3, y + 11);
+  doc.setTextColor(17, 17, 17);
+  doc.setFontSize(8.5);
+  doc.setFont("helvetica", "normal");
+  doc.text("Código:", xCod + 2, y + 5);
+  doc.setFont("helvetica", "bold");
+  doc.text("CMP-REG-001", xCod + 15, y + 5);
+  doc.setFont("helvetica", "normal");
+  doc.text("Período:", xCod + 2, y + 10);
+  doc.setFont("helvetica", "bold");
+  doc.text(`${MESES_CONTROLO[mes - 1] || ""} / ${ano}`, xCod + 16, y + 10);
+  y += hCab + 1.5;
+
+  const linhas = pedidos.map((p) => [
+    p.numero || "",
+    dataDe(p.data_pedido),
+    p.numero || "",
+    p.fornecedor_nome || "",
+    descricao(p),
+    Number(p.total) > 0 ? formatKz(Number(p.total)) : "—",
+    previsao(p),
+    p.estado === "recebido" ? "[ ] Aberta  [X] Entregue" : "[X] Aberta  [ ] Entregue",
+  ]);
+  while (linhas.length < 8) linhas.push(["", "", "", "", "", "", "", "[ ] Aberta  [ ] Entregue"]);
+  const totalPeriodo = pedidos.reduce((s, p) => s + (Number(p.total) || 0), 0);
+  linhas.push([
+    { content: "VALOR TOTAL COMPROMETIDO NO PERÍODO:", colSpan: 5, styles: { halign: "right", fontStyle: "bold", fillColor: [245, 245, 245] } },
+    { content: formatKz(totalPeriodo), styles: { halign: "right", fontStyle: "bold", fillColor: [245, 245, 245] } },
+    { content: "Conferido por: ____________________", colSpan: 2, styles: { fontStyle: "bold", fillColor: [245, 245, 245] } },
+  ]);
+
+  const pesos = [1.1, 0.85, 1.0, 2.4, 3.1, 1.25, 0.95, 1.75];
+  const somaPesos = pesos.reduce((a, b) => a + b, 0);
+  const colStyles = {};
+  let acc = 0;
+  pesos.forEach((peso, i) => {
+    const w = i === pesos.length - 1 ? +(util - acc).toFixed(2) : +((util * peso) / somaPesos).toFixed(2);
+    if (i < pesos.length - 1) acc += w;
+    colStyles[i] = { cellWidth: w };
+  });
+  colStyles[0] = { ...colStyles[0], fontStyle: "bold" };
+  colStyles[5] = { ...colStyles[5], halign: "right" };
+  colStyles[7] = { ...colStyles[7], halign: "center", fontSize: 7 };
+
+  autoTable(doc, {
+    startY: y,
+    head: [["Nº OC", "Data", "Ref. REQ", "Fornecedor", "Descrição Resumida", "Valor Total", "Prev. Entr.", "Status"]],
+    body: linhas,
+    theme: "grid",
+    tableWidth: util,
+    margin: { left: MARGEM, right: MARGEM, bottom: 16 },
+    styles: { fontSize: 7.5, cellPadding: 1.5, lineColor: [17, 17, 17], lineWidth: 0.15, textColor: [17, 17, 17], overflow: "linebreak", valign: "middle" },
+    headStyles: { fillColor: [236, 236, 236], textColor: [17, 17, 17], fontStyle: "bold", fontSize: 7.5 },
+    columnStyles: colStyles,
+  });
+
+  finalizarComRodape(doc);
+  doc.save(`Ficha_Controlo_OC_${String(mes).padStart(2, "0")}_${ano}.pdf`);
+}
+
+// ============================================================
+// MAPA DE CONTROLO DE STOCK MÍNIMO E PONTO DE REPOSIÇÃO (STK-MIN-001)
+// ============================================================
+// Mesma organização do modelo em papel (A4 horizontal): cabeçalho com código
+// e data de conferência, tabela dos materiais críticos e legenda/regra.
+export async function gerarMapaStockMinimoPDF(materiais = [], opcoes = {}) {
+  const org = opcoes.org || {};
+  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape" });
+  const { linhaY, pw } = await desenharCabecalho(doc, org, "");
+  const util = pw - MARGEM * 2;
+
+  const dataDe = (v) => {
+    if (!v) return "____/____/20____";
+    const d = new Date(v);
+    return isNaN(d.getTime()) ? "____/____/20____" : formatarData(d);
+  };
+  const num = (v) => (Number(v) > 0 ? formatNumero(Number(v)) : "—");
+  const prDe = (m) => (Number(m.ponto_ressuprimento) > 0 ? Number(m.ponto_ressuprimento) : Number(m.estoque_min) || 0);
+  const pedirDe = (m) => prDe(m) > 0 && (Number(m.estoque_disponivel) || 0) <= prDe(m);
+  const critDe = (m) => (m.status === "esgotado" ? "A" : m.status === "repor" ? "B" : "C");
+
+  // Cabeçalho do modelo (título + caixa de código e data de conferência).
+  let y = linhaY + 1;
+  const hCab = 15;
+  const xCod = MARGEM + util - 76;
+  doc.setDrawColor(17, 17, 17);
+  doc.setLineWidth(0.25);
+  doc.rect(MARGEM, y, util, hCab);
+  doc.line(xCod, y, xCod, y + hCab);
+  doc.setTextColor(17, 17, 17);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.text("MAPA DE CONTROLO DE STOCK MÍNIMO E PONTO DE REPOSIÇÃO", MARGEM + 3, y + 6);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(90, 90, 90);
+  doc.text("Monitorização de materiais críticos de consumo recorrente e gatilho automático de compra", MARGEM + 3, y + 11);
+  doc.setTextColor(17, 17, 17);
+  doc.setFontSize(8.5);
+  doc.setFont("helvetica", "normal");
+  doc.text("Código:", xCod + 2, y + 5);
+  doc.setFont("helvetica", "bold");
+  doc.text("STK-MIN-001", xCod + 15, y + 5);
+  doc.setFont("helvetica", "normal");
+  doc.text("Data Conferência:", xCod + 2, y + 10);
+  doc.setFont("helvetica", "bold");
+  doc.text(dataDe(opcoes.dataConferencia), xCod + 26, y + 10);
+  y += hCab + 1.5;
+
+  const linhas = materiais.map((m) => [
+    m.codigo || "—",
+    m.nome || "—",
+    critDe(m),
+    m.unidade || "",
+    "",
+    "",
+    num(m.estoque_min),
+    num(prDe(m)),
+    formatNumero(Number(m.estoque_disponivel) || 0),
+    pedirDe(m) ? "[ ] OK  [X] Pedir" : "[X] OK  [ ] Pedir",
+  ]);
+  while (linhas.length < 8) linhas.push(["", "", "", "", "", "", "", "", "", "[ ] OK  [ ] Pedir"]);
+  linhas.push([
+    { content: "Legenda: Crit. = Criticidade (A: Vital | B: Importante | C: Corrente) • Regra: Se Saldo Atual ≤ PR, emitir REQ imediatamente.", colSpan: 7, styles: { fontStyle: "bold", fillColor: [245, 245, 245] } },
+    { content: "Responsável Conferência: ____________________", colSpan: 3, styles: { fontStyle: "bold", fillColor: [245, 245, 245] } },
+  ]);
+
+  const pesos = [1.05, 3.0, 0.5, 0.6, 0.85, 0.9, 0.9, 0.9, 0.85, 1.55];
+  const somaPesos = pesos.reduce((a, b) => a + b, 0);
+  const colStyles = {};
+  let acc = 0;
+  pesos.forEach((peso, i) => {
+    const w = i === pesos.length - 1 ? +(util - acc).toFixed(2) : +((util * peso) / somaPesos).toFixed(2);
+    if (i < pesos.length - 1) acc += w;
+    colStyles[i] = { cellWidth: w };
+  });
+  colStyles[0] = { ...colStyles[0], fontStyle: "bold" };
+  colStyles[2] = { ...colStyles[2], halign: "center", fontStyle: "bold" };
+  colStyles[3] = { ...colStyles[3], halign: "center" };
+  colStyles[6] = { ...colStyles[6], halign: "right" };
+  colStyles[7] = { ...colStyles[7], halign: "right" };
+  colStyles[8] = { ...colStyles[8], halign: "right" };
+  colStyles[9] = { ...colStyles[9], halign: "center", fontSize: 7 };
+
+  autoTable(doc, {
+    startY: y,
+    head: [["Cód. Artigo", "Descrição do Material Crítico", "Crit.", "Unid.", "CMD (Dia)", "Lead Time (Dias)", "Stock Mín. (SM)", "Ponto Rep. (PR)", "Saldo Atual", "Situação / Ação"]],
+    body: linhas,
+    theme: "grid",
+    tableWidth: util,
+    margin: { left: MARGEM, right: MARGEM, bottom: 16 },
+    styles: { fontSize: 7.5, cellPadding: 1.5, lineColor: [17, 17, 17], lineWidth: 0.15, textColor: [17, 17, 17], overflow: "linebreak", valign: "middle" },
+    headStyles: { fillColor: [236, 236, 236], textColor: [17, 17, 17], fontStyle: "bold", fontSize: 7 },
+    columnStyles: colStyles,
+  });
+
+  finalizarComRodape(doc);
+  doc.save(`Mapa_Stock_Minimo_${String(dataDe(opcoes.dataConferencia)).replace(/[^\w]+/g, "_")}.pdf`);
 }
 
 // ============================================================

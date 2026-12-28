@@ -35,6 +35,7 @@ import TransferModal from "@/components/estoque/TransferModal";
 import PerdasDesperdicioModal from "@/components/estoque/PerdasDesperdicioModal";
 import EmptyState from "@/components/estoque/EmptyState";
 import PedidoFormModal from "@/components/estoque/PedidoFormModal";
+import MapaStockMinimoModal from "@/components/estoque/MapaStockMinimoModal";
 import RequisicoesMaterialModal from "@/components/estoque/RequisicoesMaterialModal";
 import { listar as listarRequisicoes, aprovar as aprovarRequisicao, rejeitar as rejeitarRequisicao } from "@/services/requisicoesMaterial";
 import { familias, normalizarFamilia, normalizarTipoItem, toNum, especificacoesObjeto, tipoChaveDe } from "@/lib/estoque";
@@ -99,6 +100,7 @@ function ConteudoEstoque() {
     [materiais]
   );
   const [novoPedido, setNovoPedido] = useState({ open: false, materialInicial: null, sessao: 0 });
+  const [mapaStock, setMapaStock] = useState({ open: false, sessao: 0 });
 
   const [filtro, setFiltro] = useState({ campo: "geral", operador: "contem", termo: "" });
   const [categoriaFiltro, setCategoriaFiltro] = useState("");
@@ -387,6 +389,13 @@ function ConteudoEstoque() {
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
           <button
             type="button"
+            onClick={() => setMapaStock((s) => ({ open: true, sessao: s.sessao + 1 }))}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-accent"
+          >
+            <Icon name="list" className="text-base" /> Mapa de Stock Mínimo
+          </button>
+          <button
+            type="button"
             onClick={() => router.push("/estoque/novo")}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
           >
@@ -574,6 +583,14 @@ function ConteudoEstoque() {
         materialInicial={novoPedido.materialInicial}
         nomeUsuario={nomeUsuario}
         onConfirm={confirmarCriacao}
+      />
+
+      <MapaStockMinimoModal
+        key={`mapa-${mapaStock.sessao}`}
+        open={mapaStock.open}
+        onClose={() => setMapaStock((s) => ({ ...s, open: false }))}
+        materiais={materiais}
+        org={org}
       />
 
       <RequisicoesMaterialModal

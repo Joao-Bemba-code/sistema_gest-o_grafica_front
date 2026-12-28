@@ -25,6 +25,7 @@ import CotacaoFormModal from "@/components/estoque/CotacaoFormModal";
 import CotacaoAnexosModal from "@/components/estoque/CotacaoAnexosModal";
 import { useToast } from "@/components/Toast";
 import PedidoFormModal from "@/components/estoque/PedidoFormModal";
+import FichaControloOCModal from "@/components/estoque/FichaControloOCModal";
 import PedidoReceberModal from "@/components/estoque/PedidoReceberModal";
 import PedidoPagarModal from "@/components/estoque/PedidoPagarModal";
 import CadastrosTab from "@/components/vendas/CadastrosTab";
@@ -101,6 +102,7 @@ function ConteudoCompras() {
   const [cotacaoAnexos, setCotacaoAnexos] = useState(null);
 
   const [novoPedido, setNovoPedido] = useState({ open: false, sessao: 0 });
+  const [fichaControlo, setFichaControlo] = useState({ open: false, sessao: 0 });
   const [receber, setReceber] = useState({ open: false, pedido: null, sessao: 0 });
   const [pagar, setPagar] = useState({ open: false, pedido: null, sessao: 0 });
   const [cancelar, setCancelar] = useState({ open: false, pedido: null });
@@ -347,6 +349,15 @@ function ConteudoCompras() {
               <Icon name="add" className="text-base" /> Nova Importação
             </button>
           )}
+          {["encomendas", "recepcoes"].includes(aba) && (
+            <button
+              type="button"
+              onClick={() => setFichaControlo((s) => ({ open: true, sessao: s.sessao + 1 }))}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-accent"
+            >
+              <Icon name="list" className="text-base" /> Ficha de Controlo (OC)
+            </button>
+          )}
           {["encomendas", "recepcoes"].includes(aba) && podeCriarEncomenda && (
             <button
               type="button"
@@ -545,6 +556,11 @@ function ConteudoCompras() {
                               {p.estado === "pendente" && p.exige_direcao && !p.fracionamento_suspeito && (
                                 <span className="text-[10px] font-medium text-warning-ink">Direção</span>
                               )}
+                              {p.prioridade && p.prioridade !== "normal" && (
+                                <StatusBadge tom={p.prioridade === "urgente" ? "danger" : "warning"}>
+                                  {p.prioridade === "urgente" ? "Urgente" : "Reposição stock"}
+                                </StatusBadge>
+                              )}
                             </div>
                           </LedgerTd>
                           <LedgerTd className="text-center">
@@ -650,6 +666,14 @@ function ConteudoCompras() {
         materialInicial={novoPedido.inicial || null}
         nomeUsuario={nomeUsuario}
         onConfirm={confirmarNovaEncomenda}
+      />
+
+      <FichaControloOCModal
+        key={`controlo-${fichaControlo.sessao}`}
+        open={fichaControlo.open}
+        onClose={() => setFichaControlo((s) => ({ ...s, open: false }))}
+        pedidos={pedidos}
+        org={org}
       />
 
       <PedidoReceberModal

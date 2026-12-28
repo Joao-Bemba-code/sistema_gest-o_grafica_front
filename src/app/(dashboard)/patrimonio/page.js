@@ -41,6 +41,8 @@ import { gerarTermoGuardaPDF } from "@/lib/termoGuardaPdf";
 import TermoGuardaModal from "@/components/patrimonio/TermoGuardaModal";
 import TermoDevolucaoModal from "@/components/patrimonio/TermoDevolucaoModal";
 import InventarioBensModal from "@/components/patrimonio/InventarioBensModal";
+import FichaGeralLevantamentoModal from "@/components/patrimonio/FichaGeralLevantamentoModal";
+import FichaManutencaoModal from "@/components/maquinas/FichaManutencaoModal";
 
 const ESTADOS = {
   ativo: { label: "Em uso", tom: "neutral", badge: "bg-success/10 text-success-ink" },
@@ -94,6 +96,9 @@ function bemParaForm(bem) {
     subfamilia: bem?.subfamilia || "",
     grupo: bem?.grupo || "",
     tipo: bem?.tipo || "",
+    marca: bem?.marca || "",
+    modelo: bem?.modelo || "",
+    ano_fabrico: bem?.ano_fabrico ?? "",
     numero_serie: bem?.numero_serie || "",
     fornecedor: bem?.fornecedor || "",
     referencia_oc: bem?.referencia_oc || "",
@@ -103,6 +108,7 @@ function bemParaForm(bem) {
     data_aquisicao: bem?.data_aquisicao || "",
     estado: bem?.estado || "ativo",
     localizacao: bem?.localizacao || "",
+    unidade_setor: bem?.unidade_setor || "",
     observacoes: bem?.observacoes || "",
   };
 }
@@ -124,6 +130,7 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
     e.preventDefault();
     if (!form.nome.trim()) return;
     if (!String(form.categoria || "").trim()) return;
+    if (!String(form.unidade_setor || "").trim()) return;
     onConfirm({
       ...form,
       codigo: form.codigo.trim(),
@@ -131,11 +138,16 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
       categoria: form.categoria.trim().toUpperCase(),
       valor_aquisicao: toNum(form.valor_aquisicao),
       data_aquisicao: form.data_aquisicao || null,
+      marca: form.marca.trim(),
+      modelo: form.modelo.trim(),
+      ano_fabrico: form.ano_fabrico === "" ? null : Number(form.ano_fabrico),
       numero_serie: form.numero_serie.trim(),
       fornecedor: form.fornecedor.trim(),
       referencia_oc: form.referencia_oc.trim(),
       garantia_ate: form.garantia_ate || null,
       responsavel_guarda: form.responsavel_guarda.trim(),
+      localizacao: form.localizacao.trim(),
+      unidade_setor: form.unidade_setor.trim(),
     });
   };
 
@@ -211,6 +223,18 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
           <input className={inputCls} value={form.tipo} onChange={(e) => set("tipo", e.target.value)} placeholder="Ex.: Digital" />
         </label>
         <label className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground">Marca</span>
+          <input className={inputCls} value={form.marca} onChange={(e) => set("marca", e.target.value)} placeholder="Ex.: HP" />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground">Modelo</span>
+          <input className={inputCls} value={form.modelo} onChange={(e) => set("modelo", e.target.value)} placeholder="Ex.: LaserJet Pro" />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground">Ano de Fabrico</span>
+          <input type="number" min="1900" max="2100" className={inputCls} value={form.ano_fabrico} onChange={(e) => set("ano_fabrico", e.target.value)} placeholder="Ex.: 2024" />
+        </label>
+        <label className="flex flex-col gap-1">
           <span className="text-xs font-medium text-muted-foreground">Nº de Série</span>
           <input className={inputCls} value={form.numero_serie} onChange={(e) => set("numero_serie", e.target.value)} placeholder="Nº de série do fabricante" />
         </label>
@@ -251,6 +275,10 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
           </select>
         </label>
         <label className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground">Unidade / Setor</span>
+          <input className={inputCls} value={form.unidade_setor} onChange={(e) => set("unidade_setor", e.target.value)} placeholder="Ex.: Produção / Acabamento" required />
+        </label>
+        <label className="flex flex-col gap-1">
           <span className="text-xs font-medium text-muted-foreground">Localização</span>
           <input className={inputCls} value={form.localizacao} onChange={(e) => set("localizacao", e.target.value)} placeholder="Ex.: Sala de impressão" />
         </label>
@@ -289,6 +317,8 @@ function ConteudoPatrimonio() {
   const [termos, setTermos] = useState([]);
   const [termoModal, setTermoModal] = useState({ open: false, bem: null, sessao: 0, aGuardar: false });
   const [devolucaoModal, setDevolucaoModal] = useState({ open: false, termo: null, sessao: 0, aGuardar: false });
+  const [levantamentoPatrimonial, setLevantamentoPatrimonial] = useState({ open: false, sessao: 0 });
+  const [fichaManutencao, setFichaManutencao] = useState({ open: false, sessao: 0 });
 
   const recarregar = useCallback(async () => {
     const [lista, listaDeTermos] = await Promise.allSettled([listarBens(), listarTermos()]);
@@ -400,7 +430,7 @@ function ConteudoPatrimonio() {
       if (categoriaAtiva && String(b.categoria || "").trim().toLowerCase() !== categoriaAtiva.toLowerCase()) return false;
       if (estadoFiltro && b.estado !== estadoFiltro) return false;
       if (termo) {
-        const alvo = `${b.codigo || ""} ${b.nome || ""} ${b.categoria || ""} ${b.localizacao || ""}`.toLowerCase();
+        const alvo = `${b.codigo || ""} ${b.nome || ""} ${b.categoria || ""} ${b.localizacao || ""} ${b.unidade_setor || ""}`.toLowerCase();
         if (!alvo.includes(termo)) return false;
       }
       return true;
@@ -609,6 +639,20 @@ function ConteudoPatrimonio() {
           <p className="mt-1 text-xs font-medium text-muted-foreground">Equipamentos, mobiliário e manutenção.</p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLevantamentoPatrimonial((s) => ({ open: true, sessao: s.sessao + 1 }))}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-accent"
+          >
+            <Icon name="fact_check" className="text-base" /> Ficha Geral de Levantamento
+          </button>
+          <button
+            type="button"
+            onClick={() => setFichaManutencao((s) => ({ open: true, sessao: s.sessao + 1 }))}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-accent"
+          >
+            <Icon name="handyman" className="text-base" /> Ficha de Manutenção
+          </button>
           {podeCriar && (
             <Button size="sm" onClick={abrirNovo}>
               <Icon name="add" className="text-base" /> Novo Bem
@@ -815,6 +859,30 @@ function ConteudoPatrimonio() {
         guardando={termoModal.aGuardar}
         onClose={() => setTermoModal((s) => ({ ...s, open: false }))}
         onConfirm={guardarTermo}
+      />
+
+      <FichaGeralLevantamentoModal
+        key={`levantamento-${levantamentoPatrimonial.sessao}`}
+        open={levantamentoPatrimonial.open}
+        onClose={() => setLevantamentoPatrimonial((s) => ({ ...s, open: false }))}
+        bens={bens}
+        org={org}
+      />
+
+      <FichaManutencaoModal
+        key={`ficha-manut-pat-${fichaManutencao.sessao}`}
+        open={fichaManutencao.open}
+        onClose={() => setFichaManutencao((s) => ({ ...s, open: false }))}
+        maquinas={bens.map((b) => ({
+          id: b.id,
+          nome_comum: b.nome,
+          numero_patrimonial: b.codigo,
+          numero_serie: b.numero_serie,
+          localizacao: b.localizacao,
+          manutencao_periodicidade: "",
+          manutencoes: [],
+        }))}
+        org={org}
       />
 
       <InventarioBensModal

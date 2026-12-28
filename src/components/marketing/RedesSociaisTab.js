@@ -62,20 +62,26 @@ export default function RedesSociaisTab() {
   const [detalhe, setDetalhe] = useState(null);
   const [agoraMs, setAgoraMs] = useState(0);
   const [sincronizandoId, setSincronizandoId] = useState(null);
+  const [mostrarAnuladas, setMostrarAnuladas] = useState(false);
 
   const podeCriar = podeAtual("marketing", "criar");
   const podeEditar = podeAtual("marketing", "editar");
 
+  // Busca todas as publicações da organização (por omissão a API esconde as
+  // anuladas). Qualquer 403/500/timeout é mostrado ao utilizador em vez de
+  // deixar a tabela vazia sem explicação.
   const recarregar = useCallback(async () => {
-    const [r, l, c] = await Promise.all([
-      listarPublicacoes().catch(() => []),
-      listarLeads().catch(() => []),
-      listarCampanhas().catch(() => []),
+    const params = mostrarAnuladas ? { incluir_anulados: "1" } : undefined;
+    const [r, l, c] = await Promise.allSettled([
+      listarPublicacoes(params),
+      listarLeads(),
+      listarCampanhas(),
     ]);
-    setItens(Array.isArray(r) ? r : []);
-    setLeads(Array.isArray(l) ? l : []);
-    setCampanhas(Array.isArray(c) ? c : []);
-  }, []);
+    if (r.status === "fulfilled") setItens(Array.isArray(r.value) ? r.value : []);
+    else addToast(r.reason?.response?.data?.erro || "Erro ao carregar as publicações", "error");
+    setLeads(Array.isArray(l.value) ? l.value : []);
+    setCampanhas(Array.isArray(c.value) ? c.value : []);
+  }, [addToast, mostrarAnuladas]);
 
   useEffect(() => {
     let activo = true;
@@ -279,6 +285,15 @@ export default function RedesSociaisTab() {
               <option key={k} value={k}>{v.label}</option>
             ))}
           </select>
+          <label className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs font-medium text-foreground">
+            <input
+              type="checkbox"
+              checked={mostrarAnuladas}
+              onChange={(e) => setMostrarAnuladas(e.target.checked)}
+              className="h-3.5 w-3.5 accent-primary"
+            />
+            Mostrar anuladas
+          </label>
           {(termo || filtroEstado !== "todos" || filtroPlataforma !== "todos" || periodo !== "tudo") && (
             <button
               type="button"
@@ -373,6 +388,11 @@ export default function RedesSociaisTab() {
                       </td>
                       <td className="px-3 py-3 text-center">
                         <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${st.badge}`}>{st.label}</span>
+                        {i.anulado && (
+                          <span className="mt-1 inline-flex items-center rounded-full bg-error/15 px-2.5 py-0.5 text-[11px] font-semibold text-error-ink">
+                            Anulada
+                          </span>
+                        )}
                       </td>
                       <td className="px-3 py-3 text-right text-sm font-semibold tabular-nums text-foreground">
                         {visualizacoes > 0 ? visualizacoes.toLocaleString("pt-AO") : "—"}

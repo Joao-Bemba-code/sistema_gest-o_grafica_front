@@ -22,6 +22,8 @@ import {
 } from "@/components/ui/Ledger";
 import MaquinaModal from "@/components/maquinas/MaquinaModal";
 import RegistarEstadoModal from "@/components/maquinas/RegistarEstadoMaquinaModal";
+import FichaManutencaoModal from "@/components/maquinas/FichaManutencaoModal";
+import MapaManutencaoModal from "@/components/maquinas/MapaManutencaoModal";
 import { listar, remover } from "@/services/maquinas";
 import { listarOrdens } from "@/services/producao";
 import { buscarOrganizacao } from "@/services/configuracoes";
@@ -191,6 +193,8 @@ export default function MaquinasTab({ showHeader = false, registarEstado = false
   const [formMaq, setFormMaq] = useState({ aberto: false, id: null });
   const [historicoMaq, setHistoricoMaq] = useState(null);
   const [estadoModal, setEstadoModal] = useState({ aberto: false, id: null });
+  const [fichaManut, setFichaManut] = useState({ aberto: false, sessao: 0, maquina: null });
+  const [mapaManut, setMapaManut] = useState({ aberto: false, sessao: 0 });
   const [empresa, setEmpresa] = useState({});
   const [filtro, setFiltro] = useState({ campo: "geral", operador: "contem", termo: "" });
   const [filtroEstado, setFiltroEstado] = useState("todos");
@@ -313,8 +317,22 @@ export default function MaquinasTab({ showHeader = false, registarEstado = false
           ))}
           <button
             type="button"
-            onClick={() => gerarRelatorioMaquinas(filtrados, ordens, empresa)}
+            onClick={() => setMapaManut((s) => ({ aberto: true, sessao: s.sessao + 1 }))}
             className={`${pillBase} ${pillInativa} ml-auto`}
+          >
+            <Icon name="build" className="text-sm" /> Mapa de Manutenção
+          </button>
+          <button
+            type="button"
+            onClick={() => setFichaManut((s) => ({ aberto: true, sessao: s.sessao + 1, maquina: null }))}
+            className={`${pillBase} ${pillInativa}`}
+          >
+            <Icon name="handyman" className="text-sm" /> Ficha de Manutenção
+          </button>
+          <button
+            type="button"
+            onClick={() => gerarRelatorioMaquinas(filtrados, ordens, empresa)}
+            className={`${pillBase} ${pillInativa}`}
           >
             <Icon name="picture_as_pdf" className="text-sm" /> Relatório em PDF
           </button>
@@ -406,6 +424,23 @@ export default function MaquinasTab({ showHeader = false, registarEstado = false
           setFormMaq({ aberto: false, id: null });
           carregar();
         }}
+      />
+
+      <FichaManutencaoModal
+        key={`ficha-manut-${fichaManut.sessao}`}
+        open={fichaManut.aberto}
+        maquinas={maquinas}
+        org={empresa}
+        maquinaInicial={fichaManut.maquina}
+        onClose={() => setFichaManut((s) => ({ ...s, aberto: false }))}
+      />
+
+      <MapaManutencaoModal
+        key={`mapa-manut-${mapaManut.sessao}`}
+        open={mapaManut.aberto}
+        maquinas={maquinas}
+        org={empresa}
+        onClose={() => setMapaManut((s) => ({ ...s, aberto: false }))}
       />
 
       {registarEstado && (
