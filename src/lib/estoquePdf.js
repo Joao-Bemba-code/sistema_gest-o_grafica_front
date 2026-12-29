@@ -504,12 +504,53 @@ export async function gerarPedidoPDF(pedido, org = {}) {
   });
   y = doc.lastAutoTable.finalY + 2;
 
-  if (!importacao && Number(pedido.total) > 0) {
+  const cotacaoSelecionada = cotacoes.find((c) => c && (c.selecionada === true || c.selecionada === 1 || c.selecionada === "1")) || null;
+  const fornecedorSelecionado = cotacaoSelecionada
+    ? String(cotacaoSelecionada.fornecedor || cotacaoSelecionada.fornecedor_nome || pedido.fornecedor_nome || "").trim()
+    : "";
+  const valorCotado = cotacaoSelecionada ? Number(cotacaoSelecionada.valor_total) || 0 : 0;
+  const totalItens = Number(pedido.total) || itens.reduce((s, i) => s + i.total, 0);
+
+  if (!importacao && (totalItens > 0 || valorCotado > 0)) {
+    const totalCompra = valorCotado > 0 ? valorCotado : totalItens;
+    doc.setTextColor(17, 17, 17);
+    if (valorCotado > 0 && totalItens > 0 && Math.abs(valorCotado - totalItens) >= 0.005) {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.5);
+      doc.text(`Soma dos itens: ${formatKz(totalItens)}`, MARGEM, y + 3);
+    }
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8);
-    doc.setTextColor(17, 17, 17);
-    doc.text(`TOTAL DA COMPRA: ${formatKz(Number(pedido.total))}`, MARGEM + LARGURA_UTIL, y + 3, { align: "right" });
+    doc.text(
+      `${valorCotado > 0 ? "TOTAL DA COMPRA (COTAÇÃO SELECIONADA)" : "TOTAL DA COMPRA"}: ${formatKz(totalCompra)}`,
+      MARGEM + LARGURA_UTIL,
+      y + 3,
+      { align: "right" }
+    );
     y += 5;
+  }
+
+  // Na secção dos itens fica também visível o fornecedor escolhido no quadro
+  // comparativo e o respectivo preço cotado, para o documento ser coerente.
+  if (!importacao && cotacaoSelecionada) {
+    const partesResumo = [];
+    partesResumo.push(`FORNECEDOR SELECIONADO: ${fornecedorSelecionado || pedido.fornecedor_nome || "—"}`);
+    if (valorCotado > 0) partesResumo.push(`PREÇO COTADO: ${formatKz(valorCotado)}`);
+    if (cotacaoSelecionada.prazo_entrega) partesResumo.push(`PRAZO DE ENTREGA: ${cotacaoSelecionada.prazo_entrega}`);
+    if (cotacaoSelecionada.condicao_pagamento) partesResumo.push(`COND. PAGAMENTO: ${cotacaoSelecionada.condicao_pagamento}`);
+    const textoResumo = partesResumo.join("   |   ");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    const linhasResumo = doc.splitTextToSize(textoResumo, LARGURA_UTIL - 4);
+    const hResumo = linhasResumo.length * 3.4 + 3;
+    doc.setFillColor(236, 236, 236);
+    doc.rect(MARGEM, y, LARGURA_UTIL, hResumo, "F");
+    doc.setDrawColor(17, 17, 17);
+    doc.setLineWidth(0.25);
+    doc.rect(MARGEM, y, LARGURA_UTIL, hResumo, "S");
+    doc.setTextColor(17, 17, 17);
+    doc.text(linhasResumo, MARGEM + 2, y + 4.2);
+    y += hResumo + 2;
   }
 
   // 2. Quadro comparativo de cotações (área de compras).
@@ -556,7 +597,7 @@ export async function gerarPedidoPDF(pedido, org = {}) {
       data: pedido.data_aprovacao ? dataDe(pedido.data_aprovacao) : "",
     },
   ];
-  const boxH = 15;
+  const boxH = 17;
   const colW = LARGURA_UTIL / 3;
   doc.setDrawColor(17, 17, 17);
   doc.setLineWidth(0.25);
@@ -566,18 +607,21 @@ export async function gerarPedidoPDF(pedido, org = {}) {
     doc.rect(x, y, colW, boxH);
     if (a.nome || a.data) {
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(7.5);
-      if (a.nome) doc.text(String(a.nome).slice(0, 42), x + colW / 2, y + 5.2, { align: "center" });
+      doc.setFontSize(7.2);
+      if (a.nome) {
+        const linhasNome = doc.splitTextToSize(String(a.nome), colW - 10).slice(0, 2);
+        doc.text(linhasNome, x + colW / 2, y + 4.8, { align: "center" });
+      }
       if (a.data) {
         doc.setFont("helvetica", "normal");
-        doc.setFontSize(6.8);
-        doc.text(a.data, x + colW - 2, y + 5.2, { align: "right" });
+        doc.setFontSize(6.6);
+        doc.text(a.data, x + colW - 2, y + 4.8, { align: "right" });
       }
     }
-    doc.line(x + 6, y + 8.5, x + colW - 6, y + 8.5);
+    doc.line(x + 6, y + 10.2, x + colW - 6, y + 10.2);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.2);
-    doc.text(a.rotulo, x + colW / 2, y + 12.3, { align: "center" });
+    doc.text(a.rotulo, x + colW / 2, y + 14, { align: "center" });
   });
   y += boxH + 3;
 
