@@ -1,260 +1,267 @@
+import jsPDF from "jspdf";
+import { applyPlugin } from "jspdf-autotable";
 import {
-  criarDocModelo,
-  prepararEmpresa,
-  cabecalhoModelo,
-  bandaSecao,
-  campoRotulo,
-  celulaPreta,
-  grelhaCampos,
-  tabelaPreta,
-  blocoAssinaturas,
-  finalizarModelo,
-  CINZA_FUNDO,
-} from "@/lib/fichaModeloComercialPdf";
+  COR_MARCA_TEXTO,
+  COR_MARCA_FUNDO,
+  COR_MARCA_CINZA,
+  COR_MARCA_PRINCIPAL,
+  COR_MARCA_SECUNDARIO,
+  formatKz,
+  formatarData,
+  TEMA_TABELA_MARCA,
+  desenharCabecalhoMarca,
+  desenharMarcaDeAgua,
+  tituloSecaoMarca,
+  caixaClienteMarca,
+  caixaTotaisMarca,
+  caixaBancariaMarca,
+  assinaturaMarca,
+} from "@/lib/pdfEstilo";
+applyPlugin(jsPDF);
 
-// Modelo oficial UN03-COM-F03/2026 — Ficha de Orçamento Detalhado e Análise de
-// Margem (Módulo Comercial). Reproduz a página 3 do modelo
-// "Fichas_6_Submenus_Modulo_Comercial".
+const MARGEM = 14;
 
 const OPCOES_PADRAO = {
   mostrarQtd: true,
   mostrarPrecoUnit: true,
   mostrarTotalItem: true,
+  mostrarMateriais: true,
+  mostrarMob: true,
+  mostrarPrazo: true,
+  mostrarDuracao: true,
+  mostrarValorHora: true,
+  mostrarTotalServico: true,
 };
 
 function juntarOpcoes(opcoes) {
   return { ...OPCOES_PADRAO, ...(opcoes || {}) };
 }
 
-function estadoOrcamento(estado) {
-  return String(estado || "Pendente").replace(/_/g, " ").toUpperCase();
-}
-
-// Número no formato angolano, sem o sufixo "Kz" (as células já têm "Kz" no cabeçalho).
-function numKz(valor) {
-  const n = Number(valor || 0);
-  return n.toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function pct(valor) {
-  const n = Number(valor || 0);
-  return `${n.toLocaleString("pt-PT", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+function desenharObservacoes(doc, texto, x, y, w) {
+  if (!texto) return y;
+  doc.setFontSize(8.5);
+  doc.setFont("helvetica", "italic");
+  doc.setTextColor(...COR_MARCA_TEXTO);
+  const obs = doc.splitTextToSize(texto, w);
+  doc.text(`Observações: ${obs[0]}`, x, y);
+  y += 5;
+  for (let i = 1; i < obs.length; i++) {
+    doc.text(obs[i], x + 10, y);
+    y += 4.5;
+  }
+  return y;
 }
 
 export default async function gerarOrcamentoPdf(orcamento, empresa = {}, opcoesEntrada) {
   const opcoes = juntarOpcoes(opcoesEntrada);
-  const doc = criarDocModelo();
-  const org = await prepararEmpresa(empresa);
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const pw = doc.internal.pageSize.getWidth();
+  const ph = doc.internal.pageSize.getHeight();
   const cli = orcamento.cliente || {};
   const itens = orcamento.itens || [];
   const servicos = orcamento.servicos || [];
-  const modelo = "UN03-COM-F03/2026";
-  const registo = orcamento.numero || (orcamento.id ? `ORC-${orcamento.id}` : "—");
-  const estado = estadoOrcamento(orcamento.estado);
+  const specs = orcamento.especificacao || {};
 
-  let y = cabecalhoModelo(doc, org, {
-    submenu: "03/06: Orçamento",
-    modelo,
-    registo,
-    estado,
-    titulo: "Ficha de Orçamento Detalhado e Análise de Margem",
-    descricao:
-      "Discriminação quantitativa de preços em Kwanzas (Kz), enquadramento fiscal e controlo interno de rentabilidade.",
+  const { logo } = await desenharCabecalhoMarca(doc, {
+    titulo: "ORÇAMENTO",
+    empresa,
+    direitos: [
+      `Nº: ${orcamento.numero || "—"}`,
+      `Emissão: ${formatarData(orcamento.data)}`,
+      orcamento.validade ? `Validade: ${orcamento.validade} dias` : null,
+    ].filter(Boolean),
   });
+  desenharMarcaDeAgua(doc, logo);
 
-  // 1. Referência do orçamento
-  y = bandaSecao(doc, 1, "Referência do Orçamento", y);
-  const ivaPct = Number(orcamento.iva) || 0;
-  const regime =
-    orcamento.regime_fiscal ||
-    orcamento.regimeFiscal ||
-    (ivaPct > 0 ? `IVA (${ivaPct}%)` : "Regime Simplificado / Geral AGT");
-  const propostaNum = orcamento.proposta?.numero || orcamento.proposta_numero || "—";
-  const faixa = orcamento.faixa_operacional || orcamento.faixaOperacional || "—";
-  y = grelhaCampos(
-    doc,
-    y,
-    [
-      [
-        campoRotulo("N.º Orçamento:"),
-        registo,
-        campoRotulo("Proposta Vinculada:"),
-        propostaNum,
-      ],
-      [
-        campoRotulo("Entidade Cliente:"),
-        cli.nome || cli.empresa || "—",
-        campoRotulo("Regime Fiscal:"),
-        regime,
-      ],
-      [
-        campoRotulo("Faixa Operacional:"),
-        faixa,
-        campoRotulo("Estado Aprovação:"),
-        celulaPreta(estado),
-      ],
-    ],
-    { 0: { cellWidth: 36 }, 1: { cellWidth: 46 }, 2: { cellWidth: 38 }, 3: { cellWidth: "auto" } }
-  );
+  let y = 50;
 
-  // 2. Mapa de quantidades e preços ao cliente
-  y = bandaSecao(doc, 2, "Mapa de Quantidades e Preços ao Cliente", y);
-  const cols = ["item", "desc", "unid"];
-  if (opcoes.mostrarQtd) cols.push("qtd");
-  if (opcoes.mostrarPrecoUnit) cols.push("preco");
-  cols.push("total");
-  const head = cols.map((c) => {
-    if (c === "item") return "Item";
-    if (c === "desc") return "Descrição do Produto / Serviço";
-    if (c === "unid") return "Unid.";
-    if (c === "qtd") return "Qtd.";
-    if (c === "preco") return "Preço Unit. (Kz)";
-    return "Total (Kz)";
-  });
-  const nCols = head.length;
+  // ===== Cliente =====
+  y += caixaClienteMarca(doc, MARGEM, y, pw - 28, cli) + 8;
 
+  // ===== Especificação Técnica =====
+  const specEntradas = Object.entries(specs).filter(([k, v]) => k && v && k !== "produto");
+  if (specEntradas.length > 0) {
+    const hSpec = 8 + specEntradas.length * 5.5 + 4;
+    doc.setFillColor(...COR_MARCA_FUNDO);
+    doc.roundedRect(MARGEM, y, pw - 28, hSpec, 2.5, 2.5, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.8);
+    doc.setTextColor(...COR_MARCA_PRINCIPAL);
+    doc.text("ESPECIFICAÇÃO TÉCNICA", 20, y + 7);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(...COR_MARCA_TEXTO);
+    specEntradas.forEach(([k, v], i) => {
+      const texto = doc.splitTextToSize(`${k}: ${v}`, pw - 40);
+      doc.text(texto[0], 20, y + 12.5 + i * 5.5);
+    });
+    y += hSpec + 6;
+  }
+
+  // ===== Itens / Produtos =====
+  if (itens.length > 0) {
+    y = tituloSecaoMarca(doc, "Artigos / Produtos", MARGEM, y) + 2;
+    const headItens = ["Artigo/Produto"];
+    const colunasItens = [];
+    if (opcoes.mostrarQtd) { headItens.push("Qtd"); colunasItens.push("qtd"); }
+    if (opcoes.mostrarPrecoUnit) { headItens.push("Preço Unit."); colunasItens.push("preco"); }
+    if (opcoes.mostrarTotalItem) { headItens.push("Total"); colunasItens.push("total"); }
+    const bodyItens = itens.map((it) => headItens.map((_, ci) => {
+      const chave = colunasItens[ci - 1] || "";
+      if (chave === "qtd") return String(it.quantidade);
+      if (chave === "preco") return formatKz(it.valorUnitario);
+      if (chave === "total") return formatKz(it.total);
+      return it.descricao || "";
+    }));
+    doc.autoTable({
+      startY: y,
+      head: [headItens],
+      body: bodyItens,
+      ...TEMA_TABELA_MARCA,
+      columnStyles: colunasItens.reduce((acc, c, i) => {
+        if (c === "qtd") acc[i + 1] = { halign: "center" };
+        else if (c === "preco") acc[i + 1] = { halign: "right" };
+        else if (c === "total") acc[i + 1] = { halign: "right", fontStyle: "bold", textColor: COR_MARCA_SECUNDARIO };
+        return acc;
+      }, {}),
+    });
+    y = doc.lastAutoTable.finalY + 6;
+
+    const itensComMaterial = itens.filter((it) => (it.materiais || []).length > 0);
+    if (itensComMaterial.length > 0 && opcoes.mostrarMateriais) {
+      y = tituloSecaoMarca(doc, "Materiais", MARGEM, y) + 2;
+      const materialRows = [];
+      itensComMaterial.forEach((it) => {
+        const fator = Number(it.quantidade) || 1;
+        (it.materiais || []).forEach((m) => {
+          const qtdTotal = Number((Number(m.quantidade || 0) * fator).toFixed(2));
+          const custoTotal = Number((Number(m.custo_total || 0) * fator).toFixed(2));
+          materialRows.push([it.descricao, m.descricao || "", `${qtdTotal} ${m.unidade || "un"}`, formatKz(m.custo_unit), formatKz(custoTotal)]);
+        });
+      });
+      doc.autoTable({
+        startY: y,
+        head: [["Produto", "Material", "Qtd", "Valor Unit.", "Total"]],
+        body: materialRows,
+        ...TEMA_TABELA_MARCA,
+        headStyles: { ...TEMA_TABELA_MARCA.headStyles, fillColor: COR_MARCA_FUNDO, textColor: COR_MARCA_PRINCIPAL, fontSize: 7 },
+        bodyStyles: { fontSize: 7.2 },
+        columnStyles: { 0: { fontStyle: "bold" }, 2: { halign: "center" }, 3: { halign: "right" }, 4: { halign: "right", fontStyle: "bold" } },
+      });
+      y = doc.lastAutoTable.finalY + 6;
+    }
+  }
+
+  // ===== Serviços =====
+  if (servicos.length > 0) {
+    y = tituloSecaoMarca(doc, "Serviços", MARGEM, y) + 2;
+    const headServicos = ["Descrição"];
+    const colunasServicos = [];
+    if (opcoes.mostrarMob) { headServicos.push("Trabalhadores"); colunasServicos.push("mob"); }
+    if (opcoes.mostrarPrazo) { headServicos.push("Prazo"); colunasServicos.push("prazo"); }
+    if (opcoes.mostrarDuracao) { headServicos.push("Duração"); colunasServicos.push("duracao"); }
+    if (opcoes.mostrarValorHora) { headServicos.push("Val./Hora"); colunasServicos.push("valorHora"); }
+    if (opcoes.mostrarTotalServico) { headServicos.push("Total"); colunasServicos.push("total"); }
+    const bodyServicos = servicos.map((sv) => {
+      const unidade = sv.prazoUnidade || sv.prazo_unidade || "dias";
+      const prazoLabel = unidade === "horas" ? "hora" : unidade === "minutos" ? "minuto" : "dia";
+      const plural = Number(sv.prazoExecucao) !== 1;
+      return headServicos.map((_, ci) => {
+        const chave = colunasServicos[ci - 1] || "";
+        if (chave === "mob") return String(sv.mob || 1);
+        if (chave === "prazo") return `${sv.prazoExecucao || 1} ${prazoLabel}${plural ? "s" : ""}`;
+        if (chave === "duracao") return `${sv.duracaoHoras || 8}h`;
+        if (chave === "valorHora") return formatKz(sv.valorHora);
+        if (chave === "total") return formatKz(sv.total);
+        return sv.descricao || "";
+      });
+    });
+    doc.autoTable({
+      startY: y,
+      head: [headServicos],
+      body: bodyServicos,
+      ...TEMA_TABELA_MARCA,
+      headStyles: { ...TEMA_TABELA_MARCA.headStyles, fillColor: COR_MARCA_FUNDO, textColor: COR_MARCA_PRINCIPAL },
+      columnStyles: colunasServicos.reduce((acc, c, i) => {
+        if (c === "mob" || c === "prazo" || c === "duracao") acc[i + 1] = { halign: "center" };
+        else if (c === "valorHora") acc[i + 1] = { halign: "right" };
+        else if (c === "total") acc[i + 1] = { halign: "right", fontStyle: "bold", textColor: COR_MARCA_SECUNDARIO };
+        return acc;
+      }, {}),
+    });
+    y = doc.lastAutoTable.finalY + 6;
+  }
+
+  // ===== Totais =====
   const subtotalItens = itens.reduce((s, it) => s + (Number(it.total) || 0), 0);
   const subtotalServicos = servicos.reduce((s, sv) => s + (Number(sv.total) || 0), 0);
-  const subtotal = Number(orcamento.subtotal) || subtotalItens + subtotalServicos;
+  const subtotal = orcamento.subtotal || (subtotalItens + subtotalServicos);
   const desconto = Number(orcamento.desconto) || 0;
   const totalPosDesconto = subtotal - desconto;
-  const valorIva = Number(orcamento.valorIva) || (totalPosDesconto * ivaPct) / 100;
-  const total = Number(orcamento.total) || totalPosDesconto + valorIva;
+  const ivaPct = Number(orcamento.iva) || 0;
+  const valorIva = Number(orcamento.valorIva) || (totalPosDesconto * ivaPct / 100);
+  const total = orcamento.total || (totalPosDesconto + valorIva);
 
-  const body = [];
-  const linhaItem = (numero, descricao, unidade, qtd, preco, totalItem) =>
-    cols.map((c) => {
-      if (c === "item") return numero;
-      if (c === "desc") return descricao;
-      if (c === "unid") return unidade;
-      if (c === "qtd") return qtd;
-      if (c === "preco") return preco;
-      return opcoes.mostrarTotalItem ? totalItem : "—";
+  const linhasTotais = [];
+  if (itens.length > 0) linhasTotais.push({ label: "Subtotal Itens", value: formatKz(subtotalItens) });
+  if (servicos.length > 0) linhasTotais.push({ label: "Subtotal Serviços", value: formatKz(subtotalServicos) });
+  linhasTotais.push({ label: "Subtotal", value: formatKz(subtotal), bold: true });
+  if (desconto > 0) linhasTotais.push({ label: "Desconto", value: `-${formatKz(desconto)}` });
+  if (ivaPct > 0) linhasTotais.push({ label: `IVA (${ivaPct}%)`, value: formatKz(valorIva), bold: true });
+  const hTotais = caixaTotaisMarca(doc, pw - 92, y, 78, {
+    linhas: linhasTotais,
+    totalLabel: "TOTAL:",
+    total: formatKz(total),
+  });
+  y += hTotais + 6;
+
+  // ===== Condições Gerais =====
+  const infoExtra = [];
+  if (orcamento.prazoExecucao) infoExtra.push({ label: "Prazo de Execução", value: orcamento.prazoExecucao });
+  if (orcamento.condicoesPagamento) infoExtra.push({ label: "Condições de Pagamento", value: orcamento.condicoesPagamento });
+  if (infoExtra.length > 0) {
+    const hCond = 8 + infoExtra.length * 6 + 4;
+    doc.setFillColor(...COR_MARCA_FUNDO);
+    doc.roundedRect(MARGEM, y, pw - 28, hCond, 2.5, 2.5, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.8);
+    doc.setTextColor(...COR_MARCA_PRINCIPAL);
+    doc.text("CONDIÇÕES GERAIS", 20, y + 7);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(...COR_MARCA_TEXTO);
+    infoExtra.forEach((item, i) => {
+      doc.text(`${item.label}: ${item.value}`, 20, y + 12.5 + i * 6);
     });
-
-  itens.forEach((it, i) => {
-    body.push(
-      linhaItem(
-        String(i + 1).padStart(2, "0"),
-        it.descricao || it.nome || "—",
-        it.unidade || "Un.",
-        String(it.quantidade ?? "—"),
-        numKz(it.valorUnitario ?? it.preco_unit),
-        numKz(it.total)
-      )
-    );
-  });
-  servicos.forEach((sv, idx) => {
-    body.push(
-      linhaItem(
-        String(itens.length + idx + 1).padStart(2, "0"),
-        sv.descricao || "—",
-        "Sv.",
-        "1",
-        numKz(sv.total),
-        numKz(sv.total)
-      )
-    );
-  });
-  if (!itens.length && !servicos.length) {
-    body.push(head.map(() => "—"));
+    y += hCond + 6;
   }
 
-  const span = nCols - 1;
-  const linhaTotal = (rotulo, valor, { negrito = false, fundo = false } = {}) => {
-    const estilo = {
-      halign: "right",
-      fontStyle: negrito ? "bold" : "normal",
-      ...(fundo ? { fillColor: CINZA_FUNDO } : {}),
-    };
-    return [
-      { content: rotulo, colSpan: span, styles: estilo },
-      { content: valor, styles: { ...estilo, halign: "right" } },
-    ];
-  };
-  body.push(linhaTotal("SUBTOTAL ILÍQUIDO (KZ):", numKz(subtotal), { negrito: true }));
-  if (desconto > 0) {
-    body.push(linhaTotal("Desconto Comercial:", numKz(desconto)));
-  }
-  body.push(
-    linhaTotal("Imposto / Retenção na Fonte (conforme enquadramento institucional):", numKz(valorIva))
-  );
-  body.push(
-    linhaTotal("VALOR GLOBAL DO ORÇAMENTO (KZ):", `${numKz(total)} Kz`, {
-      negrito: true,
-      fundo: true,
-    })
-  );
+  // ===== Observações =====
+  y = desenharObservacoes(doc, orcamento.observacoes, MARGEM, y, pw - 28) + (orcamento.observacoes ? 5 : 0);
 
-  const columnStyles = {};
-  cols.forEach((c, i) => {
-    if (c === "item") columnStyles[i] = { cellWidth: 12, halign: "center" };
-    if (c === "desc") columnStyles[i] = { cellWidth: "auto" };
-    if (c === "unid") columnStyles[i] = { cellWidth: 13, halign: "center" };
-    if (c === "qtd") columnStyles[i] = { cellWidth: 12, halign: "center" };
-    if (c === "preco") columnStyles[i] = { cellWidth: 28, halign: "right" };
-    if (c === "total") columnStyles[i] = { cellWidth: 28, halign: "right" };
-  });
-  y = tabelaPreta(doc, y, head, body, columnStyles);
+  // ===== Dados Bancários =====
+  const hBanco = caixaBancariaMarca(doc, MARGEM, y, pw - 28, empresa);
+  y += hBanco + 8;
 
-  // 3. Painel interno de controlo de custos e tesouraria
-  y = bandaSecao(
-    doc,
-    3,
-    "Painel Interno de Controlo de Custos e Tesouraria (Uso Exclusivo Kamatambu)",
-    y
-  );
-  let custoCalculado = 0;
-  let qtdTotal = 0;
-  itens.forEach((it) => {
-    const qtd = Number(it.quantidade) || 0;
-    qtdTotal += qtd;
-    const custoUnit = (it.materiais || []).reduce((s, m) => {
-      const totalMaterial =
-        Number(m.custo_total) || (Number(m.quantidade) || 0) * (Number(m.custo_unit) || 0);
-      return s + totalMaterial;
-    }, 0);
-    custoCalculado += custoUnit * (qtd || 1);
-  });
-  const custoDireto = Number(orcamento.custo_direto) || custoCalculado;
-  const custoUnitario = custoDireto / (qtdTotal || 1);
-  const margem = subtotal - custoDireto;
-  const margemPct = subtotal ? (margem / subtotal) * 100 : 0;
-  const sinalPct = Number(orcamento.sinal_percentual ?? orcamento.sinalPercentual ?? 55);
-  const saldoPct = 100 - sinalPct;
-  const sinal = (total * sinalPct) / 100;
-  const saldo = total - sinal;
+  // ===== Assinaturas =====
+  const yAssin = Math.max(y + 2, ph - 62);
+  assinaturaMarca(doc, yAssin);
+  y = Math.max(yAssin + 11, ph - 46);
 
-  const negrito = (valor) => ({ content: valor, styles: { fontStyle: "bold" } });
-  y = grelhaCampos(
-    doc,
-    y,
-    [
-      [
-        campoRotulo("Custo Direto Estimado:"),
-        `${numKz(custoDireto)} Kz (${numKz(custoUnitario)} Kz/un.)`,
-        campoRotulo("Margem Bruta Prevista:"),
-        negrito(`${numKz(margem)} Kz (${pct(margemPct)})`),
-      ],
-      [
-        campoRotulo(`Sinal Exigido (${sinalPct}%):`),
-        negrito(`${numKz(sinal)} Kz`),
-        campoRotulo(`Saldo na Entrega (${saldoPct}%):`),
-        `${numKz(saldo)} Kz`,
-      ],
-    ],
-    { 0: { cellWidth: 36 }, 1: { cellWidth: 46 }, 2: { cellWidth: 38 }, 3: { cellWidth: "auto" } }
-  );
+  // ===== Agradecimento =====
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10.5);
+  doc.setTextColor(...COR_MARCA_PRINCIPAL);
+  doc.text("Obrigado pela sua preferência!", pw / 2, y + 8, { align: "center" });
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7.5);
+  doc.setTextColor(...COR_MARCA_CINZA);
+  doc.text(`${(empresa.nome || "KAMGEST").toUpperCase()}   ·   ${empresa.email || "—"}   ·   ${empresa.telefone || "—"}`, pw / 2, y + 14, { align: "center" });
 
-  const responsavel = orcamento.responsavel || orcamento.responsavel_comercial || "—";
-  const responsavelCustos = orcamento.responsavel_custos || orcamento.responsavelCustos || "—";
-  y = blocoAssinaturas(doc, y, [
-    { nome: responsavel, papel: "Orçamentista / Comercial" },
-    { nome: responsavelCustos, papel: "Custos Oficina (UN-01)" },
-    { nome: "Gabriel Mbangui", papel: "Autorização Gerência" },
-  ]);
-  void y;
+  // ===== Rodapé =====
+  doc.setFontSize(7);
+  doc.setTextColor(...COR_MARCA_CINZA);
+  doc.text(`Documento gerado por KAMGEST em ${formatarData(new Date())}`, pw / 2, ph - 9, { align: "center" });
 
-  finalizarModelo(doc, org, { submenu: "03/06: Orçamento", modelo, registo, estado });
   doc.save(`Orcamento_${orcamento.numero || orcamento.id || "documento"}.pdf`);
 }

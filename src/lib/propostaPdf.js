@@ -1,180 +1,239 @@
-import { classificarTipoProposta } from "@/services/propostas";
+import jsPDF from "jspdf";
+import { classificarTipoProposta, rotuloTipoProposta } from "@/services/propostas";
 import {
-  criarDocModelo,
-  prepararEmpresa,
-  cabecalhoModelo,
-  bandaSecao,
-  campoRotulo,
-  celulaPreta,
-  grelhaCampos,
-  tabelaPreta,
-  caixaEtiqueta,
-  blocoAssinaturas,
-  finalizarModelo,
-  dataPT,
-  kz,
-} from "@/lib/fichaModeloComercialPdf";
-
-// Modelo oficial UN03-COM-F02/2026 — Ficha de Proposta Técnica e Comercial
-// (Módulo Comercial). Reproduz a página 2 do modelo
-// "Fichas_6_Submenus_Modulo_Comercial".
+  COR_MARCA_PRINCIPAL,
+  COR_MARCA_SECUNDARIO,
+  COR_MARCA_TEXTO,
+  COR_MARCA_FUNDO,
+  COR_MARCA_CINZA,
+  COR_MARCA_LINHA,
+  MARGEM_MARCA,
+  desenharCabecalhoMarca,
+  desenharMarcaDeAgua,
+  tituloSecaoMarca,
+  caixaClienteMarca,
+  assinaturaMarca,
+} from "@/lib/pdfEstilo";
 
 const ROTULO_UNIDADE = {
   "UN-01": "UN-01 · Artes Gráficas",
   "UN-02": "UN-02 · Formação Profissional",
   "UN-03": "UN-03 · Solução Digital",
-  "UN-04": "UN-04",
 };
 
-function estadoProposta(estado) {
-  return String(estado || "Rascunho").replace(/_/g, " ").toUpperCase();
+function formatarData(valor) {
+  if (!valor) return "—";
+  const d = new Date(valor);
+  return isNaN(d.getTime()) ? "—" : d.toLocaleDateString("pt-PT");
+}
+
+function escreverParagrafo(doc, texto, x, y, largura, ph, opcoes = {}) {
+  const {
+    tamanho = 9.5,
+    estilo = "normal",
+    cor = COR_MARCA_TEXTO,
+    alturaLinha = 4.8,
+  } = opcoes;
+  doc.setFont("helvetica", estilo);
+  doc.setFontSize(tamanho);
+  doc.setTextColor(...cor);
+  const linhas = doc.splitTextToSize(String(texto || ""), largura);
+  for (const linha of linhas) {
+    if (y > ph - 40) {
+      doc.addPage();
+      y = 24;
+    }
+    doc.text(linha, x, y);
+    y += alturaLinha;
+  }
+  return y;
+}
+
+// Tabela rótulo/valor usada nas secções de dados.
+function tabelaRotuloValor(doc, linhas, x, y, largura, ph) {
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  for (const [rotulo, valor] of linhas) {
+    if (y > ph - 45) {
+      doc.addPage();
+      y = 24;
+    }
+    doc.setTextColor(...COR_MARCA_SECUNDARIO);
+    doc.text(rotulo, x + 9, y);
+    doc.setTextColor(...COR_MARCA_TEXTO);
+    doc.setFont("helvetica", "bold");
+    doc.text(doc.splitTextToSize(String(valor || "—"), largura - 69)[0] || "—", x + 61, y);
+    doc.setFont("helvetica", "normal");
+    y += 6;
+  }
+  return y + 3;
 }
 
 export default async function gerarPropostaPdf(proposta, empresa = {}) {
-  const doc = criarDocModelo();
-  const org = await prepararEmpresa(empresa);
-  const cli = proposta.cliente || {};
-  const modelo = "UN03-COM-F02/2026";
-  const registo = proposta.numero || (proposta.id ? `PROP-${proposta.id}` : "—");
-  const estado = estadoProposta(proposta.estado);
-  const unidade = ROTULO_UNIDADE[proposta.unidade] || proposta.unidade || "—";
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const pw = doc.internal.pageSize.getWidth();
+  const ph = doc.internal.pageSize.getHeight();
+  const largura = pw - MARGEM_MARCA * 2;
+
+  const validade = proposta.validade
+    ? `${proposta.validade} dias${proposta.validade_data ? ` (até ${formatarData(proposta.validade_data)})` : ""}`
+    : "—";
+  const criadaEm = formatarData(proposta.criada_em || proposta.data_envio);
+
+  // O tipo decide o que entra no PDF: Técnica não leva valores, Financeira não
+  // leva especificação técnica. Tipos livres de propostas antigas levam tudo.
   const grupoTipo = classificarTipoProposta(proposta.tipo);
   const mostrarTecnico = grupoTipo !== "financeira";
   const mostrarFinanceiro = grupoTipo !== "tecnica";
-  const produtos = Array.isArray(proposta.produtos) && proposta.produtos.length
-    ? proposta.produtos.filter((pr) => pr && String(pr.nome || "").trim())
+
+  const { yInicio, logo } = await desenharCabecalhoMarca(doc, {
+    titulo: "Proposta",
+    empresa,
+    direitos: [
+      proposta.numero || "",
+      `Data: ${criadaEm}`,
+      `Validade: ${validade}`,
+    ],
+  });
+  desenharMarcaDeAgua(doc, logo);
+
+  let y = yInicio;
+  const cli = proposta.cliente || {};
+  y += caixaClienteMarca(doc, MARGEM_MARCA, y, largura, {
+    nome: cli.nome || "—",
+    empresa: cli.empresa || "",
+    nif: cli.nif || "",
+    telefone: cli.telefone || "",
+    whatsapp: cli.whatsapp || "",
+    pessoa_telefone: cli.pessoa_telefone || "",
+    email: cli.email || "",
+    endereco: cli.endereco || "",
+  }) + 8;
+
+  // Dados da proposta
+  tituloSecaoMarca(doc, "Dados da proposta", MARGEM_MARCA, y);
+  y += 6;
+  const dados = [
+    ["Unidade de negócio", ROTULO_UNIDADE[proposta.unidade] || proposta.unidade || "—"],
+    ["Versão", proposta.versao || "—"],
+    ["Tipo", rotuloTipoProposta(proposta.tipo) || "—"],
+    ["Origem", proposta.origem || "—"],
+    ...(mostrarFinanceiro
+      ? [
+          ["Valor proposto", Number(proposta.valor) ? `Kz ${Number(proposta.valor).toLocaleString("pt-AO")}` : "—"],
+          ["Validade", validade],
+        ]
+      : []),
+    ["Responsável", proposta.responsavel_comercial || proposta.responsavel || "—"],
+  ];
+  y = tabelaRotuloValor(doc, dados, MARGEM_MARCA, y, largura, ph);
+
+  // Objecto
+  tituloSecaoMarca(doc, "Objecto", MARGEM_MARCA, y);
+  y += 5;
+  y = escreverParagrafo(doc, proposta.objecto || "—", MARGEM_MARCA, y, largura, ph, {
+    tamanho: 11.5,
+    estilo: "bold",
+    cor: COR_MARCA_PRINCIPAL,
+    alturaLinha: 5.6,
+  });
+  y += 4;
+
+  // Descrição
+  tituloSecaoMarca(doc, "Descrição", MARGEM_MARCA, y);
+  y += 5;
+  if (proposta.descricao) {
+    y = escreverParagrafo(doc, proposta.descricao, MARGEM_MARCA, y, largura, ph);
+  } else {
+    y = escreverParagrafo(doc, "Sem descrição detalhada.", MARGEM_MARCA, y, largura, ph, {
+      estilo: "italic",
+      cor: COR_MARCA_CINZA,
+    });
+  }
+  y += 6;
+
+  // Especificação
+  const produtosProposta = Array.isArray(proposta.produtos) && proposta.produtos.length
+    ? proposta.produtos.filter((pr) => pr && pr.nome)
     : proposta.produto
       ? [{ nome: proposta.produto, quantidade: proposta.quantidade || "" }]
       : [];
+  const especificacao = [
+    ["Família", proposta.familia],
+    ["Formato", proposta.formato],
+    ["Cores", proposta.cores],
+    ["Acabamento", proposta.acabamento],
+    ...produtosProposta.map((pr) => ["Produto", pr.quantidade ? `${pr.nome} — ${pr.quantidade}` : pr.nome]),
+  ].filter(([, valor]) => valor);
+  if (mostrarTecnico && especificacao.length) {
+    tituloSecaoMarca(doc, "Especificação", MARGEM_MARCA, y);
+    y += 6;
+    y = tabelaRotuloValor(doc, especificacao, MARGEM_MARCA, y, largura, ph);
+  }
 
-  let y = cabecalhoModelo(doc, org, {
-    submenu: "02/06: Proposta",
-    modelo,
-    registo,
-    estado,
-    titulo: "Ficha de Proposta Técnica e Comercial",
-    descricao:
-      "Escopo técnico comprometido, especificações de produção, entregáveis, prazos (SLA) e condições de adjudicação.",
-  });
+  // Condições de entrega e pagamento
+  const condicoesEntrega = [
+    ["Prazo de execução", proposta.prazo_execucao],
+    ["Prazo de entrega", proposta.prazo_entrega],
+    ["Local de entrega", proposta.local_entrega],
+    ["Condições de entrega", proposta.condicoes_entrega],
+    ...(mostrarFinanceiro ? [["Condições de pagamento", proposta.condicoes_pagamento]] : []),
+  ].filter(([, valor]) => valor);
+  if (condicoesEntrega.length) {
+    tituloSecaoMarca(doc, "Condições de entrega e pagamento", MARGEM_MARCA, y);
+    y += 6;
+    y = tabelaRotuloValor(doc, condicoesEntrega, MARGEM_MARCA, y, largura, ph);
+  }
 
-  // 1. Dados gerais da proposta
-  y = bandaSecao(doc, 1, "Dados Gerais da Proposta", y);
-  const dataEmissao = dataPT(
-    proposta.data_emissao || proposta.criada_em || proposta.data_envio || proposta.createdAt
+  // Observações
+  if (proposta.observacoes) {
+    tituloSecaoMarca(doc, "Observações", MARGEM_MARCA, y);
+    y += 5;
+    y = escreverParagrafo(doc, proposta.observacoes, MARGEM_MARCA, y, largura, ph);
+    y += 4;
+  }
+
+  // Condições
+  doc.setFillColor(...COR_MARCA_FUNDO);
+  const alturaCaixa = 18;
+  if (y + alturaCaixa > ph - 45) {
+    doc.addPage();
+    y = 24;
+  }
+  doc.roundedRect(MARGEM_MARCA, y, largura, alturaCaixa, 2.5, 2.5, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.8);
+  doc.setTextColor(...COR_MARCA_PRINCIPAL);
+  doc.text("CONDIÇÕES", MARGEM_MARCA + 5, y + 6);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.4);
+  doc.setTextColor(...COR_MARCA_TEXTO);
+  doc.text(
+    `A presente proposta é válida por ${proposta.validade || 0} dias a contar da data de emissão.`,
+    MARGEM_MARCA + 5,
+    y + 12
   );
-  const dataValidade = [dataEmissao, proposta.validade ? `Validade: ${proposta.validade} dias` : null]
-    .filter((v) => v && v !== "—")
-    .join(" (");
-  const textoEmissao = dataValidade ? (proposta.validade ? `${dataValidade})` : dataValidade) : "—";
-  const nifCodigo = [cli.nif || "—", cli.codigo || "—"].join(" / ");
-  y = grelhaCampos(
-    doc,
-    y,
-    [
-      [
-        campoRotulo("N.º Proposta:"),
-        registo,
-        campoRotulo("Data de Emissão:"),
-        textoEmissao,
-      ],
-      [
-        campoRotulo("Entidade Cliente:"),
-        cli.nome || cli.empresa || "—",
-        campoRotulo("NIF / Código Cliente:"),
-        nifCodigo,
-      ],
-      [
-        campoRotulo("Unidade Executora:"),
-        unidade,
-        campoRotulo("Estado no Sistema:"),
-        celulaPreta(estado),
-      ],
-    ],
-    { 0: { cellWidth: 36 }, 1: { cellWidth: 46 }, 2: { cellWidth: 37 }, 3: { cellWidth: "auto" } }
-  );
+  y += alturaCaixa + 10;
 
-  // 2. Objeto e especificações técnicas comprometidas
-  y = bandaSecao(doc, 2, "Objeto e Especificações Técnicas Comprometidas", y);
-  y = caixaEtiqueta(doc, y, "Objeto:", proposta.objecto || "—");
-  if (mostrarTecnico) {
-    const garantia = proposta.garantia || proposta.controlo_qualidade || "—";
-    const linhas = [];
-    if (produtos.length) {
-      linhas.push([
-        "Produto / Serviço",
-        produtos.map((pr) => (pr.quantidade ? `${pr.nome} — ${pr.quantidade}` : pr.nome)).join("; "),
-        garantia,
-      ]);
-    }
-    if (proposta.familia) linhas.push(["Família", proposta.familia, garantia]);
-    if (proposta.formato) linhas.push(["Formato", proposta.formato, garantia]);
-    if (proposta.suporte) linhas.push(["Suporte", proposta.suporte, garantia]);
-    if (proposta.cores) linhas.push(["Cores", proposta.cores, garantia]);
-    if (proposta.acabamento) linhas.push(["Acabamento", proposta.acabamento, garantia]);
-    if (proposta.descricao) linhas.push(["Descrição", proposta.descricao, garantia]);
-    if (proposta.prazo_execucao) linhas.push(["Prazo de Execução", proposta.prazo_execucao, garantia]);
-    if (proposta.prazo_entrega) linhas.push(["Prazo de Entrega", proposta.prazo_entrega, garantia]);
-    if (proposta.local_entrega) linhas.push(["Local de Entrega", proposta.local_entrega, garantia]);
-    y = tabelaPreta(
-      doc,
-      y,
-      ["Componente", `Especificação Técnica Oficial (${proposta.unidade || "UN-01"})`, "Garantia / Controlo"],
-      linhas,
-      { 0: { cellWidth: 36, fontStyle: "bold" }, 1: { cellWidth: "auto" }, 2: { cellWidth: 50 } }
-    );
+  // Assinaturas
+  const yAssin = Math.max(y + 6, ph - 62);
+  if (yAssin > ph - 40) {
+    doc.addPage();
+    assinaturaMarca(doc, 60);
   } else {
-    y = caixaEtiqueta(doc, y, "Descrição:", proposta.descricao || proposta.objecto || "Sem descrição detalhada.");
+    assinaturaMarca(doc, yAssin);
   }
-  y += 1;
 
-  // 3. Plano de entregas (SLA) e condições de adjudicação
-  y = bandaSecao(doc, 3, "Plano de Entregas (SLA) e Condições de Adjudicação", y);
-  const responsavel = proposta.responsavel_comercial || proposta.responsavel || "—";
-  const fases = [];
-  if (proposta.prazo_execucao) {
-    fases.push(["Fase 01", "Execução do objecto da proposta", proposta.prazo_execucao, responsavel]);
-  }
-  if (proposta.prazo_entrega) {
-    fases.push([
-      proposta.prazo_execucao ? "Fase 02" : "Fase 01",
-      `Entrega${proposta.local_entrega ? ` — ${proposta.local_entrega}` : ""}`,
-      proposta.prazo_entrega,
-      responsavel,
-    ]);
-  }
-  if (mostrarFinanceiro) {
-    fases.push([
-      `Fase ${String(fases.length + 1).padStart(2, "0")}`,
-      "Valor global da proposta",
-      proposta.validade ? `Validade: ${proposta.validade} dias` : "—",
-      mostrarFinanceiro ? kz(proposta.valor) : "—",
-    ]);
-  }
-  if (!fases.length) {
-    fases.push(["Fase 01", "Proposta sem prazos definidos", "—", responsavel]);
-  }
-  y = tabelaPreta(
-    doc,
-    y,
-    ["Fase", "Entregável", "Prazo (SLA)", "Responsável"],
-    fases,
-    { 0: { cellWidth: 20 }, 1: { cellWidth: "auto" }, 2: { cellWidth: 38 }, 3: { cellWidth: 42 } }
+  // Rodapé
+  doc.setDrawColor(...COR_MARCA_LINHA);
+  doc.setFontSize(7);
+  doc.setTextColor(...COR_MARCA_CINZA);
+  doc.text(
+    `${(empresa.nome || "KAMGEST")}   ·   ${empresa.email || "—"}   ·   ${empresa.telefone || "—"}`,
+    pw / 2,
+    ph - 9,
+    { align: "center" }
   );
-  const condicoes = [
-    proposta.condicoes_pagamento ? `Pagamento: ${proposta.condicoes_pagamento}` : null,
-    proposta.condicoes_entrega ? `Entrega: ${proposta.condicoes_entrega}` : null,
-    proposta.observacoes ? `Observações: ${proposta.observacoes}` : null,
-  ].filter(Boolean);
-  y = caixaEtiqueta(doc, y, "Condições Comerciais:", condicoes.join(". ") || "—");
 
-  const nomeTecnico = proposta.responsavel_tecnico || proposta.tecnico || "Equipa Técnica";
-  y = blocoAssinaturas(doc, y, [
-    { nome: responsavel, papel: "Elaborado por (Comercial)" },
-    { nome: nomeTecnico, papel: `Validação Técnica (${proposta.unidade || "UN-01"})` },
-    { nome: "Gabriel Mbangui", papel: "Aprovação Gerência Geral" },
-  ]);
-  void y;
-
-  finalizarModelo(doc, org, { submenu: "02/06: Proposta", modelo, registo, estado });
   doc.save(`Proposta_${proposta.numero || proposta.id || "documento"}.pdf`);
 }
