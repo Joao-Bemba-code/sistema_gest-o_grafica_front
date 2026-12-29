@@ -196,7 +196,7 @@ function preparacaoDoMovimento(mov, requisicao) {
   };
 }
 
-async function gerarRequisicaoPDFLegado(mov, org = {}, requisicao = null) {
+export async function gerarRequisicaoPDF(mov, org = {}, requisicao = null) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pw = doc.internal.pageSize.getWidth();
   const { linhaY } = await desenharCabecalho(doc, org, "Requisição de Material");
@@ -304,7 +304,7 @@ async function gerarRequisicaoPDFLegado(mov, org = {}, requisicao = null) {
 // ============================================================
 // FICHA DE MATERIAL
 // ============================================================
-async function gerarFichaMaterialPDFLegado(mat, org = {}) {
+export async function gerarFichaMaterialPDF(mat, org = {}) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pw = doc.internal.pageSize.getWidth();
   const { linhaY } = await desenharCabecalho(doc, org, "Ficha do Material");
@@ -946,7 +946,7 @@ export async function gerarMapaStockMinimoPDF(materiais = [], opcoes = {}) {
 // ============================================================
 // RELATÓRIO DE STOCK
 // ============================================================
-async function gerarRelatorioStockPDFLegado(materiais = [], categorias = [], org = {}) {
+export async function gerarRelatorioStockPDF(materiais = [], categorias = [], org = {}) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const { yInicio, logo } = await desenharCabecalhoMarca(doc, {
     titulo: "Relatório de Stock",
@@ -1072,7 +1072,7 @@ async function gerarRelatorioStockPDFLegado(materiais = [], categorias = [], org
 // INVENTÁRIO FÍSICO DE STOCK (folha de contagem)
 // Mostra o que o sistema diz, a contagem física e a diferença.
 // ============================================================
-async function gerarInventarioStockPDFLegado(materiais = [], contagens = {}, org = {}) {
+export async function gerarInventarioStockPDF(materiais = [], contagens = {}, org = {}) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const { yInicio, logo } = await desenharCabecalhoMarca(doc, {
     titulo: "Inventário de Stock",
@@ -1671,16 +1671,3 @@ export async function gerarRelatorioMovimentosStockPDF(movimentos = [], org = {}
   doc.save(`Movimentos_Stock_${new Date().toISOString().slice(0, 10)}.pdf`);
 }
 
-// Fichas do Módulo Stock no modelo KAMGEST 1.0 (KSCP-STK-F01 a F06).
-export {
-  gerarRequisicaoPDF,
-  gerarFichaMaterialPDF,
-  gerarRelatorioStockPDF,
-  gerarInventarioStockPDF,
-} from "./stockFichasPdf";
-
-// Funções antigas mantidas apenas como referência (não exportadas).
-void gerarRequisicaoPDFLegado;
-void gerarFichaMaterialPDFLegado;
-void gerarRelatorioStockPDFLegado;
-void gerarInventarioStockPDFLegado;
