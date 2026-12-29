@@ -424,8 +424,13 @@ export default function TesourariaTab({ aba = "movimentos", children, painel }) 
     if (!anularItem) return;
     setDeletando(true);
     try {
-      await anularMovimento(anularItem.id, motivoAnulacao.trim() || undefined);
-      addToast("Movimento anulado com sucesso", "success");
+      const resposta = await anularMovimento(anularItem.id, motivoAnulacao.trim() || undefined);
+      addToast(
+        resposta?.fatura
+          ? `Movimento anulado — pagamento da fatura ${resposta.fatura.numero || ""} revertido`
+          : "Movimento anulado com sucesso",
+        "success"
+      );
       setAnularItem(null);
       setMotivoAnulacao("");
       await Promise.all([carregarResumo(), carregarMovimentos(), carregarContas()]);
@@ -902,7 +907,7 @@ export default function TesourariaTab({ aba = "movimentos", children, painel }) 
               </p>
             </div>
             <p className="text-xs text-muted-foreground">
-              O movimento não é apagado: fica marcado como anulado no histórico e o saldo da conta é reposto. Se estiver ligado a uma fatura, anule a fatura para estornar todos os pagamentos.
+              O movimento não é apagado: fica marcado como anulado no histórico e o saldo da conta é reposto. Se estiver ligado a uma fatura ou encomenda, o pagamento é revertido e o documento volta a aparecer como por pagar.
             </p>
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Motivo (opcional)</label>
