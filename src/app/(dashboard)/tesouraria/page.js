@@ -13,8 +13,6 @@ import AnaliseFaturasTab from "@/components/tesouraria/AnaliseFaturasTab";
 import FacturasAReceberTab from "@/components/tesouraria/FacturasAReceberTab";
 import PagamentosFornecedoresTab from "@/components/tesouraria/PagamentosFornecedoresTab";
 import GestaoFacturacao from "@/app/(dashboard)/faturacao/page";
-import FichasFinancasBar from "@/components/vendas/FichasFinancasBar";
-import FichasTesourariaBar from "@/components/vendas/FichasTesourariaBar";
 import { podeAtual } from "@/lib/permissoes";
 
 const ABAS = [
@@ -61,10 +59,6 @@ function ConteudoTesouraria() {
       <TesourariaTab aba={abaVisivel}>
         {abaVisivel === "financeiro" && (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <FichasFinancasBar />
-              <FichasTesourariaBar />
-            </div>
             <GestaoFacturacao />
           </div>
         )}
