@@ -44,7 +44,7 @@ export default function InventarioBensModal({ open, onClose, bens = [], org = {}
     const termo = busca.trim().toLowerCase();
     const base = bens.filter((b) => {
       if (!termo) return true;
-      return [b.codigo, b.nome, b.categoria, b.localizacao, b.responsavel_guarda]
+      return [b.codigo, b.nome, b.categoria, b.localizacao, b.responsavel_guarda, b.proprietario]
         .join(" ")
         .toLowerCase()
         .includes(termo);

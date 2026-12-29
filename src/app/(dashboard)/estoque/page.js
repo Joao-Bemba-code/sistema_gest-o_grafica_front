@@ -35,12 +35,20 @@ import TransferModal from "@/components/estoque/TransferModal";
 import PerdasDesperdicioModal from "@/components/estoque/PerdasDesperdicioModal";
 import EmptyState from "@/components/estoque/EmptyState";
 import PedidoFormModal from "@/components/estoque/PedidoFormModal";
+import PedidosModal from "@/components/estoque/PedidosModal";
+import PedidoReceberModal from "@/components/estoque/PedidoReceberModal";
 import MapaStockMinimoModal from "@/components/estoque/MapaStockMinimoModal";
 import RequisicoesMaterialModal from "@/components/estoque/RequisicoesMaterialModal";
 import { listar as listarRequisicoes, aprovar as aprovarRequisicao, rejeitar as rejeitarRequisicao } from "@/services/requisicoesMaterial";
 import { familias, normalizarFamilia, normalizarTipoItem, toNum, especificacoesObjeto, tipoChaveDe } from "@/lib/estoque";
-import { gerarFichaMaterialPDF } from "@/lib/estoquePdf";
-import { criar as criarPedido } from "@/services/pedidos";
+import { gerarFichaMaterialPDF, gerarPedidoPDF, gerarOrdemCompraPDF } from "@/lib/estoquePdf";
+import {
+  criar as criarPedido,
+  listar as listarPedidos,
+  enviar as enviarPedido,
+  cancelar as cancelarPedido,
+  receber as receberPedido,
+} from "@/services/pedidos";
 import { remover as removerMaterial } from "@/services/materiais";
 import { podeAtual } from "@/lib/permissoes";
 import { useToast } from "@/components/Toast";
@@ -101,6 +109,13 @@ function ConteudoEstoque() {
   );
   const [novoPedido, setNovoPedido] = useState({ open: false, materialInicial: null, sessao: 0 });
   const [mapaStock, setMapaStock] = useState({ open: false, sessao: 0 });
+  const [pedidosCompra, setPedidosCompra] = useState([]);
+  const [pedidosOpen, setPedidosOpen] = useState(false);
+  const [pedidosCarregando, setPedidosCarregando] = useState(false);
+  const [ocupadoPedidoId, setOcupadoPedidoId] = useState(null);
+  const [pedidoReceber, setPedidoReceber] = useState({ open: false, pedido: null, sessao: 0 });
+  const [cancelarPedidoAlvo, setCancelarPedidoAlvo] = useState(null);
+  const [cancelandoPedido, setCancelandoPedido] = useState(false);
 
   const [filtro, setFiltro] = useState({ campo: "geral", operador: "contem", termo: "" });
   const [categoriaFiltro, setCategoriaFiltro] = useState("");
@@ -350,16 +365,80 @@ function ConteudoEstoque() {
   }, []);
   const fecharNovoPedido = useCallback(() => setNovoPedido((s) => ({ ...s, open: false })), []);
 
+  const recarregarPedidos = useCallback(async () => {
+    setPedidosCarregando(true);
+    try {
+      const lista = await listarPedidos();
+      setPedidosCompra(Array.isArray(lista) ? lista : []);
+    } catch (err) {
+      addToast(err.response?.data?.erro || "Erro ao carregar os pedidos de compra", "error");
+    } finally {
+      setPedidosCarregando(false);
+    }
+  }, [addToast]);
+
+  const abrirPedidos = useCallback(() => {
+    setPedidosOpen(true);
+    recarregarPedidos();
+  }, [recarregarPedidos]);
+
   const confirmarCriacao = useCallback(async (dados) => {
     try {
       await criarPedido(dados);
       addToast("Pedido de compra criado", "success");
+      await recarregarPedidos();
       return true;
     } catch (err) {
       addToast(err.response?.data?.erro || "Erro ao criar pedido", "error");
       return false;
     }
-  }, [addToast]);
+  }, [addToast, recarregarPedidos]);
+
+  const enviarPedidoAcao = useCallback(async (p) => {
+    setOcupadoPedidoId(p.id);
+    try {
+      await enviarPedido(p.id);
+      await recarregarPedidos();
+      addToast(`OC ${p.numero} enviada ao fornecedor — use "Ordem de Compra (fornecedor)" para enviar o PDF`, "success");
+    } catch (err) {
+      addToast(err.response?.data?.erro || "Erro ao enviar ao fornecedor", "error");
+    } finally {
+      setOcupadoPedidoId(null);
+    }
+  }, [recarregarPedidos, addToast]);
+
+  const abrirReceberPedido = useCallback((p) => {
+    setPedidoReceber((s) => ({ open: true, pedido: p, sessao: s.sessao + 1 }));
+  }, []);
+
+  const confirmarReceberPedido = useCallback(async (itens) => {
+    const p = pedidoReceber.pedido;
+    if (!p) return false;
+    try {
+      await receberPedido(p.id, itens);
+      await Promise.all([carregar(), recarregarPedidos()]);
+      addToast(`Entrada da encomenda ${p.numero} registada — stock actualizado`, "success");
+      return true;
+    } catch (err) {
+      addToast(err.response?.data?.erro || "Erro ao registar entrada no stock", "error");
+      return false;
+    }
+  }, [pedidoReceber.pedido, carregar, recarregarPedidos, addToast]);
+
+  const confirmarCancelarPedido = useCallback(async () => {
+    if (!cancelarPedidoAlvo) return;
+    setCancelandoPedido(true);
+    try {
+      await cancelarPedido(cancelarPedidoAlvo.id);
+      await recarregarPedidos();
+      addToast(`Pedido ${cancelarPedidoAlvo.numero} anulado`, "success");
+      setCancelarPedidoAlvo(null);
+    } catch (err) {
+      addToast(err.response?.data?.erro || "Erro ao anular o pedido", "error");
+    } finally {
+      setCancelandoPedido(false);
+    }
+  }, [cancelarPedidoAlvo, recarregarPedidos, addToast]);
 
   if (erro && materiais.length === 0) {
     return (
@@ -387,6 +466,13 @@ function ConteudoEstoque() {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={abrirPedidos}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-accent"
+          >
+            <Icon name="shopping_cart" className="text-base" /> Pedidos de Compra
+          </button>
           <button
             type="button"
             onClick={() => setMapaStock((s) => ({ open: true, sessao: s.sessao + 1 }))}
@@ -583,6 +669,41 @@ function ConteudoEstoque() {
         materialInicial={novoPedido.materialInicial}
         nomeUsuario={nomeUsuario}
         onConfirm={confirmarCriacao}
+      />
+
+      <PedidosModal
+        open={pedidosOpen}
+        onClose={() => setPedidosOpen(false)}
+        pedidos={pedidosCompra}
+        carregando={pedidosCarregando}
+        podeEditar={podeAtual("estoque", "editar") || podeAtual("compras", "editar")}
+        ocupadoId={ocupadoPedidoId}
+        onNovo={() => { setPedidosOpen(false); abrirNovoPedido(null); }}
+        onPdfFornecedor={(p) => gerarOrdemCompraPDF(p, org)}
+        onPdfRequisicao={(p) => gerarPedidoPDF(p, org)}
+        onEnviar={enviarPedidoAcao}
+        onReceber={abrirReceberPedido}
+        onCancelar={(p) => setCancelarPedidoAlvo(p)}
+      />
+
+      <PedidoReceberModal
+        key={`receber-${pedidoReceber.sessao}`}
+        open={pedidoReceber.open}
+        pedido={pedidoReceber.pedido}
+        onClose={() => setPedidoReceber((s) => ({ ...s, open: false }))}
+        onConfirm={confirmarReceberPedido}
+      />
+
+      <ConfirmDialog
+        open={Boolean(cancelarPedidoAlvo)}
+        onClose={() => setCancelarPedidoAlvo(null)}
+        onConfirm={confirmarCancelarPedido}
+        loading={cancelandoPedido}
+        title="Anular pedido de compra"
+        confirmLabel="Anular"
+        cancelLabel="Voltar"
+        icon="block"
+        description={cancelarPedidoAlvo ? `Tem a certeza que deseja anular o pedido ${cancelarPedidoAlvo.numero}?` : ""}
       />
 
       <MapaStockMinimoModal

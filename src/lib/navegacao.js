@@ -44,7 +44,6 @@ export const SUBITENS_PRODUCAO = [
 
 // Submenu de Compras — as abas do módulo descem na vertical, como no Comercial.
 export const SUBITENS_COMPRAS = [
-  { nome: "Cotações", tab: "cotacoes", icone: "request_quote" },
   { nome: "Encomendas", tab: "encomendas", icone: "shopping_cart" },
   { nome: "Recepções", tab: "recepcoes", icone: "inventory_2" },
   { nome: "Fornecedores", tab: "fornecedores", icone: "local_shipping" },
@@ -57,6 +56,7 @@ export const SUBITENS_TESOURARIA = [
   { nome: "Financeiro", tab: "financeiro", icone: "bar_chart" },
   { nome: "Faturas em análise", tab: "analise", icone: "fact_check" },
   { nome: "Facturas a Receber", tab: "receber", icone: "request_quote" },
+  { nome: "Pagamentos a fornecedores", tab: "fornecedores", icone: "payments" },
   { nome: "Contas e Caixa", tab: "contas", icone: "account_balance" },
   { nome: "Reconciliação", tab: "conciliacao", icone: "fact_check" },
   { nome: "Abertura e fecho", tab: "caixa", icone: "lock_open" },

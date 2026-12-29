@@ -14,16 +14,21 @@ export default function FornecedorSelect({ value = "", onChange, fornecedores = 
   const ref = useRef(null);
   const termo = String(value || "").trim().toLowerCase();
 
-  const nomes = [...new Set([...(fornecedores || []), ...extras].map((f) => f.nome || f.razao_social || "").filter(Boolean))];
+  const todos = [...(fornecedores || []), ...extras].filter((f) => f && (f.nome || f.razao_social));
+  const inactivoPorNome = new Map(
+    todos.map((f) => [
+      String(f.nome || f.razao_social).toLowerCase(),
+      f.ativo === false || f.ativo === 0 || Boolean(f.anulado),
+    ])
+  );
+  const nomes = [...new Set(todos.map((f) => f.nome || f.razao_social || "").filter(Boolean))]
+    // Fornecedores activos primeiro; inactivos/anulados no fim com etiqueta.
+    .sort((a, b) => Number(inactivoPorNome.get(a.toLowerCase()) || false) - Number(inactivoPorNome.get(b.toLowerCase()) || false));
   const ambitoPorNome = new Map(
-    [...(fornecedores || []), ...extras]
-      .filter((f) => f && (f.nome || f.razao_social))
-      .map((f) => [String(f.nome || f.razao_social).toLowerCase(), f.ambito === "internacional" ? "internacional" : "nacional"])
+    todos.map((f) => [String(f.nome || f.razao_social).toLowerCase(), f.ambito === "internacional" ? "internacional" : "nacional"])
   );
   const transitarioPorNome = new Map(
-    [...(fornecedores || []), ...extras]
-      .filter((f) => f && (f.nome || f.razao_social))
-      .map((f) => [String(f.nome || f.razao_social).toLowerCase(), Boolean(f.despachante_aduaneiro)])
+    todos.map((f) => [String(f.nome || f.razao_social).toLowerCase(), Boolean(f.despachante_aduaneiro)])
   );
   const filtrados = termo ? nomes.filter((n) => n.toLowerCase().includes(termo)) : nomes;
   const ehNovo = termo && !nomes.some((n) => n.toLowerCase() === termo);
@@ -40,6 +45,10 @@ export default function FornecedorSelect({ value = "", onChange, fornecedores = 
   }, [aberto]);
 
   const escolher = (nome) => {
+    if (inactivoPorNome.get(String(nome || "").toLowerCase())) {
+      addToast(`Fornecedor "${nome}" está inactivo/anulado. Active-o em Compras › F01 Fornecedores.`, "warning");
+      return;
+    }
     onChange(nome);
     setAberto(false);
   };
@@ -115,8 +124,13 @@ export default function FornecedorSelect({ value = "", onChange, fornecedores = 
                 onMouseEnter={() => setAtivo(i)}
                 className={`w-full text-left px-3 py-2 text-xs flex items-center gap-2 transition-colors ${ativo === i ? "bg-accent" : ""}`}
               >
-                <Icon name="local_shipping" className="text-sm text-primary shrink-0" />
-                <span className="truncate">{nome}</span>
+                <Icon name="local_shipping" className={`text-sm shrink-0 ${inactivoPorNome.get(nome.toLowerCase()) ? "text-muted-foreground" : "text-primary"}`} />
+                <span className={`truncate ${inactivoPorNome.get(nome.toLowerCase()) ? "text-muted-foreground line-through" : ""}`}>{nome}</span>
+                {inactivoPorNome.get(nome.toLowerCase()) && (
+                  <span className="ml-auto shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                    Inactivo
+                  </span>
+                )}
                 {ambitoPorNome.get(nome.toLowerCase()) === "internacional" && (
                   <span className="ml-auto shrink-0 rounded-full bg-info/15 px-1.5 py-0.5 text-[10px] font-semibold text-info-ink">
                     Internacional

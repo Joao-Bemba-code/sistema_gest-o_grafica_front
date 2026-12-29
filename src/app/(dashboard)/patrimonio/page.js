@@ -58,6 +58,21 @@ const OPCOES_ESTADO = [
   { valor: "abate", label: "Abatido" },
 ];
 
+const OPCOES_PROPRIEDADE = [
+  { valor: "proprio", label: "Bem próprio (da empresa)" },
+  { valor: "terceiro", label: "Bem de terceiro (alugado/cedido)" },
+  { valor: "estado", label: "Bem do Estado" },
+];
+
+const OPCOES_POSSE = [
+  { valor: "empresa", label: "Na empresa" },
+  { valor: "colaborador", label: "Com colaborador" },
+  { valor: "terceiro", label: "Com terceiro" },
+];
+
+const PROPRIEDADE_LABEL = { proprio: "Próprio", terceiro: "De terceiro", estado: "Do Estado" };
+const POSSE_LABEL = { empresa: "Na empresa", colaborador: "Com colaborador", terceiro: "Com terceiro" };
+
 const CATEGORIAS_PADRAO = [
   "Activos Intangíveis",
   "Comunicação",
@@ -109,6 +124,9 @@ function bemParaForm(bem) {
     estado: bem?.estado || "ativo",
     localizacao: bem?.localizacao || "",
     unidade_setor: bem?.unidade_setor || "",
+    propriedade: bem?.propriedade || "proprio",
+    proprietario: bem?.proprietario || "",
+    posse: bem?.posse || "empresa",
     observacoes: bem?.observacoes || "",
   };
 }
@@ -148,6 +166,9 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
       responsavel_guarda: form.responsavel_guarda.trim(),
       localizacao: form.localizacao.trim(),
       unidade_setor: form.unidade_setor.trim(),
+      propriedade: form.propriedade || "proprio",
+      proprietario: form.propriedade !== "proprio" ? form.proprietario.trim() : "",
+      posse: form.posse || "empresa",
     });
   };
 
@@ -250,6 +271,32 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
           <span className="text-xs font-medium text-muted-foreground">Garantia até</span>
           <input type="date" className={inputCls} value={form.garantia_ate} onChange={(e) => set("garantia_ate", e.target.value)} />
         </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground">Propriedade</span>
+          <select className={inputCls} value={form.propriedade} onChange={(e) => set("propriedade", e.target.value)}>
+            {OPCOES_PROPRIEDADE.map((o) => (
+              <option key={o.valor} value={o.valor}>{o.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-medium text-muted-foreground">Posse / Onde está</span>
+          <select className={inputCls} value={form.posse} onChange={(e) => set("posse", e.target.value)}>
+            {OPCOES_POSSE.map((o) => (
+              <option key={o.valor} value={o.valor}>{o.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 sm:col-span-2">
+          <span className="text-xs font-medium text-muted-foreground">Proprietário / Entidade</span>
+          <input
+            className={`${inputCls} disabled:opacity-60`}
+            value={form.proprietario}
+            onChange={(e) => set("proprietario", e.target.value)}
+            placeholder="Nome da empresa/pessoa/entidade dona do bem (quando não é próprio)"
+            disabled={form.propriedade === "proprio"}
+          />
+        </label>
         <label className="flex flex-col gap-1 sm:col-span-2">
           <span className="text-xs font-medium text-muted-foreground">Responsável de guarda</span>
           <input className={inputCls} value={form.responsavel_guarda} onChange={(e) => set("responsavel_guarda", e.target.value)} placeholder="Preenchido automaticamente pelo termo de guarda" />
@@ -308,6 +355,8 @@ function ConteudoPatrimonio() {
   const [carregando, setCarregando] = useState(true);
   const [categoriaAtiva, setCategoriaAtiva] = useState("");
   const [estadoFiltro, setEstadoFiltro] = useState("");
+  const [propriedadeFiltro, setPropriedadeFiltro] = useState("");
+  const [posseFiltro, setPosseFiltro] = useState("");
   const [busca, setBusca] = useState("");
   const [formModal, setFormModal] = useState({ open: false, bem: null, sessao: 0, aGuardar: false });
   const [remocao, setRemocao] = useState({ open: false, bem: null, aRemover: false });
@@ -429,13 +478,15 @@ function ConteudoPatrimonio() {
     return bens.filter((b) => {
       if (categoriaAtiva && String(b.categoria || "").trim().toLowerCase() !== categoriaAtiva.toLowerCase()) return false;
       if (estadoFiltro && b.estado !== estadoFiltro) return false;
+      if (propriedadeFiltro && (b.propriedade || "proprio") !== propriedadeFiltro) return false;
+      if (posseFiltro && (b.posse || "empresa") !== posseFiltro) return false;
       if (termo) {
-        const alvo = `${b.codigo || ""} ${b.nome || ""} ${b.categoria || ""} ${b.localizacao || ""} ${b.unidade_setor || ""}`.toLowerCase();
+        const alvo = `${b.codigo || ""} ${b.nome || ""} ${b.categoria || ""} ${b.localizacao || ""} ${b.unidade_setor || ""} ${b.responsavel_guarda || ""} ${b.proprietario || ""} ${PROPRIEDADE_LABEL[b.propriedade || "proprio"] || ""} ${POSSE_LABEL[b.posse || "empresa"] || ""}`.toLowerCase();
         if (!alvo.includes(termo)) return false;
       }
       return true;
     });
-  }, [bens, categoriaAtiva, estadoFiltro, termo]);
+  }, [bens, categoriaAtiva, estadoFiltro, propriedadeFiltro, posseFiltro, termo]);
 
   const { visiveis, ...pag } = usePaginacao({ items: filtrados });
 
@@ -629,7 +680,7 @@ function ConteudoPatrimonio() {
 
   const carregandoInicial = carregando && bens.length === 0;
   const vazio = !carregandoInicial && visiveis.length === 0;
-  const temFiltro = Boolean(termo || estadoFiltro || categoriaAtiva);
+  const temFiltro = Boolean(termo || estadoFiltro || categoriaAtiva || propriedadeFiltro || posseFiltro);
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-4">
@@ -724,6 +775,28 @@ function ConteudoPatrimonio() {
               <option key={o.valor} value={o.valor}>{o.label}</option>
             ))}
           </select>
+          <select
+            value={propriedadeFiltro}
+            onChange={(e) => setPropriedadeFiltro(e.target.value)}
+            aria-label="Filtrar por propriedade"
+            className="h-8 rounded-lg border border-border bg-card px-2 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer"
+          >
+            <option value="">Todas as propriedades</option>
+            {OPCOES_PROPRIEDADE.map((o) => (
+              <option key={o.valor} value={o.valor}>{o.label}</option>
+            ))}
+          </select>
+          <select
+            value={posseFiltro}
+            onChange={(e) => setPosseFiltro(e.target.value)}
+            aria-label="Filtrar por posse"
+            className="h-8 rounded-lg border border-border bg-card px-2 text-sm text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer"
+          >
+            <option value="">Todas as posses</option>
+            {OPCOES_POSSE.map((o) => (
+              <option key={o.valor} value={o.valor}>{o.label}</option>
+            ))}
+          </select>
           <input
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
@@ -738,6 +811,8 @@ function ConteudoPatrimonio() {
                 setBusca("");
                 setEstadoFiltro("");
                 setCategoriaAtiva("");
+                setPropriedadeFiltro("");
+                setPosseFiltro("");
               }}
               className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-muted-foreground whitespace-nowrap transition-colors hover:bg-muted/60"
             >
@@ -799,6 +874,12 @@ function ConteudoPatrimonio() {
                       </LedgerTd>
                       <LedgerTd className="max-w-64">
                         <span className="block truncate">{b.nome}</span>
+                        <span className="block truncate text-[11px] text-muted-foreground">
+                          {PROPRIEDADE_LABEL[b.propriedade || "proprio"]}
+                          {b.propriedade !== "proprio" && b.proprietario ? ` (${b.proprietario})` : ""}
+                          {" · "}
+                          {POSSE_LABEL[b.posse || "empresa"]}
+                        </span>
                       </LedgerTd>
                       <LedgerTd className="whitespace-nowrap text-muted-foreground">{b.categoria ? String(b.categoria).toUpperCase() : "—"}</LedgerTd>
                       <LedgerTd className="hidden max-w-48 lg:table-cell">

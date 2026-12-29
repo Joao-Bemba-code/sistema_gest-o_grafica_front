@@ -21,6 +21,18 @@ const ESTADOS_LABEL = {
   abate: "Abatido",
 };
 
+const PROPRIEDADE_LABEL = {
+  proprio: "Bem próprio da empresa",
+  terceiro: "Bem de terceiro",
+  estado: "Bem do Estado",
+};
+
+const POSSE_LABEL = {
+  empresa: "Na empresa",
+  colaborador: "Com colaborador",
+  terceiro: "Com terceiro",
+};
+
 // O PDF do bem (menu "Gerar PDF" no Património) usa a Ficha Individual de
 // Inventário Patrimonial (PAT-FIC-001), igual ao modelo em papel.
 export async function gerarFichaBemPDF(bem, org = {}) {
@@ -203,6 +215,8 @@ export async function gerarFichaIndividualPatrimonioPDF(bem = {}, org = {}) {
   barra("3. ALOCAÇÃO E ESTADO DE CONSERVAÇÃO");
   tabela([
     [{ content: "Unidade / Setor:", styles: rotulo }, bem.unidade_setor || "", { content: "Responsável:", styles: rotulo }, bem.responsavel_guarda || ""],
+    [{ content: "Propriedade:", styles: rotulo }, PROPRIEDADE_LABEL[bem.propriedade || "proprio"] || "", { content: "Proprietário / Entidade:", styles: rotulo }, bem.proprietario || ""],
+    [{ content: "Posse / Onde está:", styles: rotulo }, POSSE_LABEL[bem.posse || "empresa"] || "", { content: "Localização:", styles: rotulo }, bem.localizacao || ""],
     [{ content: "Estado Atual:", styles: rotulo }, { content: caixas(ESTADOS_PAT, estadoPat(bem.estado)), colSpan: 3 }],
     [{ content: "Observações:", styles: rotulo }, { content: bem.observacoes || "", colSpan: 3 }],
   ]);

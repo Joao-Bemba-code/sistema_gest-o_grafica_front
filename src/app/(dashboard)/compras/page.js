@@ -20,16 +20,13 @@ import {
   LedgerEmpty,
 } from "@/components/ui/Ledger";
 import useEstoque from "@/hooks/useEstoque";
-import * as servicoCotacoes from "@/services/cotacoes";
-import CotacaoFormModal from "@/components/estoque/CotacaoFormModal";
-import CotacaoAnexosModal from "@/components/estoque/CotacaoAnexosModal";
 import { useToast } from "@/components/Toast";
 import PedidoFormModal from "@/components/estoque/PedidoFormModal";
 import FichaControloOCModal from "@/components/estoque/FichaControloOCModal";
 import PedidoReceberModal from "@/components/estoque/PedidoReceberModal";
-import PedidoPagarModal from "@/components/estoque/PedidoPagarModal";
 import CadastrosTab from "@/components/vendas/CadastrosTab";
 import ImportacaoTab from "@/components/compras/ImportacaoTab";
+import SelecionarPedidoRececaoModal from "@/components/compras/SelecionarPedidoRececaoModal";
 import {
   listar as listarPedidos,
   criar as criarPedido,
@@ -38,15 +35,14 @@ import {
   aprovar as aprovarPedido,
   rejeitar as rejeitarPedido,
   enviar as enviarPedido,
-  pagar as pagarPedido,
+  obterParametros,
 } from "@/services/pedidos";
-import { gerarPedidoPDF } from "@/lib/estoquePdf";
+import { gerarPedidoPDF, gerarOrdemCompraPDF } from "@/lib/estoquePdf";
 import { formatHora, formatKz, toNum } from "@/lib/estoque";
 import { podeAtual } from "@/lib/permissoes";
 
 const TABS = [
   { id: "fornecedores", label: "F01 Fornecedores", icon: "groups" },
-  { id: "cotacoes", label: "F03 Cotações / RFQ", icon: "request_quote" },
   { id: "encomendas", label: "F02/F04 Compras (RC/OC)", icon: "shopping_cart" },
   { id: "recepcoes", label: "Recepções", icon: "inventory_2" },
   { id: "importacao", label: "F06 Importação", icon: "flight_land" },
@@ -94,17 +90,14 @@ function ConteudoCompras() {
   const tabAtiva = "bg-accent text-foreground";
   const tabInativa = "text-muted-foreground hover:bg-accent/60 hover:text-foreground";
   const [pedidos, setPedidos] = useState([]);
-  const [cotacoesLista, setCotacoesLista] = useState([]);
-  const [carregandoCotacoes, setCarregandoCotacoes] = useState(false);
+  const [parametros, setParametros] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [filtro, setFiltro] = useState({ termo: "" });
-  const [modalCotacao, setModalCotacao] = useState({ open: false, sessao: 0 });
-  const [cotacaoAnexos, setCotacaoAnexos] = useState(null);
 
   const [novoPedido, setNovoPedido] = useState({ open: false, sessao: 0 });
   const [fichaControlo, setFichaControlo] = useState({ open: false, sessao: 0 });
   const [receber, setReceber] = useState({ open: false, pedido: null, sessao: 0 });
-  const [pagar, setPagar] = useState({ open: false, pedido: null, sessao: 0 });
+  const [novaRececao, setNovaRececao] = useState(false);
   const [cancelar, setCancelar] = useState({ open: false, pedido: null });
   const [cancelando, setCancelando] = useState(false);
 
@@ -113,22 +106,7 @@ function ConteudoCompras() {
     setPedidos(p.status === "fulfilled" && Array.isArray(p.value) ? p.value : []);
   }, []);
 
-  const carregarCotacoes = useCallback(async () => {
-    setCarregandoCotacoes(true);
-    try {
-      const r = await servicoCotacoes.listar();
-      const lista = Array.isArray(r) ? r : (r?.data || []);
-      setCotacoesLista(lista);
-      return lista;
-    } catch {
-      setCotacoesLista([]);
-      return [];
-    } finally {
-      setCarregandoCotacoes(false);
-    }
-  }, []);
-
-    useEffect(() => {
+  useEffect(() => {
     let activo = true;
     (async () => {
       await recarregar();
@@ -137,13 +115,17 @@ function ConteudoCompras() {
     return () => { activo = false; };
   }, [recarregar]);
 
+  useEffect(() => {
+    let activo = true;
+    obterParametros()
+      .then((p) => { if (activo) setParametros(p); })
+      .catch(() => {});
+    return () => { activo = false; };
+  }, []);
+
   const abrirAba = useCallback((id) => {
     router.replace(`/compras?tab=${id}`, { scroll: false });
   }, [router]);
-
-  useEffect(() => {
-    if (aba === "cotacoes") void carregarCotacoes();
-  }, [aba, carregarCotacoes]);
 
   const podeCriarImportacao = podeAtual("compras", "criar");
   const novaImportacaoRef = useRef(null);
@@ -154,50 +136,27 @@ function ConteudoCompras() {
   const podeRejeitar = podeAtual("estoque", "rejeitar") || podeAtual("compras", "rejeitar");
   const podeCancelar = podeAtual("estoque", "cancelar") || podeAtual("compras", "cancelar")
     || podeAtual("compras", "criar") || podeAtual("compras", "editar");
+  const limiteDirecao = Number(parametros?.limiteDirecao) || 200000;
+  const cotacoesAcima = Number(parametros?.cotacoesAcima) || 0;
+  const minCotacoes = Number(parametros?.minCotacoes) || 0;
 
   const recebidos = useMemo(() => pedidos.filter((p) => p.estado === "recebido"), [pedidos]);
 
   const termo = filtro.termo.trim().toLowerCase();
   const listaAtual = useMemo(() => {
-    if (aba === "cotacoes") {
-      return cotacoesLista.filter((c) => !termo || `${c.numero} ${c.fornecedor_nome} ${c.descricao || ""}`.toLowerCase().includes(termo));
-    }
     if (aba === "encomendas") {
       return pedidos.filter((p) => !termo || `${p.numero} ${p.fornecedor_nome}`.toLowerCase().includes(termo));
     }
     return recebidos.filter((p) => !termo || `${p.numero} ${p.fornecedor_nome}`.toLowerCase().includes(termo));
-  }, [aba, pedidos, recebidos, cotacoesLista, termo]);
+  }, [aba, pedidos, recebidos, termo]);
 
   const { visiveis, ...pag } = usePaginacao({ items: listaAtual });
 
   const abrirNovoPedido = useCallback(() => setNovoPedido((s) => ({ open: true, sessao: s.sessao + 1 })), []);
   const abrirReceber = useCallback((pedido) => setReceber((s) => ({ open: true, pedido, sessao: s.sessao + 1 })), []);
-  const abrirPagar = useCallback((pedido) => setPagar((s) => ({ open: true, pedido, sessao: s.sessao + 1 })), []);
-
-  const criarCompraDeCotacao = useCallback((cotacao) => {
-    if (!cotacao) return;
-    const mat = (materiais || []).find((m) => m.id === cotacao.material_id) || null;
-    setNovoPedido({
-      open: true,
-      sessao: Date.now(),
-      inicial: {
-        fornecedor_id: cotacao.fornecedor_id || "",
-        fornecedor: cotacao.fornecedor_nome || "",
-        compra_direta: !cotacao.material_id,
-        cotacao_id: cotacao.id,
-        observacoes: `Gerada a partir da cotação ${cotacao.numero || ""}`.trim(),
-        itens: [{
-          material_id: cotacao.material_id ? String(cotacao.material_id) : "",
-          descricao: cotacao.material_nome || cotacao.descricao || "",
-          quantidade: cotacao.quantidade ? String(cotacao.quantidade) : "1",
-          preco_unit: cotacao.preco_unit != null ? String(cotacao.preco_unit) : (cotacao.valor_total != null ? String(cotacao.valor_total) : ""),
-          unidade: cotacao.unidade || (mat?.unidade || "un"),
-        }],
-      },
-    });
-  }, [materiais]);
 
   const pedidoPdf = useCallback((pedido) => gerarPedidoPDF(pedido, org), [org]);
+  const ordemCompraPdf = useCallback((pedido) => gerarOrdemCompraPDF(pedido, org), [org]);
 
   const confirmarNovaEncomenda = useCallback(
     async (dados) => {
@@ -245,23 +204,6 @@ function ConteudoCompras() {
     [receber.pedido, recarregar, addToast]
   );
 
-  const confirmarPagamento = useCallback(
-    async (dados) => {
-      const pedido = pagar.pedido;
-      if (!pedido) return false;
-      try {
-        await pagarPedido(pedido.id, dados);
-        await recarregar();
-        addToast(`Pagamento da compra ${pedido.numero} registado`, "success");
-        return true;
-      } catch (err) {
-        addToast(err.response?.data?.erro || "Erro ao registar o pagamento", "error");
-        return false;
-      }
-    },
-    [pagar.pedido, recarregar, addToast]
-  );
-
   const aprovarEncomenda = useCallback(
     async (pedido) => {
       try {
@@ -295,7 +237,7 @@ function ConteudoCompras() {
       try {
         await enviarPedido(pedido.id);
         await recarregar();
-        addToast(`Compra ${pedido.numero} enviada ao fornecedor`, "success");
+        addToast(`OC ${pedido.numero} enviada ao fornecedor — baixe a "Ordem de Compra" (PDF) para enviar ao fornecedor`, "success"); ordemCompraPdf(pedido);
       } catch (err) {
         addToast(err.response?.data?.erro || "Erro ao enviar compra", "error");
       }
@@ -327,19 +269,10 @@ function ConteudoCompras() {
         <div className="min-w-0">
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Gestão de Compras</h1>
           <p className="mt-1 text-xs font-medium text-muted-foreground">
-            Fornecedores, requisições, cotações, ordens de compra e receções.
+            Fornecedores, requisições, ordens de compra e receções.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-          {aba === "cotacoes" && podeCriarEncomenda && (
-            <button
-              type="button"
-              onClick={() => setModalCotacao((st) => ({ open: true, sessao: st.sessao + 1 }))}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
-            >
-              <Icon name="add" className="text-base" /> Nova Cotação
-            </button>
-          )}
           {aba === "importacao" && podeCriarImportacao && (
             <button
               type="button"
@@ -358,7 +291,16 @@ function ConteudoCompras() {
               <Icon name="list" className="text-base" /> Ficha de Controlo (OC)
             </button>
           )}
-          {["encomendas", "recepcoes"].includes(aba) && podeCriarEncomenda && (
+          {aba === "recepcoes" && podeEditar && (
+            <button
+              type="button"
+              onClick={() => setNovaRececao(true)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+            >
+              <Icon name="download" className="text-base" /> Nova Receção
+            </button>
+          )}
+          {aba === "encomendas" && podeCriarEncomenda && (
             <button
               type="button"
               onClick={abrirNovoPedido}
@@ -369,6 +311,91 @@ function ConteudoCompras() {
           )}
         </div>
       </div>
+
+      {["encomendas", "recepcoes", "fornecedores"].includes(aba) && (() => {
+        const agora = new Date();
+        const noMes = (v) => {
+          const d = new Date(v);
+          return !isNaN(d.getTime()) && d.getMonth() === agora.getMonth() && d.getFullYear() === agora.getFullYear();
+        };
+        const kz = (v) => `${toNum(v).toLocaleString("pt-AO", { maximumFractionDigits: 2 })} Kz`;
+        const prontasReceber = pedidos.filter(
+          (x) => x.pago && ["aprovado", "enviado"].includes(x.estado)
+            && (x.itens || []).some((i) => toNum(i.quantidade_recebida) < toNum(i.quantidade))
+        ).length;
+
+        let resumo = [];
+        if (aba === "encomendas") {
+          const pendentes = pedidos.filter((x) => x.estado === "pendente").length;
+          const emCurso = pedidos.filter((x) => ["aprovado", "enviado"].includes(x.estado)).length;
+          const porPagar = pedidos
+            .filter((x) => !x.importacao && toNum(x.total) > 0 && !x.pago && ["aprovado", "enviado", "recebido"].includes(x.estado))
+            .reduce((soma, x) => soma + toNum(x.saldo), 0);
+          resumo = [
+            { icone: "pending_actions", label: "Requisições pendentes", valor: pendentes, nota: "À espera de aprovação" },
+            { icone: "local_shipping", label: "Em curso", valor: emCurso, nota: "Aprovadas ou enviadas" },
+            { icone: "payments", label: "Por pagar (Financeiro)", valor: kz(porPagar), nota: "Tesouraria › Pagamentos" },
+            { icone: "inventory_2", label: "Prontas a receber", valor: prontasReceber, nota: "Pagas, falta dar entrada" },
+          ];
+        } else if (aba === "recepcoes") {
+          const recebidas = pedidos.filter((x) => x.estado === "recebido");
+          const hoje = recebidas.filter((x) => x.data_recebimento && new Date(x.data_recebimento).toDateString() === agora.toDateString()).length;
+          const noMesQtd = recebidas.filter((x) => noMes(x.data_recebimento)).length;
+          const valorMes = recebidas.filter((x) => noMes(x.data_recebimento)).reduce((soma, x) => soma + toNum(x.total), 0);
+          resumo = [
+            { icone: "today", label: "Receções hoje", valor: hoje, nota: "Entradas dadas hoje" },
+            { icone: "event_available", label: "Receções no mês", valor: noMesQtd, nota: `${agora.toLocaleDateString("pt-AO", { month: "long" })} · ${kz(valorMes)}` },
+            { icone: "inventory", label: "Total recebido", valor: recebidas.length, nota: "Encomendas com entrada no Stock" },
+            { icone: "hourglass_top", label: "Prontas a receber", valor: prontasReceber, nota: "Pagas, falta dar entrada" },
+          ];
+        } else {
+          const lista = fornecedores || [];
+          const inactivos = lista.filter((f) => f.ativo === false || f.ativo === 0 || Boolean(f.anulado)).length;
+          const activos = lista.length - inactivos;
+          const comObras = new Set(
+            pedidos
+              .filter((x) => ["pendente", "aprovado", "enviado"].includes(x.estado))
+              .map((x) => String(x.fornecedor_nome || "").trim().toLowerCase())
+              .filter(Boolean)
+          ).size;
+          resumo = [
+            { icone: "groups", label: "Fornecedores", valor: lista.length, nota: "Registados no sistema" },
+            { icone: "verified_user", label: "Activos", valor: activos, nota: "Disponíveis para compras" },
+            { icone: "block", label: "Inactivos / anulados", valor: inactivos, nota: "Bloqueados em novas compras" },
+            { icone: "shopping_cart", label: "Com compras em aberto", valor: comObras, nota: "Requisições e encomendas em curso" },
+          ];
+        }
+        return (
+          <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo de compras">
+            {resumo.map((c) => (
+              <div key={c.label} className="flex items-center gap-3 rounded-[14px] border border-border bg-card px-4 py-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted/50 text-muted-foreground">
+                  <Icon name={c.icone} className="text-xl" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-medium text-muted-foreground">{c.label}</p>
+                  <p className="text-lg font-semibold leading-tight tabular-nums text-foreground">{c.valor}</p>
+                  <p className="truncate text-[11px] text-muted-foreground">{c.nota}</p>
+                </div>
+              </div>
+            ))}
+          </section>
+        );
+      })()}
+
+      {["encomendas", "recepcoes"].includes(aba)
+        && cotacoesAcima > 0 && minCotacoes > 0 && (
+        <div className="rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+          Regra de compras: acima de {cotacoesAcima.toLocaleString("pt-AO")} Kz exige pelo menos {minCotacoes} cotações no quadro comparativo. Acima de {limiteDirecao.toLocaleString("pt-AO")} Kz exige aprovação da Direção.
+        </div>
+      )}
+
+      {["encomendas", "recepcoes"].includes(aba)
+        && pedidos.some((p) => !p.pago && !p.importacao && toNum(p.total) > 0 && ["aprovado", "enviado"].includes(p.estado)) && (
+        <div className="rounded-lg border border-info/30 bg-info/10 px-3 py-2 text-sm text-info-ink">
+          O pagamento das compras é registado pelo Financeiro em <strong>Tesouraria › Pagamentos a fornecedores</strong>. A entrada no Stock só fica disponível depois do pagamento.
+        </div>
+      )}
 
       {aba === "encomendas" && pedidos.some((p) => p.estado === "pendente") && !podeAprovar && (
         <div className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning-ink">
@@ -407,90 +434,6 @@ function ConteudoCompras() {
         ) : (
           <>
             <LedgerTable>
-              {aba === "cotacoes" && (
-                <>
-                  <thead>
-                    <tr className="border-b border-border">
-                      <LedgerTh>Nº</LedgerTh>
-                      <LedgerTh>Data</LedgerTh>
-                      <LedgerTh>Fornecedor</LedgerTh>
-                      <LedgerTh>Valor (Kz)</LedgerTh>
-                      <LedgerTh className="text-center">Estado</LedgerTh>
-                      <LedgerTh className="w-10" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visiveis.map((c) => {
-                      const acoes = [];
-                      const valorCot = toNum(c.valor_total);
-                      const exigeAprovacaoDirecao = valorCot > 200000;
-                      acoes.push({ icone: "attach_file", rotulo: "Ver/Anexar ficheiros", onClick: () => setCotacaoAnexos(c) });
-                      if (podeCriarEncomenda && c.estado !== "comprada") {
-                        acoes.push({
-                          icone: "shopping_cart_checkout",
-                          rotulo: exigeAprovacaoDirecao && !podeAprovar
-                            ? "Criar compra (exige aprovação da Direção)"
-                            : "Criar compra a partir desta cotação",
-                          onClick: () => {
-                            if (exigeAprovacaoDirecao && !podeAprovar) {
-                              addToast("Cotação acima de 200.000 Kz: só um utilizador com permissão de aprovação (Direção/Responsável) pode converter em compra direta. A requisição seguirá para aprovação.", "warning");
-                            }
-                            criarCompraDeCotacao(c);
-                          },
-                        });
-                      }
-                      if (c.estado !== "selecionada") {
-                        acoes.push({ icone: "check_circle", rotulo: "Marcar como selecionada", onClick: async () => {
-                          try { await servicoCotacoes.atualizarEstado(c.id, "selecionada"); addToast("Cotação selecionada", "success"); await carregarCotacoes(); }
-                          catch (e) { addToast(e?.message || "Erro ao atualizar", "error"); }
-                        } });
-                      }
-                      if (c.estado !== "rejeitada") {
-                        acoes.push({ icone: "cancel", rotulo: "Marcar como rejeitada", danger: true, onClick: async () => {
-                          try { await servicoCotacoes.atualizarEstado(c.id, "rejeitada"); addToast("Cotação rejeitada", "success"); await carregarCotacoes(); }
-                          catch (e) { addToast(e?.message || "Erro ao atualizar", "error"); }
-                        } });
-                      }
-                      if (c.estado === "selecionada") {
-                        acoes.push({ icone: "shopping_cart", rotulo: "Marcar como comprada", onClick: async () => {
-                          try { await servicoCotacoes.atualizarEstado(c.id, "comprada"); addToast("Cotação marcada como comprada", "success"); await carregarCotacoes(); }
-                          catch (e) { addToast(e?.message || "Erro ao atualizar", "error"); }
-                        } });
-                      }
-                      const estadoCfg = {
-                        pendente: { tom: "warning", label: "Pendente" },
-                        selecionada: { tom: "info", label: "Selecionada" },
-                        comprada: { tom: "success", label: "Comprada" },
-                        rejeitada: { tom: "danger", label: "Rejeitada" },
-                      };
-                      const ec = estadoCfg[c.estado] || { tom: "neutral", label: c.estado || "Pendente" };
-                      const refItem = c.material_nome || c.descricao || "Item cotado";
-                      return (
-                        <LedgerTr key={c.id}>
-                          <LedgerTd>
-                            <p className="font-bold text-foreground">{c.numero || "-"}</p>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">Ref.: <span className="font-medium text-foreground/80">{refItem}</span></p>
-                          </LedgerTd>
-                          <LedgerTd>{c.data_cotacao ? new Date(c.data_cotacao).toLocaleDateString("pt-AO") : "-"}</LedgerTd>
-                          <LedgerTd>
-                            <p className="font-medium text-foreground">{c.fornecedor_nome || "-"}</p>
-                            {c.material_nome && c.descricao && c.descricao !== c.material_nome && (
-                              <p className="mt-0.5 text-xs text-muted-foreground truncate max-w-[220px]">{c.descricao}</p>
-                            )}
-                          </LedgerTd>
-                          <LedgerTd className="font-semibold text-brand-ink">
-                            {toNum(c.valor_total).toLocaleString("pt-AO")}
-                            {exigeAprovacaoDirecao && <p className="mt-0.5 text-[10px] font-medium text-warning-ink">Exige aprovação Direção</p>}
-                          </LedgerTd>
-                          <LedgerTd className="text-center"><StatusBadge tom={ec.tom}>{ec.label}</StatusBadge></LedgerTd>
-                          <LedgerTd><RowMenu ariaLabel="Ações da cotação" itens={acoes} /></LedgerTd>
-                        </LedgerTr>
-                      );
-                    })}
-                  </tbody>
-                </>
-              )}
-
               {aba === "encomendas" && (
                 <>
                   <thead>
@@ -508,7 +451,8 @@ function ConteudoCompras() {
                     {visiveis.map((p) => {
                       const st = estadoPedido(p);
                       const itens = [];
-                      itens.push({ icone: "print", rotulo: "Imprimir (PDF)", onClick: () => pedidoPdf(p) });
+                      itens.push({ icone: "description", rotulo: "Requisição de Compra (PDF)", onClick: () => pedidoPdf(p) });
+                      itens.push({ icone: "picture_as_pdf", rotulo: "Ordem de Compra — enviar ao fornecedor (PDF)", onClick: () => ordemCompraPdf(p) });
                       if (p.estado === "pendente" && podeAprovar) {
                         itens.push({ icone: "check_circle", rotulo: p.exige_direcao ? "Aprovar (Direção)" : "Aprovar", onClick: () => aprovarEncomenda(p) });
                       }
@@ -518,13 +462,7 @@ function ConteudoCompras() {
                       if (p.estado === "aprovado" && podeEditar) {
                         itens.push({ icone: "send", rotulo: "Enviar ao fornecedor", onClick: () => enviarEncomenda(p) });
                       }
-                      if (p.estado === "enviado" && podeEditar) {
-                        itens.push({ icone: "download", rotulo: p.compra_direta ? "Registar receção (sem stock)" : "Registar receção/entrada", onClick: () => abrirReceber(p) });
-                      }
-                      // Encomenda de importação: o pagamento é tratado no processo de importação.
-                      if (!p.pago && !p.importacao && !["cancelado", "pendente", "rejeitado"].includes(p.estado) && podeEditar) {
-                        itens.push({ icone: "payments", rotulo: "Registar pagamento", onClick: () => abrirPagar(p) });
-                      }
+                      // A receção/entrada no Stock faz-se apenas na aba Recepções.
                       if (["pendente", "aprovado", "enviado"].includes(p.estado) && podeCancelar) {
                         itens.push({ icone: "block", rotulo: "Anular", danger: true, onClick: () => setCancelar({ open: true, pedido: p }) });
                       }
@@ -567,9 +505,18 @@ function ConteudoCompras() {
                             {p.importacao && !p.pago ? (
                               <StatusBadge tom="info">Via importação</StatusBadge>
                             ) : (
-                              <StatusBadge tom={p.pago ? "success" : "warning"}>
-                                {p.pago ? "Pago" : `${toNum(p.saldo).toLocaleString("pt-AO")} Kz por pagar`}
-                              </StatusBadge>
+                              <div className="flex flex-col items-center gap-0.5">
+                                <StatusBadge tom={p.pago ? "success" : p.valor_pago > 0 ? "info" : "warning"}>
+                                  {p.pago
+                                    ? "Pago"
+                                    : p.valor_pago > 0
+                                      ? `Parcial — falta ${toNum(p.saldo).toLocaleString("pt-AO")} Kz`
+                                      : `${toNum(p.saldo).toLocaleString("pt-AO")} Kz por pagar`}
+                                </StatusBadge>
+                                {p.valor_pago > 0 && p.conta_bancaria_nome && (
+                                  <span className="text-[10px] font-medium text-muted-foreground">{p.conta_bancaria_nome}</span>
+                                )}
+                              </div>
                             )}
                           </LedgerTd>
                           <LedgerTd><RowMenu ariaLabel="Ações da compra" itens={itens} /></LedgerTd>
@@ -595,10 +542,10 @@ function ConteudoCompras() {
                   </thead>
                   <tbody>
                     {visiveis.map((p) => {
-                      const acoes = [{ icone: "print", rotulo: "Imprimir (PDF)", onClick: () => pedidoPdf(p) }];
-                      if (!p.pago && !p.importacao && podeEditar) {
-                        acoes.push({ icone: "payments", rotulo: "Registar pagamento", onClick: () => abrirPagar(p) });
-                      }
+                      const acoes = [
+        { icone: "description", rotulo: "Requisição de Compra (PDF)", onClick: () => pedidoPdf(p) },
+        { icone: "picture_as_pdf", rotulo: "Ordem de Compra — enviar ao fornecedor (PDF)", onClick: () => ordemCompraPdf(p) },
+      ];
                       return (
                       <LedgerTr key={p.id}>
                         <LedgerTd>
@@ -625,9 +572,18 @@ function ConteudoCompras() {
                           </div>
                         </LedgerTd>
                         <LedgerTd className="text-center">
-                          <StatusBadge tom={p.pago ? "success" : "warning"}>
-                            {p.pago ? "Pago" : `${toNum(p.saldo).toLocaleString("pt-AO")} Kz por pagar`}
-                          </StatusBadge>
+                          <div className="flex flex-col items-center gap-0.5">
+                            <StatusBadge tom={p.pago ? "success" : p.valor_pago > 0 ? "info" : "warning"}>
+                              {p.pago
+                                ? "Pago"
+                                : p.valor_pago > 0
+                                  ? `Parcial — falta ${toNum(p.saldo).toLocaleString("pt-AO")} Kz`
+                                  : `${toNum(p.saldo).toLocaleString("pt-AO")} Kz por pagar`}
+                            </StatusBadge>
+                            {p.valor_pago > 0 && p.conta_bancaria_nome && (
+                              <span className="text-[10px] font-medium text-muted-foreground">{p.conta_bancaria_nome}</span>
+                            )}
+                          </div>
                         </LedgerTd>
                         <LedgerTd>
                           <RowMenu ariaLabel="Ações da recepção" itens={acoes} />
@@ -640,14 +596,12 @@ function ConteudoCompras() {
               )}
             </LedgerTable>
             {vazio && (
-              <LedgerEmpty icone={aba === "cotacoes" ? "request_quote" : "shopping_cart"}>
+              <LedgerEmpty icone="shopping_cart">
                 {termo
                   ? "Nenhum registo corresponde à pesquisa"
-                  : aba === "cotacoes"
-                    ? "Nenhuma cotação registada"
-                    : aba === "recepcoes"
-                      ? "Nenhuma recepção registada"
-                      : "Nenhuma compra registada"}
+                  : aba === "recepcoes"
+                    ? "Nenhuma recepção registada"
+                    : "Nenhuma compra registada"}
               </LedgerEmpty>
             )}
             <Paginacao {...pag} label="registos" />
@@ -676,6 +630,16 @@ function ConteudoCompras() {
         org={org}
       />
 
+      <SelecionarPedidoRececaoModal
+        open={novaRececao}
+        onClose={() => setNovaRececao(false)}
+        pedidos={pedidos}
+        onEscolher={(pedido) => {
+          setNovaRececao(false);
+          abrirReceber(pedido);
+        }}
+      />
+
       <PedidoReceberModal
         key={`receber-${receber.sessao}`}
         open={receber.open}
@@ -684,45 +648,6 @@ function ConteudoCompras() {
         onConfirm={confirmarRecebimento}
       />
 
-      <PedidoPagarModal
-        key={`pagar-${pagar.sessao}`}
-        open={pagar.open}
-        pedido={pagar.pedido}
-        onClose={() => setPagar((s) => ({ ...s, open: false }))}
-        onConfirm={confirmarPagamento}
-      />
-
-      <CotacaoFormModal
-        key={`cotacao-${modalCotacao.sessao}`}
-        open={modalCotacao.open}
-        onClose={() => setModalCotacao((st) => ({ ...st, open: false }))}
-        fornecedores={fornecedores}
-        materiais={materiais}
-        onConfirm={async (dados, ficheiros) => {
-          try {
-            const criada = await servicoCotacoes.criar(dados);
-            if (ficheiros && ficheiros.length) {
-              await servicoCotacoes.anexarFicheiros(criada.id, ficheiros);
-            }
-            addToast("Cotação registada", "success");
-            await carregarCotacoes();
-            return true;
-          } catch (e) {
-            addToast(e?.response?.data?.erro || e?.message || "Erro ao guardar cotação", "error");
-            return false;
-          }
-        }}
-      />
-
-      <CotacaoAnexosModal
-        cotacao={cotacaoAnexos}
-        open={!!cotacaoAnexos}
-        onClose={() => setCotacaoAnexos(null)}
-        onMudou={async () => {
-          const lista = await carregarCotacoes();
-          setCotacaoAnexos((atual) => (atual ? (lista || []).find((x) => x.id === atual.id) || atual : null));
-        }}
-      />
       <ConfirmDialog
         open={cancelar.open}
         onClose={() => setCancelar({ open: false, pedido: null })}

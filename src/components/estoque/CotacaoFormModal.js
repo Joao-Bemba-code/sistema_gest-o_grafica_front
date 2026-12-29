@@ -8,7 +8,7 @@ import FornecedorSelect from "./FornecedorSelect";
 import NumeroInput from "@/components/ui/NumeroInput";
 import { inputCls, toNum } from "@/lib/estoque";
 
-export default function CotacaoFormModal({ open, onClose, fornecedores, materiais = [], onConfirm }) {
+export default function CotacaoFormModal({ open, onClose, fornecedores, materiais = [], onConfirm, limiteAprovacao = 0 }) {
   const [form, setForm] = useState({
     fornecedor: "",
     material_id: "",
@@ -58,7 +58,11 @@ export default function CotacaoFormModal({ open, onClose, fornecedores, materiai
       </>
     }>
       <div className="space-y-4">
-        <p className="text-xs text-muted-foreground">Registe a proposta do fornecedor e anexe o ficheiro da cotação (PDF/imagem). Pode associar a um material do stock (o preço base é preenchido) ou registar um serviço/compra direta. Cotações acima de 200.000 Kz exigem aprovação da Direção antes de compra.</p>
+        <p className="text-xs text-muted-foreground">
+          Registe a proposta do fornecedor e anexe o ficheiro da cotação (PDF/imagem). Pode associar a um material do stock (o preço base é preenchido) ou registar um serviço/compra direta.
+          {limiteAprovacao > 0 && <> Cotações acima de {Number(limiteAprovacao).toLocaleString("pt-AO")} Kz exigem aprovação da Direção antes da compra.</>}
+          {" "}Estas cotações podem ser importadas para o quadro comparativo da requisição (botão "Usar cotações registadas").
+        </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormField label="Fornecedor" obrigatorio>
             <FornecedorSelect fornecedores={fornecedores || []} value={form.fornecedor} onChange={(v) => set("fornecedor", v)} placeholder="Nome do fornecedor" />

@@ -389,7 +389,7 @@ const TEMA_FICHA = {
   headStyles: { fillColor: [236, 236, 236], textColor: [17, 17, 17], fontStyle: "bold", fontSize: 8 },
 };
 
-// Ficha de Requisição Interna de Compra (CMP-REQ-001), igual ao modelo em papel:
+// Ficha de Requisição de Compra (CMP-REQ-001), igual ao modelo em papel:
 // cabeçalho com código, identificação 2x2, itens solicitados, quadro comparativo
 // de cotações, assinaturas e pagamento/observações.
 export async function gerarPedidoPDF(pedido, org = {}) {
@@ -425,11 +425,11 @@ export async function gerarPedidoPDF(pedido, org = {}) {
   doc.setTextColor(17, 17, 17);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
-  doc.text("REQUISIÇÃO INTERNA DE COMPRA", MARGEM + 3, y + 6);
+  doc.text("REQUISIÇÃO DE COMPRA", MARGEM + 3, y + 6);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.setTextColor(90, 90, 90);
-  doc.text("Solicitação de materiais, insumos, peças ou serviços técnicos", MARGEM + 3, y + 11);
+  doc.text("Requisição de materiais, insumos, peças ou serviços técnicos", MARGEM + 3, y + 11);
   doc.setTextColor(17, 17, 17);
   doc.setFontSize(8.5);
   doc.setFont("helvetica", "normal");
@@ -514,11 +514,12 @@ export async function gerarPedidoPDF(pedido, org = {}) {
 
   // 2. Quadro comparativo de cotações (área de compras).
   y = barraPreta(doc, y, "2. QUADRO COMPARATIVO DE COTAÇÕES (ÁREA DE COMPRAS)");
-  const linhasCot = [0, 1, 2].map((idx) => {
+  const totalLinhasCot = Math.max(3, Math.min(6, cotacoes.length));
+  const linhasCot = Array.from({ length: totalLinhasCot }, (_, idx) => {
     const c = cotacoes[idx];
     return [
       `${idx + 1}.`,
-      c ? [c.fornecedor, c.fornecedor_id ? `Cód. ${c.fornecedor_id}` : ""].filter(Boolean).join(" · ") : "",
+      c ? String(c.fornecedor || "") : "",
       c && Number(c.valor_total) > 0 ? formatKz(Number(c.valor_total)) : "",
       c?.prazo_entrega || "",
       c?.condicao_pagamento || "",
@@ -542,24 +543,41 @@ export async function gerarPedidoPDF(pedido, org = {}) {
   });
   y = doc.lastAutoTable.finalY + 3;
 
-  // Assinaturas em caixas (Solicitante, Compras, Direção/Financeiro).
+  // Assinaturas em caixas (Solicitante, Compras, Direção/Financeiro), com o
+  // nome de quem pediu, de quem cotou e de quem autorizou (quando existirem).
   const assinaturas = [
-    "Solicitante / Coordenação de Área",
-    "Cotado por (Área de Compras)",
-    "Autorização (Direção / Financeiro)",
+    { rotulo: "Solicitante / Coordenação de Área", nome: pedido.solicitado_por || "", data: "" },
+    { rotulo: "Cotado por (Área de Compras)", nome: pedido.cotado_por || "", data: "" },
+    {
+      rotulo: pedido.aprovacao_nivel === "direcao"
+        ? "Autorização (Direção)"
+        : "Autorização (Direção / Financeiro)",
+      nome: pedido.aprovado_por || "",
+      data: pedido.data_aprovacao ? dataDe(pedido.data_aprovacao) : "",
+    },
   ];
-  const boxH = 13;
+  const boxH = 15;
   const colW = LARGURA_UTIL / 3;
   doc.setDrawColor(17, 17, 17);
   doc.setLineWidth(0.25);
   doc.setTextColor(17, 17, 17);
-  assinaturas.forEach((rotulo, i) => {
+  assinaturas.forEach((a, i) => {
     const x = MARGEM + i * colW;
     doc.rect(x, y, colW, boxH);
-    doc.line(x + 6, y + 7, x + colW - 6, y + 7);
+    if (a.nome || a.data) {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      if (a.nome) doc.text(String(a.nome).slice(0, 42), x + colW / 2, y + 5.2, { align: "center" });
+      if (a.data) {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(6.8);
+        doc.text(a.data, x + colW - 2, y + 5.2, { align: "right" });
+      }
+    }
+    doc.line(x + 6, y + 8.5, x + colW - 6, y + 8.5);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    doc.text(rotulo, x + colW / 2, y + 10.5, { align: "center" });
+    doc.setFontSize(7.2);
+    doc.text(a.rotulo, x + colW / 2, y + 12.3, { align: "center" });
   });
   y += boxH + 3;
 
@@ -593,6 +611,75 @@ export async function gerarPedidoPDF(pedido, org = {}) {
   doc.save(`Requisicao_${numero.replace(/[^\w-]+/g, "_")}.pdf`);
 }
 
+// Ordem de Compra (OC) para o fornecedor: documento externo que a empresa
+// envia ao fornecedor. Leva os dados da encomenda, os itens, os totais e as
+// condições de pagamento (sem o quadro interno de cotações).
+export async function gerarOrdemCompraPDF(pedido, org = {}) {
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const { linhaY } = await desenharCabecalho(doc, org, "ORDEM DE COMPRA");
+  const numero = pedido.numero || `KPED-${pedido.id || ""}`;
+  const dataDe = (v) => {
+    if (!v) return "____/____/20____";
+    const d = new Date(v);
+    return isNaN(d.getTime()) ? "—" : formatarData(d);
+  };
+  // Documento para o fornecedor: só quantidades e unidades — sem preços nem totais.
+  const itens = (pedido.itens || []).map((i) => ({
+    nome: i.nome || "—",
+    unidade: i.unidade || "un",
+    quantidade: Number(i.quantidade) || 0,
+  }));
+  // O documento do fornecedor leva o que foi escolhido na cotação selecionada.
+  const listaCot = Array.isArray(pedido.cotacoes) ? pedido.cotacoes : [];
+  const cotSel = listaCot.find((c) => c && c.selecionada) || null;
+  const fornecedorDoc = (cotSel && (cotSel.fornecedor || cotSel.fornecedor_nome)) || pedido.fornecedor_nome || "—";
+  const prazoCot = (cotSel && cotSel.prazo_entrega) || "";
+  const condPagCot = (cotSel && cotSel.condicao_pagamento) || "";
+  const formaPag = pedido.forma_pagamento === "credito"
+    ? `Crédito do fornecedor (vencimento ${dataDe(pedido.data_vencimento)})`
+    : "À vista";
+
+  let y = linhaY + 1;
+  autoTable(doc, {
+    startY: y,
+    body: [
+      ["Ordem de Compra nº:", numero, "Data:", dataDe(pedido.data_pedido)],
+      ["Fornecedor:", fornecedorDoc, "Forma de pagamento:", formaPag],
+      ["Solicitante:", pedido.solicitado_por || "—", "Setor:", pedido.setor_solicitante || "—"],
+      ["Prazo de entrega:", prazoCot || "—", "Condição de pagamento:", condPagCot || "—"],
+    ],
+    ...TEMA_FICHA,
+    columnStyles: colunasProporcionais([1.2, 2.3, 1.15, 2.0], {
+      0: { fillColor: [236, 236, 236], fontStyle: "bold" },
+      2: { fillColor: [236, 236, 236], fontStyle: "bold" },
+    }),
+  });
+  y = doc.lastAutoTable.finalY + 3;
+
+  y = barraPreta(doc, y, "ITENS ENCOMENDADOS");
+  const linhasItens = (itens.length ? itens : [null]).map((i, idx) => [
+    String(idx + 1).padStart(2, "0"),
+    i ? i.nome : "",
+    i ? i.unidade : "",
+    i ? formatNumero(i.quantidade) : "",
+  ]);
+  autoTable(doc, {
+    startY: y,
+    head: [["Item", "Descrição do Material / Serviço", "Unid.", "Qtd."]],
+    body: linhasItens,
+    ...TEMA_FICHA,
+    columnStyles: colunasProporcionais([0.45, 4.0, 0.8, 1.0], {
+      0: { halign: "center", fontStyle: "bold" },
+      2: { halign: "center" },
+      3: { halign: "right" },
+    }),
+  });
+  y = doc.lastAutoTable.finalY + 4;
+
+  finalizarComRodape(doc);
+  doc.save(`Ordem_Compra_${numero.replace(/[^\w-]+/g, "_")}.pdf`);
+}
+
 // ============================================================
 // FICHA DE CONTROLO DE ORDENS DE COMPRA (CMP-REG-001)
 // ============================================================
@@ -624,12 +711,12 @@ export async function gerarControloOCPDF(pedidos = [], opcoes = {}) {
       .map((d) => new Date(d))
       .filter((d) => !isNaN(d.getTime()))
       .sort((a, b) => a - b);
-    return datas.length ? formatarData(datas[0]) : "";
+    return datas.length ? formatarData(datas[0]) : "—";
   };
 
   // Cabeçalho do modelo (título + caixa de código e período).
   let y = linhaY + 1;
-  const hCab = 15;
+  const hCab = 20;
   const xCod = MARGEM + util - 82;
   doc.setDrawColor(17, 17, 17);
   doc.setLineWidth(0.25);
@@ -653,8 +740,21 @@ export async function gerarControloOCPDF(pedidos = [], opcoes = {}) {
   doc.text("Período:", xCod + 2, y + 10);
   doc.setFont("helvetica", "bold");
   doc.text(`${MESES_CONTROLO[mes - 1] || ""} / ${ano}`, xCod + 16, y + 10);
+  doc.setFont("helvetica", "normal");
+  doc.text("Emitido em:", xCod + 2, y + 15);
+  doc.setFont("helvetica", "bold");
+  doc.text(formatarData(new Date()), xCod + 16, y + 15);
+  doc.setFont("helvetica", "normal");
+  doc.text("OC no período:", xCod + 37, y + 15);
+  doc.setFont("helvetica", "bold");
+  doc.text(String(pedidos.length), xCod + 57, y + 15);
   y += hCab + 1.5;
 
+  const statusDe = (p) => {
+    if (p.estado === "recebido") return "[ ] Aberta  [X] Entregue";
+    if (p.estado === "pendente") return "[ ] Aberta  [ ] Entregue (por aprovar)";
+    return "[X] Aberta  [ ] Entregue";
+  };
   const linhas = pedidos.map((p) => [
     p.numero || "",
     dataDe(p.data_pedido),
@@ -663,9 +763,9 @@ export async function gerarControloOCPDF(pedidos = [], opcoes = {}) {
     descricao(p),
     Number(p.total) > 0 ? formatKz(Number(p.total)) : "—",
     previsao(p),
-    p.estado === "recebido" ? "[ ] Aberta  [X] Entregue" : "[X] Aberta  [ ] Entregue",
+    statusDe(p),
   ]);
-  while (linhas.length < 8) linhas.push(["", "", "", "", "", "", "", "[ ] Aberta  [ ] Entregue"]);
+  if (!linhas.length) linhas.push([{ content: "Sem ordens de compra registadas no período.", colSpan: 8, styles: { halign: "center", fontStyle: "italic" } }]);
   const totalPeriodo = pedidos.reduce((s, p) => s + (Number(p.total) || 0), 0);
   linhas.push([
     { content: "VALOR TOTAL COMPROMETIDO NO PERÍODO:", colSpan: 5, styles: { halign: "right", fontStyle: "bold", fillColor: [245, 245, 245] } },

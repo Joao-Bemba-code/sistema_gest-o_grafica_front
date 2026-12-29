@@ -64,8 +64,13 @@ export default function FichaControloOCModal({ open, onClose, pedidos = [], org 
   }, [pedidos, mes, ano]);
 
   const totalPeriodo = doPeriodo.reduce((s, p) => s + toNum(p.total), 0);
+  // Só dados reais do sistema: uma linha por OC do período (sem linhas em branco).
   const linhas = [...doPeriodo];
-  while (linhas.length < 8) linhas.push(null);
+  const statusDe = (p) => {
+    if (p.estado === "recebido") return { aberta: " ", entregue: "X" };
+    if (p.estado === "pendente") return { aberta: " ", entregue: " ", nota: "Por aprovar" };
+    return { aberta: "X", entregue: " " };
+  };
 
   return (
     <Modal
@@ -123,6 +128,13 @@ export default function FichaControloOCModal({ open, onClose, pedidos = [], org 
               </tr>
             </thead>
             <tbody>
+              {linhas.length === 0 && (
+                <tr>
+                  <td colSpan={8} className={`${tdFicha} text-center italic text-neutral-600`}>
+                    Sem ordens de compra registadas neste período.
+                  </td>
+                </tr>
+              )}
               {linhas.map((p, idx) => (
                 <tr key={p ? p.id : `vazia-${idx}`}>
                   {p ? (
@@ -137,7 +149,8 @@ export default function FichaControloOCModal({ open, onClose, pedidos = [], org 
                       </td>
                       <td className={`${tdFicha} whitespace-nowrap`}>{previsaoEntrega(p)}</td>
                       <td className={`${tdFicha} text-center whitespace-nowrap`}>
-                        [ {p.estado === "recebido" ? "X" : " "} ] Aberta [ {p.estado === "recebido" ? " " : "X"} ] Entregue
+                        [ {statusDe(p).aberta} ] Aberta [ {statusDe(p).entregue} ] Entregue
+                        {statusDe(p).nota ? <span className="block text-[9px] text-neutral-600">{statusDe(p).nota}</span> : null}
                       </td>
                     </>
                   ) : (
@@ -169,7 +182,7 @@ export default function FichaControloOCModal({ open, onClose, pedidos = [], org 
           </table>
         </div>
         <p className="mt-2 text-[10px] text-neutral-600">
-          {doPeriodo.length} ordem(ns) de compra no período {MESES[mes - 1]} / {ano}. No KAMGEST a requisição e a ordem de compra usam o mesmo número (KPED-xxxx).
+          {doPeriodo.length} ordem(ns) de compra no período {MESES[mes - 1]} / {ano}. A requisição e a ordem de compra usam o mesmo número (KPED-xxxx).
         </p>
       </div>
     </Modal>

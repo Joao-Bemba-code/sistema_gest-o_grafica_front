@@ -11,6 +11,7 @@ import ConciliacaoTab from "@/components/tesouraria/ConciliacaoTab";
 import CaixaTab from "@/components/tesouraria/CaixaTab";
 import AnaliseFaturasTab from "@/components/tesouraria/AnaliseFaturasTab";
 import FacturasAReceberTab from "@/components/tesouraria/FacturasAReceberTab";
+import PagamentosFornecedoresTab from "@/components/tesouraria/PagamentosFornecedoresTab";
 import GestaoFacturacao from "@/app/(dashboard)/faturacao/page";
 import FichasFinancasBar from "@/components/vendas/FichasFinancasBar";
 import FichasTesourariaBar from "@/components/vendas/FichasTesourariaBar";
@@ -21,6 +22,7 @@ const ABAS = [
   { id: "financeiro", label: "Financeiro", icon: "bar_chart" },
   { id: "analise", label: "Faturas em análise", icon: "fact_check" },
   { id: "receber", label: "Facturas a Receber", icon: "request_quote" },
+  { id: "fornecedores", label: "Pagamentos a fornecedores", icon: "payments" },
   { id: "contas", label: "Contas e Caixa", icon: "account_balance" },
   { id: "conciliacao", label: "Reconciliação", icon: "fact_check" },
   { id: "caixa", label: "Abertura e fecho", icon: "lock_open" },
@@ -68,6 +70,7 @@ function ConteudoTesouraria() {
         )}
         {abaVisivel === "analise" && <AnaliseFaturasTab />}
         {abaVisivel === "receber" && <FacturasAReceberTab />}
+        {abaVisivel === "fornecedores" && <PagamentosFornecedoresTab />}
         {abaVisivel === "contas" && <ContasBancariasTab />}
         {abaVisivel === "conciliacao" && <ConciliacaoTab />}
         {abaVisivel === "caixa" && <CaixaTab />}

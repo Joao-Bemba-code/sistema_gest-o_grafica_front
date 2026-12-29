@@ -200,6 +200,20 @@ export default function FichaIndividualPatrimonioModal({ open, onClose, bens = [
               <td className={tdFicha}>{bem?.responsavel_guarda || ""}</td>
             </tr>
             <tr>
+              <th className={thFicha}>Propriedade:</th>
+              <td className={tdFicha}>{bem?.propriedade === "terceiro" ? "Bem de terceiro" : bem?.propriedade === "estado" ? "Bem do Estado" : "Bem próprio da empresa"}</td>
+              <th className={thFicha}>Proprietário:</th>
+              <td className={tdFicha}>{bem?.proprietario || ""}</td>
+            </tr>
+            <tr>
+              <th className={thFicha}>Posse / Onde está:</th>
+              <td className={tdFicha}>
+                {bem?.posse === "colaborador" ? "Com colaborador" : bem?.posse === "terceiro" ? "Com terceiro" : "Na empresa"}
+              </td>
+              <th className={thFicha}>Localização:</th>
+              <td className={tdFicha}>{bem?.localizacao || ""}</td>
+            </tr>
+            <tr>
               <th className={thFicha}>Estado Atual:</th>
               <td className={tdFicha} colSpan={3}>
                 <Caixas opcoes={ESTADOS_MODELO} selecionado={bem ? estadoModelo(bem.estado) : ""} />
