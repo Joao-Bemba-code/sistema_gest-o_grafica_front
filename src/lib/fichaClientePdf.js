@@ -1,16 +1,26 @@
 import {
-  criarDocFicha,
-  cabecalhoFicha,
-  secaoFicha,
-  campos2Ficha,
-  campoLinhaFicha,
-  tabelaFicha,
-  caixaTextoFicha,
-  assinaturasFicha,
-  finalizarFicha,
-  dataFicha,
-  kzFicha,
-} from "@/lib/fichaComercialPdf";
+  MARGEM,
+  PRETO,
+  BRANCO,
+  CINZA_TEXTO,
+  TEXTO,
+  criarDocModelo,
+  prepararEmpresa,
+  cabecalhoModelo,
+  bandaSecao,
+  campoRotulo,
+  celulaPreta,
+  grelhaCampos,
+  tabelaPreta,
+  blocoAssinaturas,
+  finalizarModelo,
+  dataPT,
+  kz,
+} from "@/lib/fichaModeloComercialPdf";
+
+// Modelo oficial UN03-COM-F01/2026 — Ficha de Cadastro e Qualificação de
+// Entidade Cliente (Módulo Comercial). Reproduz a página 1 do modelo
+// "Fichas_6_Submenus_Modulo_Comercial".
 
 function estadoDoCliente(cliente) {
   if (cliente.anulado) return "ANULADO";
@@ -30,124 +40,176 @@ function moradaDoCliente(cliente) {
 }
 
 export default async function gerarFichaClientePdf(cliente, empresa = {}, documentos = []) {
-  const doc = criarDocFicha();
+  const doc = criarDocModelo();
   const codigo = cliente.codigo || (cliente.id ? `CLI-${cliente.id}` : "—");
   const estado = estadoDoCliente(cliente);
+  const modelo = "UN03-COM-F01/2026";
+  const org = await prepararEmpresa(empresa);
 
-  let y = cabecalhoFicha(doc, empresa, {
-    submenu: "01: Cliente",
-    modelo: "UN03-COM-F01",
-    titulo: "Ficha de Cadastro e Qualificação de Cliente (Entidade)",
-    meta: [
-      `Código de Registo: ${codigo}`,
-      `Data de Abertura: ${dataFicha(cliente.createdAt || cliente.created_at || cliente.data_abertura)}`,
-      `Gestor de Conta: ${cliente.responsavel_comercial || "—"}`,
-    ],
+  let y = cabecalhoModelo(doc, org, {
+    submenu: "01/06: Cliente",
+    modelo,
+    registo: codigo,
     estado,
+    titulo: "Ficha de Cadastro e Qualificação de Entidade Cliente",
+    descricao:
+      "Registo institucional, enquadramento orçamental SIGFE, plafond de crédito e pontos focais autorizados.",
   });
 
-  // 1. Identificação jurídica e institucional
-  y = secaoFicha(doc, 1, "Identificação Jurídica e Institucional", y);
-  y = campos2Ficha(
+  // 1. Identificação institucional da entidade
+  y = bandaSecao(doc, 1, "Identificação Institucional da Entidade", y);
+  y = grelhaCampos(
     doc,
-    [
-      [["Denominação Oficial / Razão Social", cliente.nome || cliente.empresa], ["NIF / Identificação Fiscal", cliente.nif]],
-      [
-        ["Natureza Jurídica e Sector", [cliente.tipo_cliente, cliente.setor_atividade].filter(Boolean).join(" — ")],
-        ["Nome Comercial", cliente.nome_comercial || cliente.empresa],
-      ],
-    ],
-    y
-  );
-  y = campoLinhaFicha(doc, "Endereço Sede / Local de Entrega", moradaDoCliente(cliente), y);
-  y = campos2Ficha(
-    doc,
+    y,
     [
       [
-        ["Telefone / E-mail Institucional", [cliente.telefone || cliente.whatsapp, cliente.email].filter(Boolean).join(" | ")],
-        ["Província / Município", [cliente.provincia, cliente.municipio].filter(Boolean).join(" / ")],
+        campoRotulo("Código Cliente:"),
+        codigo,
+        campoRotulo("Tipo de Entidade:"),
+        celulaPreta(String(cliente.tipo_cliente || "—").toUpperCase()),
       ],
+      [campoRotulo("Designação Oficial:"), { content: cliente.nome || cliente.empresa || "—", colSpan: 3 }],
+      [
+        campoRotulo("NIF Institucional:"),
+        cliente.nif || "—",
+        campoRotulo("Unidade Orçamental (UO):"),
+        cliente.unidade_orcamental || "—",
+      ],
+      [
+        campoRotulo("Órgão Tutelar:"),
+        cliente.orgao_tutelar || "—",
+        campoRotulo("Província / Município:"),
+        [cliente.provincia, cliente.municipio].filter(Boolean).join(" / ") || "—",
+      ],
+      [campoRotulo("Endereço Sede:"), { content: moradaDoCliente(cliente), colSpan: 3 }],
     ],
-    y
+    { 0: { cellWidth: 30 }, 1: { cellWidth: 62 }, 2: { cellWidth: 30 }, 3: { cellWidth: "auto" } }
   );
   y += 1;
 
-  // 2. Pontos focais e interlocutores autorizados
-  y = secaoFicha(doc, 2, "Pontos Focais e Interlocutores Autorizados", y);
+  // 2. Pontos focais e contactos institucionais
+  y = bandaSecao(doc, 2, "Pontos Focais e Contactos Institucionais", y);
   const focais = [];
   if (cliente.pessoa_contacto) {
     focais.push([
       cliente.pessoa_contacto,
       cliente.pessoa_funcao || "—",
-      cliente.pessoa_telefone || "—",
-      cliente.pessoa_email || "—",
+      cliente.pessoa_telefone || cliente.whatsapp || "—",
+      cliente.pessoa_email || cliente.email || "—",
+      cliente.poder_assinatura || "—",
+    ]);
+  } else if (cliente.whatsapp || cliente.email || cliente.telefone) {
+    focais.push([
+      cliente.nome || "—",
+      "Contacto geral",
+      cliente.whatsapp || cliente.telefone || "—",
+      cliente.email || "—",
+      "—",
     ]);
   }
-  if (cliente.whatsapp && cliente.whatsapp !== cliente.pessoa_telefone && !cliente.pessoa_contacto) {
-    focais.push([cliente.nome || "—", "Contacto geral", cliente.whatsapp, cliente.email || "—"]);
-  }
-  y = tabelaFicha(doc, {
-    startY: y,
-    head: ["Nome Completo", "Cargo / Departamento", "Telefone / WhatsApp", "E-mail Directo"],
-    body: focais,
-    columnStyles: {
-      0: { fontStyle: "bold" },
-      2: { halign: "center" },
-    },
-  });
-
-  // 3. Parâmetros comerciais, crédito e histórico consolidado
-  y = secaoFicha(doc, 3, "Parâmetros Comerciais, Crédito e Histórico Consolidado", y);
-  const limite = Number(cliente.limite_credito) > 0 ? kzFicha(cliente.limite_credito) : "—";
-  y = campos2Ficha(
+  y = tabelaPreta(
     doc,
-    [
-      [["Plafond de Crédito Aprovado", limite], ["Categoria & Regime de Crédito", cliente.categoria]],
-      [
-        ["Unidade de Negócio", cliente.unidade_negocio],
-        ["Estado do Cadastro", estado === "ACTIVO" ? "Activo / Homologado" : estado],
-      ],
-      [
-        ["Prazo Médio de Liquidação", cliente.prazo_pagamento || cliente.condicoes_pagamento],
-        ["Responsável Comercial", cliente.responsavel_comercial],
-      ],
-    ],
-    y
+    y,
+    ["Nome do Ponto Focal", "Cargo / Departamento", "Telefone / WhatsApp", "E-mail Institucional", "Poder de Assinatura"],
+    focais,
+    {
+      0: { cellWidth: 40, fontStyle: "bold" },
+      1: { cellWidth: 46 },
+      2: { cellWidth: 29, halign: "center" },
+      3: { cellWidth: 38 },
+      4: { cellWidth: "auto" },
+    }
   );
   y += 1;
-  if (cliente.observacoes) {
-    y = caixaTextoFicha(doc, cliente.observacoes, y);
-  }
 
-  // 4. Documentação de conformidade arquivada no sistema
-  y = secaoFicha(doc, 4, "Documentação de Conformidade Arquivada no Sistema", y);
+  // 3. Parâmetros financeiros, crédito e conformidade
+  y = bandaSecao(doc, 3, "Parâmetros Financeiros, Crédito e Conformidade", y);
+  const limite = Number(cliente.limite_credito) > 0 ? kz(cliente.limite_credito) : "—";
+  const estadoCredito = estado === "ACTIVO" ? "ATIVO / SEM BLOQUEIO" : estado;
+  const ultimaAtualizacao = dataPT(
+    cliente.updatedAt || cliente.updateAt || cliente.data_cadastro || cliente.createdAt
+  );
+  const linhaCredito = 1;
+  y = grelhaCampos(
+    doc,
+    y,
+    [
+      [
+        campoRotulo("Plafond Aprovado:"),
+        limite,
+        campoRotulo("Prazo Médio Liquidação:"),
+        cliente.prazo_pagamento || cliente.condicoes_pagamento || "—",
+      ],
+      [
+        campoRotulo("Estado de Crédito:"),
+        { content: estadoCredito, styles: { fontStyle: "bold" } },
+        campoRotulo("Gestor Comercial:"),
+        cliente.responsavel_comercial || "—",
+      ],
+      [
+        campoRotulo("Exigência Sinal:"),
+        cliente.exigencia_sinal || "—",
+        campoRotulo("Última Actualização:"),
+        ultimaAtualizacao,
+      ],
+    ],
+    { 0: { cellWidth: 30 }, 1: { cellWidth: 62 }, 2: { cellWidth: 38 }, 3: { cellWidth: "auto" } },
+    (data) => {
+      // Caixa contornada à volta do estado de crédito, como no modelo.
+      if (data.section !== "body" || data.row.index !== linhaCredito || data.column.index !== 1) return;
+      const texto = String(data.cell.raw?.content ?? data.cell.raw ?? "");
+      doc.setDrawColor(...PRETO);
+      doc.setLineWidth(0.3);
+      doc.rect(
+        data.cell.x + 2,
+        data.cell.y + 1.2,
+        doc.getTextWidth(texto) + 3,
+        data.cell.height - 2.4
+      );
+    }
+  );
+  if (cliente.observacoes) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.2);
+    doc.setTextColor(...TEXTO);
+    const textoObs = `Observações: ${cliente.observacoes}`;
+    const linhasObs = doc.splitTextToSize(textoObs, doc.internal.pageSize.getWidth() - MARGEM * 2);
+    doc.text(linhasObs, MARGEM, y + 2);
+    y += linhasObs.length * 3.4 + 3;
+  }
+  y += 1;
+
+  // 4. Checklist documental do dossiê do cliente
+  y = bandaSecao(doc, 4, "Checklist Documental do Dossiê do Cliente", y);
   const docs = Array.isArray(documentos) ? documentos : [];
   const linhasDocs = docs.length
     ? docs.map((d) => [
         d.nome_original || "—",
-        d.referencia || `DOC-CLI-${d.id || "—"}`,
-        dataFicha(d.createdAt || d.created_at || d.data),
-        d.anulado ? "Anulado" : "Validado e anexado (PDF)",
+        d.anulado ? "Anulado" : "Anexado (PDF)",
+        dataPT(d.createdAt || d.created_at || d.data),
+        d.referencia || "—",
       ])
-    : [["Nenhum documento associado.", "—", "—", "—"]];
-  y = tabelaFicha(doc, {
-    startY: y,
-    head: ["Documento / Comprovativo", "Referência", "Data", "Estado no KAMGEST 1.0"],
-    body: linhasDocs,
-    columnStyles: {
-      0: { fontStyle: "bold" },
-      1: { cellWidth: 32 },
-      2: { cellWidth: 22, halign: "center" },
-      3: { cellWidth: 48 },
-    },
-  });
+    : [["Nenhum documento anexado ao dossiê.", "—", "—", "—"]];
+  y = tabelaPreta(
+    doc,
+    y,
+    ["Documento Exigido", "Estado no KAMGEST 1.0", "Data Validação", "Observações de Controlo"],
+    linhasDocs,
+    {
+      0: { cellWidth: 55, fontStyle: "bold" },
+      1: { cellWidth: 42 },
+      2: { cellWidth: 30, halign: "center" },
+      3: { cellWidth: "auto" },
+    }
+  );
 
-  y += 2;
-  assinaturasFicha(doc, y, [
-    { nome: cliente.responsavel_comercial || "Área Comercial", papel: "Técnica Comercial" },
-    { nome: cliente.pessoa_contacto || "—", papel: "Validação do Cliente" },
+  y = blocoAssinaturas(doc, y, [
+    { nome: cliente.responsavel_comercial || "—", papel: "Gestor Comercial" },
+    { nome: "Serviços Centrais (KSCP)", papel: "Controlo Financeiro" },
+    { nome: "Gabriel Mbangui", papel: "Homologação Gerência" },
   ]);
+  void y;
 
-  finalizarFicha(doc, empresa, { submenu: "Cliente" });
+  finalizarModelo(doc, org, { submenu: "01/06: Cliente", modelo, registo: codigo, estado });
   doc.save(`Ficha_Cliente_${codigo.replace(/[^\w-]+/g, "_")}.pdf`);
 }

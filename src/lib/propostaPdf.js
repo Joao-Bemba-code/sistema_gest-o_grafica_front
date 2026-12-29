@@ -1,18 +1,23 @@
 import { classificarTipoProposta } from "@/services/propostas";
 import {
-  criarDocFicha,
-  cabecalhoFicha,
-  secaoFicha,
-  campos2Ficha,
-  campoLinhaFicha,
-  tabelaFicha,
-  caixaTextoFicha,
-  listaPontosFicha,
-  assinaturasFicha,
-  finalizarFicha,
-  dataFicha,
-  kzFicha,
-} from "@/lib/fichaComercialPdf";
+  criarDocModelo,
+  prepararEmpresa,
+  cabecalhoModelo,
+  bandaSecao,
+  campoRotulo,
+  celulaPreta,
+  grelhaCampos,
+  tabelaPreta,
+  caixaEtiqueta,
+  blocoAssinaturas,
+  finalizarModelo,
+  dataPT,
+  kz,
+} from "@/lib/fichaModeloComercialPdf";
+
+// Modelo oficial UN03-COM-F02/2026 — Ficha de Proposta Técnica e Comercial
+// (Módulo Comercial). Reproduz a página 2 do modelo
+// "Fichas_6_Submenus_Modulo_Comercial".
 
 const ROTULO_UNIDADE = {
   "UN-01": "UN-01 · Artes Gráficas",
@@ -26,8 +31,13 @@ function estadoProposta(estado) {
 }
 
 export default async function gerarPropostaPdf(proposta, empresa = {}) {
-  const doc = criarDocFicha();
+  const doc = criarDocModelo();
+  const org = await prepararEmpresa(empresa);
   const cli = proposta.cliente || {};
+  const modelo = "UN03-COM-F02/2026";
+  const registo = proposta.numero || (proposta.id ? `PROP-${proposta.id}` : "—");
+  const estado = estadoProposta(proposta.estado);
+  const unidade = ROTULO_UNIDADE[proposta.unidade] || proposta.unidade || "—";
   const grupoTipo = classificarTipoProposta(proposta.tipo);
   const mostrarTecnico = grupoTipo !== "financeira";
   const mostrarFinanceiro = grupoTipo !== "tecnica";
@@ -37,98 +47,134 @@ export default async function gerarPropostaPdf(proposta, empresa = {}) {
       ? [{ nome: proposta.produto, quantidade: proposta.quantidade || "" }]
       : [];
 
-  let y = cabecalhoFicha(doc, empresa, {
-    submenu: "02: Proposta",
-    modelo: "UN03-COM-F02",
+  let y = cabecalhoModelo(doc, org, {
+    submenu: "02/06: Proposta",
+    modelo,
+    registo,
+    estado,
     titulo: "Ficha de Proposta Técnica e Comercial",
-    meta: [
-      `N.º Proposta: ${proposta.numero || "—"}`,
-      `Data: ${dataFicha(proposta.criada_em || proposta.data_envio || proposta.createdAt)}`,
-      `Validade: ${proposta.validade ? `${proposta.validade} Dias` : "—"}`,
-      `Unidade Executora: ${proposta.unidade || "—"}`,
-    ],
-    estado: estadoProposta(proposta.estado),
+    descricao:
+      "Escopo técnico comprometido, especificações de produção, entregáveis, prazos (SLA) e condições de adjudicação.",
   });
 
-  // 1. Dados da entidade destinatária e objecto
-  y = secaoFicha(doc, 1, "Dados da Entidade Destinatária e Objecto", y);
-  y = campos2Ficha(
+  // 1. Dados gerais da proposta
+  y = bandaSecao(doc, 1, "Dados Gerais da Proposta", y);
+  const dataEmissao = dataPT(
+    proposta.data_emissao || proposta.criada_em || proposta.data_envio || proposta.createdAt
+  );
+  const dataValidade = [dataEmissao, proposta.validade ? `Validade: ${proposta.validade} dias` : null]
+    .filter((v) => v && v !== "—")
+    .join(" (");
+  const textoEmissao = dataValidade ? (proposta.validade ? `${dataValidade})` : dataValidade) : "—";
+  const nifCodigo = [cli.nif || "—", cli.codigo || "—"].join(" / ");
+  y = grelhaCampos(
     doc,
+    y,
     [
       [
-        ["Cliente / Entidade Destinatária", [cli.nome || cli.empresa, cli.codigo ? `(Cód. ${cli.codigo})` : null].filter(Boolean).join(" ") || "—"],
-        ["NIF / Interlocutor", [cli.nif, cli.pessoa_contacto || cli.nome_comercial].filter(Boolean).join(" • ") || "—"],
+        campoRotulo("N.º Proposta:"),
+        registo,
+        campoRotulo("Data de Emissão:"),
+        textoEmissao,
+      ],
+      [
+        campoRotulo("Entidade Cliente:"),
+        cli.nome || cli.empresa || "—",
+        campoRotulo("NIF / Código Cliente:"),
+        nifCodigo,
+      ],
+      [
+        campoRotulo("Unidade Executora:"),
+        unidade,
+        campoRotulo("Estado no Sistema:"),
+        celulaPreta(estado),
       ],
     ],
-    y
+    { 0: { cellWidth: 36 }, 1: { cellWidth: 46 }, 2: { cellWidth: 37 }, 3: { cellWidth: "auto" } }
   );
-  y = campoLinhaFicha(doc, "Objecto da Proposta Técnica", proposta.objecto || "—", y);
-  y += 1;
 
-  // 2. Especificações técnicas, entregáveis e níveis de serviço
+  // 2. Objeto e especificações técnicas comprometidas
+  y = bandaSecao(doc, 2, "Objeto e Especificações Técnicas Comprometidas", y);
+  y = caixaEtiqueta(doc, y, "Objeto:", proposta.objecto || "—");
   if (mostrarTecnico) {
-    y = secaoFicha(doc, 2, "Especificações Técnicas, Entregáveis e Níveis de Serviço", y);
+    const garantia = proposta.garantia || proposta.controlo_qualidade || "—";
     const linhas = [];
     if (produtos.length) {
-      linhas.push({
-        componente: "Produto / Serviço",
-        especificacao: produtos
-          .map((pr) => (pr.quantidade ? `${pr.nome} — ${pr.quantidade}` : pr.nome))
-          .join("; "),
-        qtd: produtos.length > 1 ? `${produtos.length} itens` : (produtos[0].quantidade || "—"),
-      });
+      linhas.push([
+        "Produto / Serviço",
+        produtos.map((pr) => (pr.quantidade ? `${pr.nome} — ${pr.quantidade}` : pr.nome)).join("; "),
+        garantia,
+      ]);
     }
-    if (proposta.familia) linhas.push({ componente: "Família", especificacao: proposta.familia, qtd: "—" });
-    if (proposta.formato) linhas.push({ componente: "Formato", especificacao: proposta.formato, qtd: "—" });
-    if (proposta.suporte) linhas.push({ componente: "Suporte", especificacao: proposta.suporte, qtd: "—" });
-    if (proposta.cores) linhas.push({ componente: "Cores", especificacao: proposta.cores, qtd: "—" });
-    if (proposta.acabamento) linhas.push({ componente: "Acabamento", especificacao: proposta.acabamento, qtd: "—" });
-    if (proposta.descricao) linhas.push({ componente: "Descrição", especificacao: proposta.descricao, qtd: "—" });
-    if (proposta.prazo_execucao) linhas.push({ componente: "Prazo de execução", especificacao: proposta.prazo_execucao, qtd: "—" });
-    if (proposta.prazo_entrega) linhas.push({ componente: "Prazo de entrega", especificacao: proposta.prazo_entrega, qtd: "—" });
-    if (proposta.local_entrega) linhas.push({ componente: "Local de entrega", especificacao: proposta.local_entrega, qtd: "—" });
-    y = tabelaFicha(doc, {
-      startY: y,
-      head: ["Componente", "Especificação Técnica", "Quantidade"],
-      body: linhas.map((l) => [l.componente, l.especificacao, l.qtd]),
-      columnStyles: {
-        0: { fontStyle: "bold", cellWidth: 38 },
-        1: { halign: "left" },
-        2: { cellWidth: 24, halign: "center" },
-      },
-    });
+    if (proposta.familia) linhas.push(["Família", proposta.familia, garantia]);
+    if (proposta.formato) linhas.push(["Formato", proposta.formato, garantia]);
+    if (proposta.suporte) linhas.push(["Suporte", proposta.suporte, garantia]);
+    if (proposta.cores) linhas.push(["Cores", proposta.cores, garantia]);
+    if (proposta.acabamento) linhas.push(["Acabamento", proposta.acabamento, garantia]);
+    if (proposta.descricao) linhas.push(["Descrição", proposta.descricao, garantia]);
+    if (proposta.prazo_execucao) linhas.push(["Prazo de Execução", proposta.prazo_execucao, garantia]);
+    if (proposta.prazo_entrega) linhas.push(["Prazo de Entrega", proposta.prazo_entrega, garantia]);
+    if (proposta.local_entrega) linhas.push(["Local de Entrega", proposta.local_entrega, garantia]);
+    y = tabelaPreta(
+      doc,
+      y,
+      ["Componente", `Especificação Técnica Oficial (${proposta.unidade || "UN-01"})`, "Garantia / Controlo"],
+      linhas,
+      { 0: { cellWidth: 36, fontStyle: "bold" }, 1: { cellWidth: "auto" }, 2: { cellWidth: 50 } }
+    );
   } else {
-    y = secaoFicha(doc, 2, "Descrição da Proposta", y);
-    if (proposta.descricao || proposta.objecto) {
-      y = caixaTextoFicha(doc, proposta.descricao || proposta.objecto, y);
-    } else {
-      y = caixaTextoFicha(doc, "Sem descrição detalhada.", y);
-    }
+    y = caixaEtiqueta(doc, y, "Descrição:", proposta.descricao || proposta.objecto || "Sem descrição detalhada.");
   }
+  y += 1;
 
-  // 3. Resumo financeiro e condições
-  y = secaoFicha(doc, 3, "Resumo Financeiro e Condições Comerciais", y);
-  const resumo = [
-    [["Valor Global da Proposta", mostrarFinanceiro ? kzFicha(proposta.valor) : "—"], ["Validade da Proposta", proposta.validade ? `${proposta.validade} Dias${proposta.validade_data ? ` (até ${dataFicha(proposta.validade_data)})` : ""}` : "—"]],
-    [["Tipo de Proposta", proposta.tipo || "—"], ["Versão", proposta.versao || "—"]],
-    [["Responsável Comercial", proposta.responsavel_comercial || proposta.responsavel], ["Origem", proposta.origem]],
-  ];
-  y = campos2Ficha(doc, resumo, y);
+  // 3. Plano de entregas (SLA) e condições de adjudicação
+  y = bandaSecao(doc, 3, "Plano de Entregas (SLA) e Condições de Adjudicação", y);
+  const responsavel = proposta.responsavel_comercial || proposta.responsavel || "—";
+  const fases = [];
+  if (proposta.prazo_execucao) {
+    fases.push(["Fase 01", "Execução do objecto da proposta", proposta.prazo_execucao, responsavel]);
+  }
+  if (proposta.prazo_entrega) {
+    fases.push([
+      proposta.prazo_execucao ? "Fase 02" : "Fase 01",
+      `Entrega${proposta.local_entrega ? ` — ${proposta.local_entrega}` : ""}`,
+      proposta.prazo_entrega,
+      responsavel,
+    ]);
+  }
+  if (mostrarFinanceiro) {
+    fases.push([
+      `Fase ${String(fases.length + 1).padStart(2, "0")}`,
+      "Valor global da proposta",
+      proposta.validade ? `Validade: ${proposta.validade} dias` : "—",
+      mostrarFinanceiro ? kz(proposta.valor) : "—",
+    ]);
+  }
+  if (!fases.length) {
+    fases.push(["Fase 01", "Proposta sem prazos definidos", "—", responsavel]);
+  }
+  y = tabelaPreta(
+    doc,
+    y,
+    ["Fase", "Entregável", "Prazo (SLA)", "Responsável"],
+    fases,
+    { 0: { cellWidth: 20 }, 1: { cellWidth: "auto" }, 2: { cellWidth: 38 }, 3: { cellWidth: 42 } }
+  );
   const condicoes = [
     proposta.condicoes_pagamento ? `Pagamento: ${proposta.condicoes_pagamento}` : null,
     proposta.condicoes_entrega ? `Entrega: ${proposta.condicoes_entrega}` : null,
-    proposta.local_entrega ? `Local de entrega: ${proposta.local_entrega}` : null,
     proposta.observacoes ? `Observações: ${proposta.observacoes}` : null,
   ].filter(Boolean);
-  if (condicoes.length) {
-    y = listaPontosFicha(doc, condicoes, y + 1);
-  }
+  y = caixaEtiqueta(doc, y, "Condições Comerciais:", condicoes.join(". ") || "—");
 
-  y = assinaturasFicha(doc, y + 4, [
-    { nome: proposta.responsavel_comercial || proposta.responsavel || "Área Comercial", papel: "Elaboração • Área Comercial" },
-    { nome: "Aceitação do Cliente", papel: "Assinatura e carimbo" },
+  const nomeTecnico = proposta.responsavel_tecnico || proposta.tecnico || "Equipa Técnica";
+  y = blocoAssinaturas(doc, y, [
+    { nome: responsavel, papel: "Elaborado por (Comercial)" },
+    { nome: nomeTecnico, papel: `Validação Técnica (${proposta.unidade || "UN-01"})` },
+    { nome: "Gabriel Mbangui", papel: "Aprovação Gerência Geral" },
   ]);
+  void y;
 
-  finalizarFicha(doc, empresa, { submenu: "Proposta" });
+  finalizarModelo(doc, org, { submenu: "02/06: Proposta", modelo, registo, estado });
   doc.save(`Proposta_${proposta.numero || proposta.id || "documento"}.pdf`);
 }
