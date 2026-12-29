@@ -33,6 +33,16 @@ const POSSE_LABEL = {
   terceiro: "Com terceiro",
 };
 
+function classificacaoBem(bem) {
+  const prop = bem?.propriedade === "terceiro"
+    ? "De terceiro"
+    : bem?.propriedade === "estado"
+      ? "Do Estado"
+      : "Próprio (empresa)";
+  const dono = bem?.propriedade !== "proprio" && bem?.proprietario ? ` (${bem.proprietario})` : "";
+  return `${prop}${dono} · ${POSSE_LABEL[bem?.posse || "empresa"] || "Na empresa"}`;
+}
+
 // O PDF do bem (menu "Gerar PDF" no Património) usa a Ficha Individual de
 // Inventário Patrimonial (PAT-FIC-001), igual ao modelo em papel.
 export async function gerarFichaBemPDF(bem, org = {}) {
@@ -60,6 +70,7 @@ export async function gerarInventarioPdf(bens = [], org = {}, contagens = {}) {
     b?.codigo || `BEM-${b?.id ?? ""}`,
     b?.nome || "—",
     b?.categoria || "—",
+    classificacaoBem(b),
     b?.localizacao || "—",
     b?.responsavel_guarda || "—",
     formatKz(b?.valor_aquisicao || 0),
@@ -71,21 +82,22 @@ export async function gerarInventarioPdf(bens = [], org = {}, contagens = {}) {
 
   autoTable(doc, {
     startY: yInicio,
-    head: [["Código", "Descrição", "Categoria", "Localização", "Responsável", "Valor (Kz)", "Estado", "Contagem"]],
-    body: linhas.length ? linhas : [["—", "Nenhum bem registado", "", "", "", "", "", ""]],
-    foot: [["", "", "", "", "Total", formatKz(total), "", ""]],
+    head: [["Código", "Descrição", "Categoria", "Propriedade / Posse", "Localização", "Responsável", "Valor (Kz)", "Estado", "Contagem"]],
+    body: linhas.length ? linhas : [["—", "Nenhum bem registado", "", "", "", "", "", "", ""]],
+    foot: [["", "", "", "", "", "Total", formatKz(total), "", ""]],
     ...TEMA_TABELA_MARCA,
     tableWidth: pw - 28,
     styles: { ...TEMA_TABELA_MARCA.styles, fontSize: 7.5, cellPadding: 1.8 },
     columnStyles: {
-      0: { cellWidth: 26, fontStyle: "bold" },
-      1: { cellWidth: 58 },
-      2: { cellWidth: 42 },
-      3: { cellWidth: 33 },
+      0: { cellWidth: 24, fontStyle: "bold" },
+      1: { cellWidth: 50 },
+      2: { cellWidth: 34 },
+      3: { cellWidth: 44 },
       4: { cellWidth: 30 },
-      5: { halign: "right", cellWidth: 26 },
-      6: { cellWidth: 20 },
-      7: { cellWidth: 22 },
+      5: { cellWidth: 27 },
+      6: { halign: "right", cellWidth: 24 },
+      7: { cellWidth: 18 },
+      8: { cellWidth: 20 },
     },
   });
 
@@ -289,7 +301,7 @@ export async function gerarLevantamentoPatrimonialPDF(bens = [], opcoes = {}) {
   const linhas = bens.map((b) => [
     b.codigo || `PAT-${b.id || ""}`,
     b.nome || "—",
-    "",
+    classificacaoBem(b),
     b.numero_serie || "—",
     b.data_aquisicao ? formatarData(b.data_aquisicao) : "—",
     num(b.valor_aquisicao),
@@ -303,7 +315,7 @@ export async function gerarLevantamentoPatrimonialPDF(bens = [], opcoes = {}) {
     { content: `Data: ${dataDe(opcoes.data)}`, styles: { fontStyle: "bold", fillColor: [245, 245, 245] } },
   ]);
 
-  const pesos = [1.1, 3.1, 1.7, 1.5, 1.1, 1.1, 1.6];
+  const pesos = [1.1, 2.6, 2.1, 1.5, 1.0, 1.1, 1.5];
   const somaPesos = pesos.reduce((a, b) => a + b, 0);
   const colStyles = {};
   let acc = 0;
@@ -318,7 +330,7 @@ export async function gerarLevantamentoPatrimonialPDF(bens = [], opcoes = {}) {
 
   autoTable(doc, {
     startY: y,
-    head: [["Cód. PAT", "Descrição do Bem", "Marca / Modelo", "Nº de Série", "Data Aq.", "Valor", "Estado"]],
+    head: [["Cód. PAT", "Descrição do Bem", "Propriedade / Posse", "Nº de Série", "Data Aq.", "Valor", "Estado"]],
     body: linhas,
     theme: "grid",
     tableWidth: util,

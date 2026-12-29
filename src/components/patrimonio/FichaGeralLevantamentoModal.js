@@ -27,6 +27,15 @@ export function estadoLevantamento(estado) {
   return estado === "ativo" ? "bom" : "reparo";
 }
 
+const PROPRIEDADE_TXT = { proprio: "Próprio (empresa)", terceiro: "De terceiro", estado: "Do Estado" };
+const POSSE_TXT = { empresa: "Na empresa", colaborador: "Com colaborador", terceiro: "Com terceiro" };
+
+function classificacaoBem(b) {
+  const prop = PROPRIEDADE_TXT[b.propriedade || "proprio"] || "";
+  const dono = b.propriedade !== "proprio" && b.proprietario ? ` (${b.proprietario})` : "";
+  return `${prop}${dono} · ${POSSE_TXT[b.posse || "empresa"] || ""}`;
+}
+
 // Ficha Geral de Levantamento Patrimonial (PAT-INV-002): conferência física
 // consolidada dos bens por unidade ou departamento.
 export default function FichaGeralLevantamentoModal({ open, onClose, bens = [], org = {} }) {
@@ -102,7 +111,7 @@ export default function FichaGeralLevantamentoModal({ open, onClose, bens = [], 
               <tr>
                 <th className={`${thFicha} w-[11%]`}>Cód. PAT</th>
                 <th className={thFicha}>Descrição do Bem</th>
-                <th className={`${thFicha} w-[15%]`}>Marca / Modelo</th>
+                <th className={`${thFicha} w-[18%]`}>Propriedade / Posse</th>
                 <th className={`${thFicha} w-[12%]`}>Nº de Série</th>
                 <th className={`${thFicha} w-[9%]`}>Data Aq.</th>
                 <th className={`${thFicha} w-[10%] text-right`}>Valor</th>
@@ -124,7 +133,7 @@ export default function FichaGeralLevantamentoModal({ open, onClose, bens = [], 
                   <tr key={b.id}>
                     <td className={`${tdFicha} font-semibold whitespace-nowrap`}>{b.codigo || `PAT-${b.id}`}</td>
                     <td className={tdFicha}>{b.nome || "—"}</td>
-                    <td className={tdFicha} />
+                    <td className={tdFicha}>{classificacaoBem(b)}</td>
                     <td className={`${tdFicha} whitespace-nowrap`}>{b.numero_serie || "—"}</td>
                     <td className={`${tdFicha} whitespace-nowrap`}>{dataCurta(b.data_aquisicao)}</td>
                     <td className={`${tdFicha} text-right tabular-nums whitespace-nowrap`}>
@@ -158,7 +167,7 @@ export default function FichaGeralLevantamentoModal({ open, onClose, bens = [], 
           </table>
         </div>
         <p className="mt-2 text-[10px] text-neutral-600">
-          {lista.length} bem(ns) no levantamento {unidade ? `da unidade ${unidade}` : "de todas as unidades"}. Marca / Modelo não é guardado no KAMGEST; fica em branco para preencher na ficha em papel. Estado: &quot;Em uso&quot; marca Bom; os restantes marcam Reparo.
+          {lista.length} bem(ns) no levantamento {unidade ? `da unidade ${unidade}` : "de todas as unidades"}. Estado: &quot;Em uso&quot; marca Bom; os restantes marcam Reparo.
         </p>
       </div>
     </Modal>

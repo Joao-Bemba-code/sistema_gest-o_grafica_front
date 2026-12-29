@@ -191,7 +191,14 @@ export default function InventarioBensModal({ open, onClose, bens = [], org = {}
                     <td className="whitespace-nowrap px-3 py-2 font-mono text-xs tabular-nums">{b.codigo || `BEM-${b.id}`}</td>
                     <td className="max-w-64 px-3 py-2">
                       <p className="truncate font-medium text-foreground">{b.nome || "Bem sem descrição"}</p>
-                      <p className="truncate text-[11px] text-muted-foreground">{b.responsavel_guarda || "—"}</p>
+                      <p className="truncate text-[11px] text-muted-foreground">
+                        {b.propriedade === "terceiro" ? "De terceiro" : b.propriedade === "estado" ? "Do Estado" : "Próprio (empresa)"}
+                        {b.propriedade !== "proprio" && b.proprietario ? ` (${b.proprietario})` : ""}
+                        {" · "}
+                        {b.posse === "colaborador" ? "Com colaborador" : b.posse === "terceiro" ? "Com terceiro" : "Na empresa"}
+                        {" · "}
+                        {b.responsavel_guarda || "—"}
+                      </p>
                     </td>
                     <td className="px-3 py-2 text-xs uppercase text-muted-foreground">{b.categoria || "—"}</td>
                     <td className="max-w-48 px-3 py-2">

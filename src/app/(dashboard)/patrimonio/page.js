@@ -70,7 +70,7 @@ const OPCOES_POSSE = [
   { valor: "terceiro", label: "Com terceiro" },
 ];
 
-const PROPRIEDADE_LABEL = { proprio: "Próprio", terceiro: "De terceiro", estado: "Do Estado" };
+const PROPRIEDADE_LABEL = { proprio: "Próprio (empresa)", terceiro: "De terceiro", estado: "Do Estado" };
 const POSSE_LABEL = { empresa: "Na empresa", colaborador: "Com colaborador", terceiro: "Com terceiro" };
 
 const CATEGORIAS_PADRAO = [
@@ -833,8 +833,10 @@ function ConteudoPatrimonio() {
                   <LedgerTh>Código</LedgerTh>
                   <LedgerTh>Descrição</LedgerTh>
                   <LedgerTh>Categoria</LedgerTh>
-                  <LedgerTh className="hidden lg:table-cell">Localização</LedgerTh>
-                  <LedgerTh className="hidden xl:table-cell">Responsável</LedgerTh>
+                  <LedgerTh>Pertence a</LedgerTh>
+                  <LedgerTh className="hidden md:table-cell">Posse</LedgerTh>
+                  <LedgerTh className="hidden xl:table-cell">Localização</LedgerTh>
+                  <LedgerTh className="hidden 2xl:table-cell">Responsável</LedgerTh>
                   <LedgerTh className="hidden text-right sm:table-cell">Valor</LedgerTh>
                   <LedgerTh>Estado</LedgerTh>
                   <LedgerTh className="w-10" />
@@ -874,18 +876,23 @@ function ConteudoPatrimonio() {
                       </LedgerTd>
                       <LedgerTd className="max-w-64">
                         <span className="block truncate">{b.nome}</span>
-                        <span className="block truncate text-[11px] text-muted-foreground">
-                          {PROPRIEDADE_LABEL[b.propriedade || "proprio"]}
-                          {b.propriedade !== "proprio" && b.proprietario ? ` (${b.proprietario})` : ""}
-                          {" · "}
-                          {POSSE_LABEL[b.posse || "empresa"]}
-                        </span>
                       </LedgerTd>
                       <LedgerTd className="whitespace-nowrap text-muted-foreground">{b.categoria ? String(b.categoria).toUpperCase() : "—"}</LedgerTd>
-                      <LedgerTd className="hidden max-w-48 lg:table-cell">
+                      <LedgerTd className="max-w-40">
+                        <span className="block whitespace-nowrap font-medium text-foreground">
+                          {PROPRIEDADE_LABEL[b.propriedade || "proprio"]}
+                        </span>
+                        {b.propriedade !== "proprio" && b.proprietario && (
+                          <span className="block truncate text-[11px] text-muted-foreground">{b.proprietario}</span>
+                        )}
+                      </LedgerTd>
+                      <LedgerTd className="hidden whitespace-nowrap text-muted-foreground md:table-cell">
+                        {POSSE_LABEL[b.posse || "empresa"]}
+                      </LedgerTd>
+                      <LedgerTd className="hidden max-w-48 xl:table-cell">
                         <span className="block truncate text-muted-foreground">{b.localizacao || "—"}</span>
                       </LedgerTd>
-                      <LedgerTd className="hidden max-w-40 xl:table-cell">
+                      <LedgerTd className="hidden max-w-40 2xl:table-cell">
                         <span className="block truncate text-muted-foreground">{b.responsavel_guarda || "—"}</span>
                       </LedgerTd>
                       <LedgerTd className="hidden whitespace-nowrap text-right tabular-nums sm:table-cell">
