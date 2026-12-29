@@ -31,6 +31,35 @@ function precoSugerido(material) {
   return valor === "" || valor == null ? "" : String(valor);
 }
 
+// O valor da cotação escolhida passa a ser o total da compra: distribui esse
+// total pelos itens (proporcional ao valor actual de cada linha) para que o
+// preço unitário e o total da requisição fiquem coerentes com a cotação.
+function aplicarValoresCotacao(itens, cotacao) {
+  const valorTotal = toNum(cotacao?.valor_total);
+  if (!(valorTotal > 0) || !Array.isArray(itens) || !itens.length) return itens;
+  const totaisLinha = itens.map((i) => toNum(i.quantidade) * toNum(i.preco_unit));
+  const somaTotais = totaisLinha.reduce((s, v) => s + v, 0);
+  const quantidades = itens.map((i) => toNum(i.quantidade));
+  const somaQuantidades = quantidades.reduce((s, v) => s + v, 0);
+  const pesos = somaTotais > 0
+    ? totaisLinha
+    : somaQuantidades > 0
+      ? quantidades
+      : itens.map(() => 1);
+  const somaPesos = pesos.reduce((s, v) => s + v, 0) || 1;
+  let acumulado = 0;
+  return itens.map((item, idx) => {
+    const ultimo = idx === itens.length - 1;
+    const valorLinha = ultimo
+      ? Math.max(0, valorTotal - acumulado)
+      : Number(((valorTotal * pesos[idx]) / somaPesos).toFixed(2));
+    if (!ultimo) acumulado = Number((acumulado + valorLinha).toFixed(2));
+    const quantidade = toNum(item.quantidade);
+    const precoUnit = quantidade > 0 ? Number((valorLinha / quantidade).toFixed(2)) : toNum(item.preco_unit);
+    return { ...item, preco_unit: String(precoUnit) };
+  });
+}
+
 const PRIORIDADES = [
   { valor: "normal", label: "Normal" },
   { valor: "urgente", label: "Urgente" },
@@ -144,17 +173,37 @@ export default function PedidoFormModal({ open, onClose, fornecedores, materiais
   };
 
   const setCotacao = (idx, campo, valor) =>
-    setForm((f) => ({
-      ...f,
-      cotacoes: f.cotacoes.map((c, i) => (i === idx ? { ...c, [campo]: valor } : c)),
-    }));
+    setForm((f) => {
+      const cotacoes = f.cotacoes.map((c, i) => (i === idx ? { ...c, [campo]: valor } : c));
+      const alterada = cotacoes[idx];
+      const mexeuNoPrecoOuFornecedor = campo === "valor_total" || campo === "fornecedor";
+      if (alterada?.selecionada && mexeuNoPrecoOuFornecedor) {
+        return {
+          ...f,
+          cotacoes,
+          fornecedor: campo === "fornecedor" ? String(valor || "") : f.fornecedor,
+          itens: campo === "valor_total" ? aplicarValoresCotacao(f.itens, alterada) : f.itens,
+        };
+      }
+      return { ...f, cotacoes };
+    });
 
-  // Só uma cotação pode ser a escolhida (seleção única).
+  // Só uma cotação pode ser a escolhida (seleção única). Ao escolher, o
+  // fornecedor e os preços dos itens passam a refletir a cotação selecionada.
   const escolherCotacao = (idx) =>
-    setForm((f) => ({
-      ...f,
-      cotacoes: f.cotacoes.map((c, i) => ({ ...c, selecionada: i === idx ? !c.selecionada : false })),
-    }));
+    setForm((f) => {
+      const cotacoes = f.cotacoes.map((c, i) => ({ ...c, selecionada: i === idx ? !c.selecionada : false }));
+      const escolhida = cotacoes[idx];
+      if (escolhida?.selecionada) {
+        return {
+          ...f,
+          cotacoes,
+          fornecedor: escolhida.fornecedor ? String(escolhida.fornecedor) : f.fornecedor,
+          itens: aplicarValoresCotacao(f.itens, escolhida),
+        };
+      }
+      return { ...f, cotacoes };
+    });
 
   const adicionarCotacao = () =>
     setForm((f) => ({ ...f, cotacoes: [...f.cotacoes, LINHA_COTACAO_VAZIA()] }));

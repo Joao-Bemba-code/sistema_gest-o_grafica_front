@@ -512,17 +512,14 @@ export async function gerarPedidoPDF(pedido, org = {}) {
   const totalItens = Number(pedido.total) || itens.reduce((s, i) => s + i.total, 0);
 
   if (!importacao && (totalItens > 0 || valorCotado > 0)) {
-    const totalCompra = valorCotado > 0 ? valorCotado : totalItens;
+    // O total da compra é o total real dos itens (o mesmo que o sistema usa
+    // para aprovação e pagamento). O valor cotado aparece na faixa abaixo.
+    const totalCompra = totalItens > 0 ? totalItens : valorCotado;
     doc.setTextColor(17, 17, 17);
-    if (valorCotado > 0 && totalItens > 0 && Math.abs(valorCotado - totalItens) >= 0.005) {
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.5);
-      doc.text(`Soma dos itens: ${formatKz(totalItens)}`, MARGEM, y + 3);
-    }
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8);
     doc.text(
-      `${valorCotado > 0 ? "TOTAL DA COMPRA (COTAÇÃO SELECIONADA)" : "TOTAL DA COMPRA"}: ${formatKz(totalCompra)}`,
+      `TOTAL DA COMPRA: ${formatKz(totalCompra)}`,
       MARGEM + LARGURA_UTIL,
       y + 3,
       { align: "right" }
