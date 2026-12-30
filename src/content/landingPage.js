@@ -65,7 +65,7 @@ export const equipa = {
   membros: [
     {
       nome: "João Bemba",
-      funcao: "Desenvolvedor",
+      funcao: "Desenvolvedor e Ethical Hacking",
       nota: "Produto e desenvolvimento",
       foto: "/landing/joao-bemba.jpg",
       citacao:
@@ -78,6 +78,14 @@ export const equipa = {
       foto: "/landing/gabriel-mbangui.png",
       citacao:
         "Construímos o KAMGEST com bases sólidas e visão de futuro para as gráficas em Angola.",
+    },
+    {
+      nome: "Celestino Moniz",
+      funcao: "Desenvolvedor",
+      nota: "Front-end e back-end",
+      foto: "/landing/celestino-moniz.jpg",
+      citacao:
+        "Um bom sistema não se nota: só faz o trabalho da gráfica andar mais depressa.",
     },
   ],
 };
