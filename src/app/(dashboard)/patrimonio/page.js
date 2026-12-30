@@ -42,6 +42,8 @@ import TermoGuardaModal from "@/components/patrimonio/TermoGuardaModal";
 import TermoDevolucaoModal from "@/components/patrimonio/TermoDevolucaoModal";
 import InventarioBensModal from "@/components/patrimonio/InventarioBensModal";
 import FichaGeralLevantamentoModal from "@/components/patrimonio/FichaGeralLevantamentoModal";
+import FichaBensDevolvidosModal from "@/components/patrimonio/FichaBensDevolvidosModal";
+import FichaGeralManutencaoModal from "@/components/patrimonio/FichaGeralManutencaoModal";
 import FichaManutencaoModal from "@/components/maquinas/FichaManutencaoModal";
 
 const ESTADOS = {
@@ -367,7 +369,9 @@ function ConteudoPatrimonio() {
   const [termoModal, setTermoModal] = useState({ open: false, bem: null, sessao: 0, aGuardar: false });
   const [devolucaoModal, setDevolucaoModal] = useState({ open: false, termo: null, sessao: 0, aGuardar: false });
   const [levantamentoPatrimonial, setLevantamentoPatrimonial] = useState({ open: false, sessao: 0 });
-  const [fichaManutencao, setFichaManutencao] = useState({ open: false, sessao: 0 });
+  const [fichaDevolvidos, setFichaDevolvidos] = useState({ open: false, sessao: 0 });
+  const [fichaManutencao, setFichaManutencao] = useState({ open: false, sessao: 0, maquinaInicial: null });
+  const [fichaGeralManutencao, setFichaGeralManutencao] = useState({ open: false, sessao: 0 });
 
   const recarregar = useCallback(async () => {
     const [lista, listaDeTermos] = await Promise.allSettled([listarBens(), listarTermos()]);
@@ -699,10 +703,17 @@ function ConteudoPatrimonio() {
           </button>
           <button
             type="button"
-            onClick={() => setFichaManutencao((s) => ({ open: true, sessao: s.sessao + 1 }))}
+            onClick={() => setFichaGeralManutencao((s) => ({ open: true, sessao: s.sessao + 1 }))}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-accent"
           >
-            <Icon name="handyman" className="text-base" /> Ficha de Manutenção
+            <Icon name="handyman" className="text-base" /> Ficha Geral de Manutenção
+          </button>
+          <button
+            type="button"
+            onClick={() => setFichaDevolvidos((s) => ({ open: true, sessao: s.sessao + 1 }))}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-accent"
+          >
+            <Icon name="assignment_return" className="text-base" /> Ficha de Bens Devolvidos
           </button>
           {podeCriar && (
             <Button size="sm" onClick={abrirNovo}>
@@ -847,6 +858,11 @@ function ConteudoPatrimonio() {
                   const st = ESTADOS[b.estado] || ESTADOS.ativo;
                   const itens = [];
                   itens.push({ icone: "picture_as_pdf", rotulo: "Gerar PDF", onClick: () => gerarPdfBem(b) });
+                  itens.push({
+                    icone: "handyman",
+                    rotulo: "Ficha de manutenção",
+                    onClick: () => setFichaManutencao((s) => ({ open: true, sessao: s.sessao + 1, maquinaInicial: b })),
+                  });
                   if (podeEditar) {
                     itens.push({ icone: "edit", rotulo: "Editar", onClick: () => abrirEditar(b) });
                     const termoAberto = termoAbertoPorBem.get(b.id);
@@ -957,9 +973,18 @@ function ConteudoPatrimonio() {
         org={org}
       />
 
+      <FichaBensDevolvidosModal
+        key={`devolvidos-${fichaDevolvidos.sessao}`}
+        open={fichaDevolvidos.open}
+        onClose={() => setFichaDevolvidos((s) => ({ ...s, open: false }))}
+        termos={termos}
+        org={org}
+      />
+
       <FichaManutencaoModal
         key={`ficha-manut-pat-${fichaManutencao.sessao}`}
         open={fichaManutencao.open}
+        maquinaInicial={fichaManutencao.maquinaInicial}
         onClose={() => setFichaManutencao((s) => ({ ...s, open: false }))}
         maquinas={bens.map((b) => ({
           id: b.id,
@@ -970,6 +995,14 @@ function ConteudoPatrimonio() {
           manutencao_periodicidade: "",
           manutencoes: [],
         }))}
+        org={org}
+      />
+
+      <FichaGeralManutencaoModal
+        key={`ficha-geral-manut-${fichaGeralManutencao.sessao}`}
+        open={fichaGeralManutencao.open}
+        onClose={() => setFichaGeralManutencao((s) => ({ ...s, open: false }))}
+        bens={bens}
         org={org}
       />
 

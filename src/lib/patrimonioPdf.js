@@ -343,3 +343,171 @@ export async function gerarLevantamentoPatrimonialPDF(bens = [], opcoes = {}) {
   rodapeMarca(doc);
   doc.save(`Levantamento_Patrimonial_${String(dataDe(opcoes.data)).replace(/[^\w]+/g, "_")}.pdf`);
 }
+
+// ============================================================
+// FICHA DE BENS DEVOLVIDOS (PAT-DEV-001)
+// ============================================================
+const ESTADO_DEVOLUCAO_PDF = {
+  conforme: "Conforme",
+  com_avaria: "Com avaria",
+  com_falta_acessorio: "Com falta de acessório",
+};
+
+export async function gerarBensDevolvidosPDF(itens = [], opcoes = {}) {
+  const org = opcoes.org || {};
+  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape" });
+  const margem = 12;
+  const pw = doc.internal.pageSize.getWidth();
+  const util = pw - margem * 2;
+  const dataDe = (v) => {
+    if (!v) return "—";
+    const d = new Date(v);
+    return isNaN(d.getTime()) ? "—" : formatarData(d);
+  };
+
+  let y = await desenharBandaOrganizacao(doc, org, margem);
+  const hCab = 15;
+  const xCod = margem + util - 60;
+  doc.setDrawColor(17, 17, 17);
+  doc.setLineWidth(0.25);
+  doc.rect(margem, y, util, hCab);
+  doc.line(xCod, y, xCod, y + hCab);
+  doc.setTextColor(17, 17, 17);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.text("FICHA DE BENS DEVOLVIDOS", margem + 3, y + 6);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(90, 90, 90);
+  doc.text("Registo dos bens patrimoniais devolvidos ao Património", margem + 3, y + 11);
+  doc.setTextColor(17, 17, 17);
+  doc.setFontSize(8.5);
+  doc.setFont("helvetica", "normal");
+  doc.text("Código:", xCod + 2, y + 5);
+  doc.setFont("helvetica", "bold");
+  doc.text("PAT-DEV-001", xCod + 15, y + 5);
+  doc.setFont("helvetica", "normal");
+  doc.text("Data:", xCod + 2, y + 10);
+  doc.setFont("helvetica", "bold");
+  doc.text(dataDe(new Date().toISOString()), xCod + 13, y + 10);
+  y += hCab + 1.5;
+
+  const linhas = itens.map((t) => [
+    t.numero || "—",
+    t.bem_codigo || `PAT-${t.bem_id ?? ""}`,
+    t.bem_nome || "—",
+    t.colaborador_numero ? `${t.colaborador_nome || "—"} (${t.colaborador_numero})` : t.colaborador_nome || "—",
+    t.colaborador_departamento || "—",
+    dataDe(t.data_entrega),
+    dataDe(t.data_devolucao),
+    ESTADO_DEVOLUCAO_PDF[t.estado_devolucao] || t.estado_devolucao || "—",
+    t.recebido_por || "—",
+    t.observacoes_devolucao || "—",
+  ]);
+  if (linhas.length === 0) {
+    linhas.push(["—", "—", "Nenhum bem devolvido", "", "", "", "", "", "", ""]);
+  }
+
+  autoTable(doc, {
+    startY: y,
+    head: [["Termo", "Cód. PAT", "Bem", "Colaborador", "Departamento", "Entrega", "Devolução", "Estado", "Recebido por", "Observações"]],
+    body: linhas,
+    theme: "grid",
+    tableWidth: util,
+    margin: { left: margem, right: margem, bottom: 16 },
+    styles: { fontSize: 7, cellPadding: 1.5, lineColor: [17, 17, 17], lineWidth: 0.15, textColor: [17, 17, 17], overflow: "linebreak", valign: "middle" },
+    headStyles: { fillColor: [236, 236, 236], textColor: [17, 17, 17], fontStyle: "bold", fontSize: 7 },
+    columnStyles: {
+      0: { cellWidth: 18, fontStyle: "bold" },
+      1: { cellWidth: 18, fontStyle: "bold" },
+      2: { cellWidth: 50 },
+      3: { cellWidth: 36 },
+      4: { cellWidth: 26 },
+      5: { cellWidth: 17 },
+      6: { cellWidth: 17 },
+      7: { cellWidth: 22 },
+      8: { cellWidth: 25 },
+      9: { cellWidth: 44 },
+    },
+  });
+
+  rodapeMarca(doc);
+  doc.save(`Ficha_Bens_Devolvidos_${new Date().toISOString().slice(0, 10)}.pdf`);
+}
+
+// ============================================================
+// FICHA GERAL DE MANUTENÇÃO (PAT-MAN-003)
+// ============================================================
+// Lista todos os bens patrimoniais que estão neste momento em manutenção.
+export async function gerarFichaGeralManutencaoPDF(bens = [], opcoes = {}) {
+  const org = opcoes.org || {};
+  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape" });
+  const margem = 12;
+  const pw = doc.internal.pageSize.getWidth();
+  const util = pw - margem * 2;
+
+  let y = await desenharBandaOrganizacao(doc, org, margem);
+  const hCab = 15;
+  const xCod = margem + util - 48;
+  doc.setDrawColor(17, 17, 17);
+  doc.setLineWidth(0.25);
+  doc.rect(margem, y, util, hCab);
+  doc.line(xCod, y, xCod, y + hCab);
+  doc.setTextColor(17, 17, 17);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.text("FICHA GERAL DE MANUTENÇÃO", margem + 3, y + 6);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(90, 90, 90);
+  doc.text("Bens patrimoniais que estão em manutenção", margem + 3, y + 11);
+  doc.setTextColor(17, 17, 17);
+  doc.setFontSize(8.5);
+  doc.setFont("helvetica", "normal");
+  doc.text("Código:", xCod + 2, y + 5);
+  doc.setFont("helvetica", "bold");
+  doc.text("PAT-MAN-003", xCod + 15, y + 5);
+  doc.setFont("helvetica", "normal");
+  doc.text("Data:", xCod + 2, y + 10);
+  doc.setFont("helvetica", "bold");
+  doc.text(formatarData(new Date().toISOString()), xCod + 13, y + 10);
+  y += hCab + 1.5;
+
+  const linhas = bens.map((b) => [
+    b.codigo || `PAT-${b.id ?? ""}`,
+    b.nome || "—",
+    b.categoria || "—",
+    [b.unidade_setor, b.localizacao].filter(Boolean).join(" / ") || "—",
+    b.responsavel_guarda || "—",
+    b.observacoes || "—",
+    "Em manutenção",
+  ]);
+  while (linhas.length < 8) linhas.push(["", "", "", "", "", "", ""]);
+
+  const pesos = [1.2, 3.6, 1.8, 1.8, 1.7, 2.4, 1.2];
+  const somaPesos = pesos.reduce((a, b) => a + b, 0);
+  const colStyles = {};
+  let acc = 0;
+  pesos.forEach((peso, i) => {
+    const w = i === pesos.length - 1 ? +(util - acc).toFixed(2) : +((util * peso) / somaPesos).toFixed(2);
+    if (i !== pesos.length - 1) acc += w;
+    colStyles[i] = { cellWidth: w };
+  });
+  colStyles[0] = { ...colStyles[0], fontStyle: "bold" };
+  colStyles[6] = { ...colStyles[6], halign: "center" };
+
+  autoTable(doc, {
+    startY: y,
+    head: [["Cód. PAT", "Descrição do Bem", "Categoria", "Localização / Setor", "Responsável", "Observações / Avaria", "Estado"]],
+    body: linhas,
+    theme: "grid",
+    tableWidth: util,
+    margin: { left: margem, right: margem, bottom: 16 },
+    styles: { fontSize: 7.5, cellPadding: 1.5, lineColor: [17, 17, 17], lineWidth: 0.15, textColor: [17, 17, 17], overflow: "linebreak", valign: "middle" },
+    headStyles: { fillColor: [236, 236, 236], textColor: [17, 17, 17], fontStyle: "bold", fontSize: 7.5 },
+    columnStyles: colStyles,
+  });
+
+  rodapeMarca(doc);
+  doc.save(`Ficha_Geral_Manutencao_${new Date().toISOString().slice(0, 10)}.pdf`);
+}

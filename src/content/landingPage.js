@@ -71,6 +71,14 @@ export const equipa = {
       citacao:
         "Cada detalhe do KAMGEST nasce de ouvir quem trabalha todos os dias na gráfica.",
     },
+    {
+      nome: "Dr. Gabriel Mbangui",
+      funcao: "Gerente Geral",
+      nota: "Visão e estratégia",
+      foto: "/landing/gabriel-mbangui.png",
+      citacao:
+        "Construímos o KAMGEST com bases sólidas e visão de futuro para as gráficas em Angola.",
+    },
   ],
 };
 

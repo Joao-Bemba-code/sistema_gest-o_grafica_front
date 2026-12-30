@@ -20,6 +20,7 @@ import LandingNav from "@/components/landing/LandingNav";
 import LandingReveal from "@/components/landing/LandingReveal";
 import PricingSection from "@/components/landing/PricingSection";
 import DashboardPreview from "@/components/landing/DashboardPreview";
+import EquipaShowcase from "@/components/landing/EquipaShowcase";
 import {
   clientes,
   contacto,
@@ -565,93 +566,7 @@ export default function InicioPage() {
               </p>
             </div>
 
-            {equipa.membros.length === 1 ? (
-              (() => {
-                const membro = equipa.membros[0];
-                return (
-                  <div className="landing-card-sheen relative mt-12 overflow-hidden rounded-[2rem] border border-border p-7 sm:p-9">
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-brand/20 blur-3xl"
-                    />
-                    <div className="relative grid gap-8 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-12">
-                      <div className="relative mx-auto shrink-0 sm:mx-0">
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-brand/25 blur-xl"
-                        />
-                        <img
-                          src={membro.foto}
-                          alt={`Retrato de ${membro.nome}`}
-                          width={160}
-                          height={160}
-                          loading="lazy"
-                          decoding="async"
-                          className="relative h-36 w-36 rounded-[1.75rem] border border-border object-cover shadow-lg sm:h-40 sm:w-40"
-                        />
-                      </div>
-
-                      <div className="min-w-0 text-center sm:text-left">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                          {membro.nota}
-                        </p>
-                        <p className="mt-1.5 font-display text-3xl font-semibold tracking-[-0.035em] text-foreground">
-                          {membro.nome}
-                        </p>
-                        <p className="mt-0.5 text-sm font-medium text-brand-ink">{membro.funcao}</p>
-                        {membro.citacao && (
-                          <blockquote className="mx-auto mt-4 max-w-xl border-brand/60 text-base leading-relaxed text-muted-foreground sm:mx-0 sm:border-l-2 sm:pl-5">
-                            &ldquo;{membro.citacao}&rdquo;
-                          </blockquote>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()
-            ) : (
-              <Carousel
-                ariaLabel={equipa.etiqueta}
-                className="mt-8"
-                itemClassName="w-full sm:w-[560px]"
-              >
-                {equipa.membros.map((membro) => (
-                  <article
-                    key={membro.nome}
-                    className="flex h-full flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-8"
-                  >
-                    <div className="relative shrink-0">
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-brand/25 blur-xl"
-                      />
-                      <img
-                        src={membro.foto}
-                        alt={`Retrato de ${membro.nome}`}
-                        width={128}
-                        height={128}
-                        loading="lazy"
-                        className="relative h-28 w-28 rounded-[1.6rem] border border-border object-cover shadow-lg sm:h-32 sm:w-32"
-                      />
-                    </div>
-                    <div className="min-w-0 text-center sm:text-left">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                        {membro.nota}
-                      </p>
-                      <p className="mt-1 font-display text-2xl font-semibold tracking-[-0.03em] text-foreground">
-                        {membro.nome}
-                      </p>
-                      <p className="text-sm font-medium text-brand-ink">{membro.funcao}</p>
-                      {membro.citacao && (
-                        <blockquote className="mt-3 border-brand/60 text-sm leading-relaxed text-muted-foreground sm:border-l-2 sm:pl-4">
-                          &ldquo;{membro.citacao}&rdquo;
-                        </blockquote>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </Carousel>
-            )}
+            <EquipaShowcase membros={equipa.membros} etiqueta={equipa.etiqueta} />
           </div>
         </LandingReveal>
 

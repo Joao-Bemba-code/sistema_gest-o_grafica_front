@@ -648,6 +648,15 @@ html:has(.landing) {
 .animate-landing-drift { animation: landing-drift 16s ease-in-out infinite; }
 .animate-landing-drift-delay { animation: landing-drift 20s ease-in-out -7s infinite; }
 
+/* Troca suave de membro da equipa (entra com fade e um leve desfoque). */
+@keyframes equipa-troca {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.equipa-troca {
+  animation: equipa-troca 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 
 .animate-msg-in, .animate-card-in { opacity: 1; animation: none; }
 
