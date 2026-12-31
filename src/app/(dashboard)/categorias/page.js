@@ -10,11 +10,8 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/Toast";
 import { ListSkeleton } from "@/components/Skeleton";
 import { inputCls, familias, familiasServico, tiposItem, normalizarFamilia, normalizarTipoItem, tipoRecursoOptions } from "@/lib/estoque";
-import NumeroInput from "@/components/ui/NumeroInput";
 import CreatableSelect from "@/components/ui/CreatableSelect";
 import { listar, criar, atualizar, remover } from "@/services/categorias";
-import { listar as listarServicos, criar as criarServico, atualizar as atualizarServico, remover as removerServico } from "@/services/servicos";
-import { buscarOrganizacao, guardarOrganizacao } from "@/services/configuracoes";
 import FilterBar, { useFilter } from "@/components/ui/FilterBar";
 import { useOpcoesCategoria } from "@/hooks/useOpcoesCategoria";
 import { podeAtual } from "@/lib/permissoes";
@@ -98,16 +95,6 @@ export default function CategoriasPage() {
   const [modalDuplicar, setModalDuplicar] = useState({ aberto: false, origem: null });
   const [formDuplicar, setFormDuplicar] = useState(blankForm);
   const [salvandoDuplicar, setSalvandoDuplicar] = useState(false);
-
-  const [servicos, setServicos] = useState([]);
-  const [modalServicos, setModalServicos] = useState(false);
-  const [carregandoServicos, setCarregandoServicos] = useState(false);
-  const [modalServico, setModalServico] = useState({ aberto: false, id: null });
-  const [formServico, setFormServico] = useState({ nome: "", descricao: "" });
-  const [salvandoServico, setSalvandoServico] = useState(false);
-  const [eliminarServico, setEliminarServico] = useState(null);
-  const [valorHoraServicos, setValorHoraServicos] = useState("");
-  const [salvandoValorHora, setSalvandoValorHora] = useState(false);
 
   const [subFiltro, setSubFiltro] = useState("todas");
   const [subSubFiltro, setSubSubFiltro] = useState("todas");
@@ -329,78 +316,6 @@ export default function CategoriasPage() {
     }
   };
 
-  const abrirGerirServicos = async () => {
-    setModalServicos(true);
-    setCarregandoServicos(true);
-    try {
-      const [srvData, orgData] = await Promise.all([
-        listarServicos().catch(() => []),
-        buscarOrganizacao().catch(() => null),
-      ]);
-      const listaSrv = Array.isArray(srvData) ? srvData : srvData?.data ?? [];
-      setServicos(listaSrv);
-      if (orgData && orgData.valor_hora_servicos != null) {
-        setValorHoraServicos(String(orgData.valor_hora_servicos));
-      } else {
-        setValorHoraServicos("");
-      }
-    } catch {
-      addToast?.("Erro ao carregar serviços", "error");
-    } finally {
-      setCarregandoServicos(false);
-    }
-  };
-
-  const guardarValorHoraServicos = async () => {
-    setSalvandoValorHora(true);
-    try {
-      await guardarOrganizacao({ valor_hora_servicos: Number(valorHoraServicos) || 0 });
-      addToast?.("Valor por hora guardado", "success");
-    } catch (err) {
-      addToast?.(err.response?.data?.erro || "Erro ao guardar valor por hora", "error");
-    } finally {
-      setSalvandoValorHora(false);
-    }
-  };
-
-  const abrirNovoServico = () => { setModalServico({ aberto: true, id: null }); setFormServico({ nome: "", descricao: "" }); };
-  const abrirEditarServico = (s) => {
-    setModalServico({ aberto: true, id: s.id });
-    setFormServico({ nome: s.nome || "", descricao: s.descricao || "" });
-  };
-
-  const aoSubmeterServico = async (e) => {
-    e.preventDefault();
-    if (!formServico.nome.trim()) return addToast?.("Nome é obrigatório", "error");
-    if (salvandoServico) return;
-    setSalvandoServico(true);
-    try {
-      const dados = { nome: formServico.nome.trim(), descricao: formServico.descricao.trim() };
-      if (modalServico.id) await atualizarServico(modalServico.id, dados);
-      else await criarServico(dados);
-      addToast?.(modalServico.id ? "Serviço atualizado" : "Serviço criado", "success");
-      setModalServico({ aberto: false, id: null });
-      const data = await listarServicos();
-      setServicos(Array.isArray(data) ? data : data?.data ?? []);
-    } catch (err) {
-      addToast?.(err.response?.data?.erro || "Erro ao salvar", "error");
-    } finally {
-      setSalvandoServico(false);
-    }
-  };
-
-  const confirmarEliminarServico = async () => {
-    if (!eliminarServico) return;
-    try {
-      await removerServico(eliminarServico.id);
-      setServicos((prev) => prev.filter((s) => s.id !== eliminarServico.id));
-      addToast?.("Serviço removido", "success");
-      setEliminarServico(null);
-    } catch (err) {
-      addToast?.(err.response?.data?.erro || "Erro ao remover", "error");
-    }
-  };
-
   // As categorias fazem parte do Stock: as permissões do Stock também contam.
   const podeCriar = podeAtual("categorias", "criar") || podeAtual("estoque", "criar") || podeAtual("utilizadores", "criar");
   const podeEditar = podeAtual("categorias", "editar") || podeAtual("estoque", "editar") || podeAtual("utilizadores", "editar");
@@ -421,13 +336,10 @@ export default function CategoriasPage() {
           </button>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">Categorias</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Organização de materiais e serviços por família e grupo</p>
+            <p className="mt-1 text-sm text-muted-foreground">Organização de materiais por família e grupo</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" onClick={abrirGerirServicos}>
-            <Icon name="home_repair_service" className="text-lg" /> Serviços
-          </Button>
           {podeCriar && (
             <Button onClick={() => abrirNova()}>
               <Icon name="add" className="text-lg" /> Novo
@@ -695,78 +607,6 @@ export default function CategoriasPage() {
       <ConfirmDialog open={Boolean(eliminar)} onClose={() => setEliminar(null)} onConfirm={confirmarEliminacao} loading={deletando} title="Remover categoria"
         description={eliminar ? `Remover a categoria "${categoriaLabel(eliminar)}"?` : ""} />
 
-      <Modal open={modalServicos} onClose={() => setModalServicos(false)} title="Gerir Serviços" icon="home_repair_service" size="lg"
-        footer={<Button type="button" variant="outline" onClick={() => setModalServicos(false)}>Fechar</Button>}
-      >
-        <div className="space-y-4">
-          <div className="rounded-[14px] bg-muted/50 p-4 flex flex-col sm:flex-row gap-3 items-end">
-            <div className="flex flex-col gap-1.5 flex-1">
-              <label className="text-sm font-medium text-foreground">Valor por hora dos serviços (Kz)</label>
-              <NumeroInput
-                value={valorHoraServicos}
-                onChange={(e) => setValorHoraServicos(e.target.value)}
-                className={inputCls}
-                placeholder="0"
-              />
-            </div>
-            <Button size="sm" onClick={guardarValorHoraServicos} loading={salvandoValorHora}>
-              <Icon name="save" className="text-sm" /> Guardar valor
-            </Button>
-          </div>
-          <div className="flex justify-between items-center">
-            <p className="text-xs text-muted-foreground">{servicos.length} serviço(s) registado(s)</p>
-            {podeCriar && (
-              <Button size="sm" onClick={abrirNovoServico}><Icon name="add" className="text-sm" /> Novo Serviço</Button>
-            )}
-          </div>
-          {carregandoServicos ? <ListSkeleton count={3} /> : servicos.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <Icon name="home_repair_service" className="text-3xl mx-auto mb-2 opacity-30" />
-              <p className="text-xs">Nenhum serviço registado.</p>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {servicos.map((s) => (
-                <div key={s.id} className="flex items-center justify-between gap-3 rounded-[14px] bg-muted/50 px-4 py-3 transition-colors hover:bg-muted/30">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-sm text-foreground truncate">{s.nome}</p>
-                    {s.descricao && <p className="text-xs text-muted-foreground truncate">{s.descricao}</p>}
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    {podeEditar && (
-                      <Button variant="ghost" size="icon" onClick={() => abrirEditarServico(s)} title="Editar"><Icon name="edit" className="text-sm" /></Button>
-                    )}
-                    {podeEliminar && (
-                      <Button variant="ghost" size="icon" onClick={() => setEliminarServico(s)} title="Remover"><Icon name="delete" className="text-sm text-destructive" /></Button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </Modal>
-
-      <Modal open={modalServico.aberto} onClose={() => setModalServico({ aberto: false, id: null })} title={modalServico.id ? "Editar Serviço" : "Novo Serviço"} icon="home_repair_service"
-        footer={<>
-          <Button type="button" variant="outline" onClick={() => setModalServico({ aberto: false, id: null })}>Cancelar</Button>
-          <Button type="submit" form="form-servico" loading={salvandoServico}><Icon name="save" className="text-lg" /> Guardar</Button>
-        </>}
-      >
-        <form id="form-servico" onSubmit={aoSubmeterServico} className="space-y-4">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-foreground">Nome *</span>
-            <input required value={formServico.nome} onChange={(e) => setFormServico((p) => ({ ...p, nome: e.target.value }))} className={inputCls} placeholder="Ex: Impressão Digital, Laminação" />
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-foreground">Descrição</span>
-            <textarea value={formServico.descricao} onChange={(e) => setFormServico((p) => ({ ...p, descricao: e.target.value }))} className={`${inputCls} min-h-[60px]`} placeholder="Descrição do serviço..." />
-          </label>
-        </form>
-      </Modal>
-
-      <ConfirmDialog open={Boolean(eliminarServico)} onClose={() => setEliminarServico(null)} onConfirm={confirmarEliminarServico} title="Remover serviço"
-        description={eliminarServico ? `Remover "${eliminarServico.nome}"?` : ""} />
     </div>
   );
 }

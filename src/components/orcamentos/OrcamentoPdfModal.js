@@ -12,25 +12,12 @@ const OPCOES_INICIAIS = {
   mostrarPrecoUnit: true,
   mostrarTotalItem: true,
   mostrarMateriais: true,
-  mostrarMob: true,
-  mostrarPrazo: true,
-  mostrarDuracao: true,
-  mostrarValorHora: true,
-  mostrarTotalServico: true,
 };
 
 const GRUPO_ITENS = [
   { chave: "mostrarQtd", label: "Quantidade" },
   { chave: "mostrarPrecoUnit", label: "Preço Unitário" },
   { chave: "mostrarTotalItem", label: "Total do item" },
-];
-
-const GRUPO_SERVICOS = [
-  { chave: "mostrarMob", label: "Trabalhadores" },
-  { chave: "mostrarPrazo", label: "Prazo" },
-  { chave: "mostrarDuracao", label: "Duração" },
-  { chave: "mostrarValorHora", label: "Valor/Hora" },
-  { chave: "mostrarTotalServico", label: "Total do serviço" },
 ];
 
 function LinhaOpcao({ label, checado, onToggle }) {
@@ -85,14 +72,6 @@ export default function OrcamentoPdfModal({ open, orcamento, empresa = {}, onClo
           </div>
         </div>
 
-        <div className="space-y-2">
-          <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Serviços</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-1">
-            {GRUPO_SERVICOS.map((it) => (
-              <LinhaOpcao key={it.chave} label={it.label} checado={opcoes[it.chave]} onToggle={() => alternar(it.chave)} />
-            ))}
-          </div>
-        </div>
       </div>
     </Modal>
   );

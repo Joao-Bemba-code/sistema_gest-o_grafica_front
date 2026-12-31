@@ -9,20 +9,16 @@ import OrcamentoForm, {
   blankForm,
   blankItem,
   blankMaterial,
-  blankServico,
   custoUnitItem,
   encontrarProdutoArquivo,
   materiaisDaComposicao,
   recalcularItem,
-  recalcularServico,
   totalQuantidadeItem,
 } from "@/components/orcamentos/OrcamentoForm";
 import { buscarPorId, criar, atualizar, saldoCliente as consultarSaldoCliente } from "@/services/orcamentos";
 import { getUsuario } from "@/services/auth";
 import { listar as listarClientes } from "@/services/clientes";
 import { listar as listarMateriais } from "@/services/materiais";
-import { listar as listarServicos } from "@/services/servicos";
-import { buscarOrganizacao } from "@/services/configuracoes";
 import { pedirDesbloqueioCredito, aprovarDesbloqueioCredito } from "@/services/tesouraria";
 import CartaoCreditoBloqueado from "@/components/orcamentos/CartaoCreditoBloqueado";
 
@@ -54,15 +50,13 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
 
   const [clientes, setClientes] = useState([]);
   const [materiais, setMateriais] = useState([]);
-  const [servicosCatalogo, setServicosCatalogo] = useState([]);
-  const [valorHoraServicos, setValorHoraServicos] = useState(0);
   const [limiteInfo, setLimiteInfo] = useState(null);
   const [motivoPedido, setMotivoPedido] = useState("");
   const [pedindo, setPedindo] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const ehAdmin = getUsuario()?.perfil === "admin";
-  const [form, setForm] = useState({ ...blankForm, itens: [{ ...blankItem, materiais: [{ ...blankMaterial }] }], servicos: [{ ...blankServico }] });
+  const [form, setForm] = useState({ ...blankForm, itens: [{ ...blankItem, materiais: [{ ...blankMaterial }] }] });
 
   useEffect(() => {
     if (!open) return;
@@ -70,36 +64,29 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
     (async () => {
       setCarregando(true);
       setMotivoPedido("");
-      setForm({ ...blankForm, itens: [{ ...blankItem, materiais: [{ ...blankMaterial }] }], servicos: [{ ...blankServico }] });
+      setForm({ ...blankForm, itens: [{ ...blankItem, materiais: [{ ...blankMaterial }] }] });
       try {
-        const [cliData, matData, srvData, orgData] = await Promise.all([
+        const [cliData, matData] = await Promise.all([
           listarClientes({ tipo: "cliente" }),
           listarMateriais().catch(() => []),
-          listarServicos().catch(() => []),
-          buscarOrganizacao().catch(() => null),
         ]);
         if (!ativo) return;
         setClientes(Array.isArray(cliData) ? cliData : cliData?.data ?? []);
         setMateriais(Array.isArray(matData) ? matData : matData?.data ?? []);
-        setServicosCatalogo(Array.isArray(srvData) ? srvData : srvData?.data ?? []);
-        setValorHoraServicos(Number(orgData?.valor_hora_servicos) || 0);
         if (!editingId && prefill) {
           // Orçamento criado a partir de uma proposta: herda cliente, prazo e
           // os produtos + quantidades. Cada produto é procurado no cadastro
           // (stock); se existir, o item fica com a descrição, a quantidade e a
           // composição — a mesma lógica de escrever o nome do produto no campo
-          // de descrição. Se o nome bater com um serviço do catálogo, o
-          // primeiro serviço é preenchido. O objecto fica só nas observações.
+          // de descrição. O objecto fica só nas observações.
           const listaClientes = Array.isArray(cliData) ? cliData : cliData?.data ?? [];
           const listaMateriais = Array.isArray(matData) ? matData : matData?.data ?? [];
-          const listaServicos = Array.isArray(srvData) ? srvData : srvData?.data ?? [];
           const cli = listaClientes.find((c) => String(c.id) === String(prefill.cliente_id));
           const produtosProposta = Array.isArray(prefill.produtos)
             ? prefill.produtos.filter((pr) => pr && String(pr.nome || "").trim())
             : [];
           setForm((p) => {
             let itens = [...p.itens];
-            const servicos = [...(p.servicos || [])];
             if (produtosProposta.length) {
               itens = produtosProposta.map((pr, i) => {
                 const nome = String(pr.nome || "").trim();
@@ -120,9 +107,6 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
               const produtoTexto = String(prefill.produto || "").trim();
               const qtdTexto = quantidadeNumerica(prefill.quantidade);
               const produto = produtoTexto ? encontrarProdutoArquivo(listaMateriais, produtoTexto) : null;
-              const servico = !produto && produtoTexto
-                ? listaServicos.find((s) => String(s.nome || "").trim().toLowerCase() === produtoTexto.toLowerCase()) || null
-                : null;
               if (produto) {
                 const comp = materiaisDaComposicao(produto, Number(qtdTexto) || 1, listaMateriais);
                 itens[0] = {
@@ -134,16 +118,6 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
                   valorUnitario: Number(produto.preco_venda) || Number(produto.custo_unit) || 0,
                 };
                 itens[0].total = totalQuantidadeItem(itens[0]);
-              } else if (servico) {
-                servicos[0] = {
-                  ...servicos[0],
-                  servico_id: servico.id,
-                  descricao: servico.nome,
-                  valorHora: Number(orgData?.valor_hora_servicos) || 0,
-                };
-                const calc = recalcularServico(servicos[0]);
-                servicos[0].duracaoHoras = calc.duracaoHoras;
-                servicos[0].total = calc.total;
               } else if (produtoTexto) {
                 itens[0] = { ...itens[0], descricao: produtoTexto, quantidade: qtdTexto || itens[0].quantidade };
               }
@@ -159,7 +133,6 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
               prazoExecucao: prefill.prazoExecucao || p.prazoExecucao,
               observacoes: prefill.observacoes || p.observacoes,
               itens,
-              servicos,
             };
           });
         }
@@ -207,17 +180,8 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
                     especificacoes: m.especificacoes || {},
                   };
                 }),
-              }}),
-              servicos: (Array.isArray(o.servicos) && o.servicos.length ? o.servicos : [blankServico]).map((sv) => ({
-                servico_id: sv.servico_id || "",
-                descricao: sv.descricao || "",
-                mob: Number(sv.mob) || 1,
-                prazoExecucao: Number(sv.prazoExecucao || sv.prazo_execucao) || 1,
-                prazoUnidade: sv.prazoUnidade || sv.prazo_unidade || "dias",
-                valorHora: Number(sv.valorHora || sv.valor_hora) || 0,
-                duracaoHoras: Number(sv.duracaoHoras || sv.duracao_horas) || 8,
-                total: Number(sv.total) || 0,
-              })),
+                };
+              }),
               iva: String(o.iva ?? ""),
               descontoPercentual: String(o.descontoPercentual ?? ""), aumentoPercentual: String(o.aumentoPercentual ?? ""),
               prazoExecucao: o.prazoExecucao || "",
@@ -274,7 +238,7 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
     }
   };
 
-  const subtotalCalc = form.itens.reduce((s, it) => s + (Number(it.total) || 0), 0) + (form.servicos || []).reduce((s, sv) => s + (Number(sv.total) || 0), 0);
+  const subtotalCalc = form.itens.reduce((s, it) => s + (Number(it.total) || 0), 0);
   const descontoPct = Number(form.descontoPercentual) || 0;
   const aumentoPct = Number(form.aumentoPercentual) || 0;
   const descontoCalc = subtotalCalc * (descontoPct / 100);
@@ -398,19 +362,6 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
             materiais,
           };
         }),
-        servicos: (form.servicos || []).map((sv) => {
-          const calc = recalcularServico(sv);
-          return {
-            servico_id: sv.servico_id || null,
-            descricao: sv.descricao,
-            mob: Number(sv.mob) || 1,
-            prazoExecucao: Number(sv.prazoExecucao) || 1,
-            prazo_unidade: sv.prazoUnidade || "dias",
-            duracaoHoras: calc.duracaoHoras,
-            valor_hora: Number(sv.valorHora) || 0,
-            total: calc.total,
-          };
-        }).filter((sv) => sv.descricao),
         subtotal: subtotalCalc,
         desconto: descontoCalc,
         desconto_percentual: descontoPct,
@@ -482,8 +433,6 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
               onClienteSelect={handleClienteSelect}
               clientes={clientes}
               materiais={materiais}
-              servicosCatalogo={servicosCatalogo}
-              valorHoraServicos={valorHoraServicos}
               limiteInfo={limiteInfo}
             />
           </div>
@@ -514,9 +463,6 @@ export default function OrcamentoModal({ open, editingId, prefill, onClose, onSa
               <PreviewLinha label="Telefone" valor={form.telefone} />
               {itensPreview.map(({ it, index }) => (
                 <PreviewLinha key={index} label={`Item ${index + 1}`} valor={`${it.descricao || "—"} · ${it.quantidade || 0}× ${formatKz(it.total || 0)}`} />
-              ))}
-              {(form.servicos || []).filter((sv) => sv.descricao).map((sv, i) => (
-                <PreviewLinha key={`sv-${i}`} label={`Serviço ${i + 1}`} valor={`${sv.descricao} · ${sv.mob || 1}×${sv.duracaoHoras || 8}h · ${formatKz(sv.total || 0)}`} />
               ))}
               <PreviewLinha label="Subtotal" valor={formatKz(subtotalCalc)} />
               {descontoCalc > 0 && <PreviewLinha label={`Desconto${descontoPct > 0 ? ` (${descontoPct}%)` : ""}`} valor={`-${formatKz(descontoCalc)}`} />}

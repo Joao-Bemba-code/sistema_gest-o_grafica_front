@@ -15,6 +15,11 @@ export async function atualizar(id, dados) {
   return data;
 }
 
+export async function listarComerciais() {
+  const { data } = await api.get("/usuarios/comerciais");
+  return data;
+}
+
 export async function listarPerfis() {
   const { data } = await api.get("/usuarios/perfis");
   return data;

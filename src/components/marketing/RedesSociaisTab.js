@@ -314,13 +314,15 @@ export default function RedesSociaisTab() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] border-collapse text-left">
+          <table className="w-full min-w-[1060px] border-collapse text-left">
             <thead>
               <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                 <th className="px-4 py-2.5">Publicações</th>
                 <th className="w-28 px-3 py-2.5 text-center">Apresentação</th>
                 <th className="w-24 px-3 py-2.5 text-right">Visualizações</th>
                 <th className="w-24 px-3 py-2.5 text-right">Visualizadores</th>
+                <th className="w-20 px-3 py-2.5 text-right">Gostos</th>
+                <th className="w-24 px-3 py-2.5 text-right">Comentários</th>
                 <th className="w-24 px-3 py-2.5 text-right">Resultados</th>
                 <th className="w-32 px-3 py-2.5 text-right">Montante gasto</th>
                 <th className="w-10 px-2 py-2.5" />
@@ -329,11 +331,11 @@ export default function RedesSociaisTab() {
             <tbody>
               {carregandoInicial ? (
                 <tr>
-                  <td colSpan={7} className="p-4"><CardSkeleton lines={6} /></td>
+                  <td colSpan={9} className="p-4"><CardSkeleton lines={6} /></td>
                 </tr>
               ) : listaFiltrada.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-sm text-muted-foreground">
+                  <td colSpan={9} className="px-4 py-12 text-center text-sm text-muted-foreground">
                     <Icon name="share" className="mb-1 block text-2xl" />
                     {itens.length === 0 ? "Nenhuma publicação registada" : "Nenhuma publicação corresponde aos filtros"}
                   </td>
@@ -345,6 +347,8 @@ export default function RedesSociaisTab() {
                   const nLeads = leads.filter((l) => l.publicacao_id === i.id).length;
                   const visualizacoes = i.visualizacoes != null ? Number(i.visualizacoes) || 0 : Number(i.alcance) || 0;
                   const visualizadores = i.visualizadores != null ? Number(i.visualizadores) || 0 : 0;
+                  const gostos = i.gostos != null ? Number(i.gostos) || 0 : 0;
+                  const comentarios = i.comentarios != null ? Number(i.comentarios) || 0 : 0;
                   const gasto = Number(i.verba_paga) || 0;
                   const menu = [
                     { icone: "picture_as_pdf", rotulo: "PDF do registo", onClick: () => exportarFicha(i) },
@@ -402,6 +406,12 @@ export default function RedesSociaisTab() {
                       </td>
                       <td className="px-3 py-3 text-right text-sm tabular-nums text-muted-foreground">
                         {visualizadores > 0 ? visualizadores.toLocaleString("pt-AO") : "—"}
+                      </td>
+                      <td className="px-3 py-3 text-right text-sm font-semibold tabular-nums text-foreground">
+                        {gostos > 0 ? gostos.toLocaleString("pt-AO") : "—"}
+                      </td>
+                      <td className="px-3 py-3 text-right text-sm font-semibold tabular-nums text-foreground">
+                        {comentarios > 0 ? comentarios.toLocaleString("pt-AO") : "—"}
                       </td>
                       <td className="px-3 py-3 text-right">
                         <span className="text-sm font-semibold tabular-nums text-foreground">{nLeads || "—"}</span>

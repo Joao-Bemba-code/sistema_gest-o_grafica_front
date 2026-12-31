@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useMemo, useRef } from "react";
 import Icon from "@/components/Icon";
 import NumeroInput from "@/components/ui/NumeroInput";
 import SugestaoSelect from "@/components/ui/SugestaoSelect";
@@ -11,7 +11,7 @@ export const formatosSugeridos = ["A3", "A4", "A5", "A6", "A7", "A8", "A9", "B4"
 
 const tabs = [
   { key: "cliente", label: "Dados do Cliente", icon: "person" },
-  { key: "servicos", label: "Descrição dos Serviços", icon: "list" },
+  { key: "servicos", label: "Itens do Orçamento", icon: "list" },
   { key: "valores", label: "Valores e Condições", icon: "payments" },
 ];
 
@@ -23,7 +23,6 @@ export const blankForm = {
   cliente_id: "",
   cliente: "", empresa: "", nif: "", telefone: "", email: "",
   itens: [{ ...blankItem, materiais: [{ ...blankMaterial }] }],
-  servicos: [{ ...blankServico }],
   iva: "", descontoPercentual: "", aumentoPercentual: "", prazoExecucao: "", condicoesPagamento: "100% antecipado", observacoes: "",
 };
 
@@ -238,7 +237,7 @@ function Campo({ label, children, obrigatorio, full }) {
   );
 }
 
-export default function OrcamentoForm({ formId = "form-orcamento", form, setField, setForm, onSubmit, onClienteSelect, clientes = [], materiais = [], servicosCatalogo = [], valorHoraServicos = 0, limiteInfo = null }) {
+export default function OrcamentoForm({ formId = "form-orcamento", form, setField, setForm, onSubmit, onClienteSelect, clientes = [], materiais = [], limiteInfo = null }) {
   const [tab, setTab] = useState("cliente");
   const id = (sufixo) => `${formId}-${sufixo}`;
   const produtosComposicao = materiais.filter((m) => temComposicao(m));
@@ -256,16 +255,6 @@ export default function OrcamentoForm({ formId = "form-orcamento", form, setFiel
     adicionar(form.empresa);
     return [...mapa.values()].sort((a, b) => a.localeCompare(b, "pt"));
   }, [clientes, form.empresa]);
-
-  useEffect(() => {
-    const vh = Number(valorHoraServicos) || 0;
-    if (vh <= 0) return;
-    setForm((p) => ({
-      ...p,
-      servicos: (p.servicos || []).map((sv) => (!sv.valorHora ? { ...sv, valorHora: vh } : sv)),
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [valorHoraServicos]);
 
   // Rola o formulário até ao fim para o item novo ficar visível quando a lista
   // já é longa.
@@ -437,42 +426,7 @@ export default function OrcamentoForm({ formId = "form-orcamento", form, setFiel
       return { ...p, itens };
     });
 
-  const addServico = () => setForm((p) => ({ ...p, servicos: [...(p.servicos || []), { ...blankServico, valorHora: Number(valorHoraServicos) || 0 }] }));
-  const removeServico = (idx) => setForm((p) => (p.servicos.length <= 1 ? p : { ...p, servicos: p.servicos.filter((_, i) => i !== idx) }));
-
-  const selecionarServico = (idx, servicoId) => {
-    const catalogo = (servicosCatalogo || []).find((s) => String(s.id) === String(servicoId));
-    setForm((p) => {
-      const servicos = [...(p.servicos || [])];
-      if (catalogo) {
-        servicos[idx] = {
-          ...servicos[idx],
-          servico_id: catalogo.id,
-          descricao: catalogo.nome,
-          valorHora: Number(valorHoraServicos) || Number(servicos[idx].valorHora) || 0,
-        };
-      } else {
-        servicos[idx] = { ...servicos[idx], servico_id: "", descricao: "" };
-      }
-      const calc = recalcularServico(servicos[idx]);
-      servicos[idx].duracaoHoras = calc.duracaoHoras;
-      servicos[idx].total = calc.total;
-      return { ...p, servicos };
-    });
-  };
-
-  const setServico = (idx, key, val) => {
-    setForm((p) => {
-      const servicos = [...(p.servicos || [])];
-      servicos[idx] = { ...servicos[idx], [key]: val };
-      const calc = recalcularServico(servicos[idx]);
-      servicos[idx].duracaoHoras = calc.duracaoHoras;
-      servicos[idx].total = calc.total;
-      return { ...p, servicos };
-    });
-  };
-
-  const subtotalCalc = form.itens.reduce((s, it) => s + (Number(it.total) || 0), 0) + (form.servicos || []).reduce((s, sv) => s + (Number(sv.total) || 0), 0);
+  const subtotalCalc = form.itens.reduce((s, it) => s + (Number(it.total) || 0), 0);
   const descontoPct = Number(form.descontoPercentual) || 0;
   const aumentoPct = Number(form.aumentoPercentual) || 0;
   // Desconto apenas em percentagem (sobre o subtotal).
@@ -571,7 +525,7 @@ return (
             {form.itens.length === 0 && (
               <div className="text-center py-6 text-muted-foreground rounded-[14px] border border-dashed border-border/40">
                 <Icon name="inventory_2" className="text-3xl block mx-auto mb-2 opacity-30" />
-                <p className="text-xs">Sem itens — pode ir directamente para a tab <strong>Serviços</strong> se pretende apenas cobrar mão de obra.</p>
+                <p className="text-xs">Sem itens — adicione o primeiro item do orçamento.</p>
                 <Button type="button" variant="ghost" size="sm" className="mt-2" onClick={addItem}><Icon name="add_circle" className="text-sm" /> Adicionar Item</Button>
               </div>
             )}
@@ -787,59 +741,6 @@ return (
               </div>
             ))}
 
-            <div className="flex items-center justify-between pt-3 border-t border-border/40">
-              <span className="text-xs font-medium text-muted-foreground">Serviços</span>
-              <Button type="button" variant="ghost" size="sm" onClick={addServico}><Icon name="add_circle" className="text-sm" /> Adicionar serviço</Button>
-            </div>
-
-            {(form.servicos || []).map((sv, idx) => (
-              <div key={idx} className="bg-muted/50 rounded-[14px] p-2.5 space-y-2 shadow-sm">
-                <div className="grid grid-cols-12 gap-2 items-end">
-                  <div className="col-span-12 sm:col-span-4 flex flex-col gap-1.5">
-                    {idx === 0 && <span className="text-xs font-medium text-muted-foreground">Serviço</span>}
-                    <select value={sv.servico_id || ""} onChange={(e) => selecionarServico(idx, e.target.value)} className={inputCls}>
-                      <option value="">Seleccionar serviço...</option>
-                      {(servicosCatalogo || []).map((s) => (
-                        <option key={s.id} value={s.id}>{s.nome}{s.categoria ? ` (${s.categoria.nome})` : ""}</option>
-                      ))}
-                    </select>
-                    {!sv.servico_id && sv.descricao && (
-                      <input value={sv.descricao} onChange={(e) => setServico(idx, "descricao", e.target.value)} className={`${inputCls} mt-1`} placeholder="Ou digite a descrição..." />
-                    )}
-                  </div>
-                  <div className="col-span-6 sm:col-span-2 flex flex-col gap-1.5">
-                    {idx === 0 && <span className="text-xs font-medium text-muted-foreground">Trabalhadores</span>}
-                    <NumeroInput value={sv.mob} onChange={(e) => setServico(idx, "mob", e.target.value)} className={inputCls} placeholder="1" />
-                  </div>
-                  <div className="col-span-6 sm:col-span-2 flex flex-col gap-1.5">
-                    {idx === 0 && <span className="text-xs font-medium text-muted-foreground">Prazo</span>}
-                    <div className="flex flex-col gap-1.5">
-                      <NumeroInput value={sv.prazoExecucao} onChange={(e) => setServico(idx, "prazoExecucao", e.target.value)} className={inputCls} placeholder="1" />
-                      <select value={sv.prazoUnidade || "dias"} onChange={(e) => setServico(idx, "prazoUnidade", e.target.value)} className={inputCls}>
-                        <option value="minutos">minutos</option>
-                        <option value="horas">horas</option>
-                        <option value="dias">dias</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div className="col-span-6 sm:col-span-2 flex flex-col gap-1.5">
-                    {idx === 0 && <span className="text-xs font-medium text-muted-foreground">Valor/Hora</span>}
-                    <div className="px-2.5 py-2 bg-muted border border-border/40 rounded-lg text-xs font-bold font-mono text-foreground">{`Kz ${Number(sv.valorHora || 0).toLocaleString("pt-AO")}`}</div>
-                  </div>
-                  <div className="col-span-6 sm:col-span-2 flex flex-col gap-1.5">
-                    {idx === 0 && <span className="text-xs font-medium text-muted-foreground">Total</span>}
-                    <div className="px-2.5 py-2 bg-primary/10 border border-primary/30 rounded-lg text-xs font-bold font-mono text-primary">{`Kz ${(sv.total || 0).toLocaleString("pt-AO")}`}</div>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  <span>Trabalhadores: <strong className="text-foreground">{sv.mob || 1}</strong></span>
-                  <span>Duração: <strong className="text-foreground">{sv.duracaoHoras || 8}h</strong> ({sv.prazoExecucao || 1} {sv.prazoUnidade === "horas" ? "hora" + (Number(sv.prazoExecucao) !== 1 ? "s" : "") : sv.prazoUnidade === "minutos" ? "minuto" + (Number(sv.prazoExecucao) !== 1 ? "s" : "") : "dia" + (Number(sv.prazoExecucao) !== 1 ? "s" : "")})</span>
-                  {(form.servicos || []).length > 1 && (
-                    <Button type="button" variant="ghost" size="icon" onClick={() => removeServico(idx)} title="Remover serviço" className="text-error-ink ml-auto"><Icon name="close" className="text-sm" /></Button>
-                  )}
-                </div>
-              </div>
-            ))}
           </div>
         )}
 

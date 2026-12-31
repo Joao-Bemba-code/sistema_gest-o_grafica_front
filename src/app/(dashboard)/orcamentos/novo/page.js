@@ -9,10 +9,8 @@ import OrcamentoForm, {
   blankForm,
   blankItem,
   blankMaterial,
-  blankServico,
   custoUnitItem,
   totalQuantidadeItem,
-  recalcularServico,
 } from "@/components/orcamentos/OrcamentoForm";
 import CartaoCreditoBloqueado from "@/components/orcamentos/CartaoCreditoBloqueado";
 import {
@@ -26,8 +24,6 @@ import { getUsuario } from "@/services/auth";
 import { pedirDesbloqueioCredito, aprovarDesbloqueioCredito } from "@/services/tesouraria";
 import { listar as listarClientes } from "@/services/clientes";
 import { listar as listarMateriais } from "@/services/materiais";
-import { listar as listarServicos } from "@/services/servicos";
-import { buscarOrganizacao } from "@/services/configuracoes";
 
 function formatKz(v) {
   return `Kz ${Number(v || 0).toLocaleString("pt-AO")}`;
@@ -51,31 +47,25 @@ function NovoOrcamentoInner() {
 
   const [clientes, setClientes] = useState([]);
   const [materiais, setMateriais] = useState([]);
-  const [servicosCatalogo, setServicosCatalogo] = useState([]);
-  const [valorHoraServicos, setValorHoraServicos] = useState(0);
   const [limiteInfo, setLimiteInfo] = useState(null);
   const [motivoPedido, setMotivoPedido] = useState("");
   const [pedindo, setPedindo] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
-  const [form, setForm] = useState({ ...blankForm, itens: [{ ...blankItem, materiais: [{ ...blankMaterial }] }], servicos: [{ ...blankServico }] });
+  const [form, setForm] = useState({ ...blankForm, itens: [{ ...blankItem, materiais: [{ ...blankMaterial }] }] });
 
   useEffect(() => {
     let ativo = true;
     (async () => {
       setCarregando(true);
       try {
-        const [cliData, matData, srvData, orgData] = await Promise.all([
+        const [cliData, matData] = await Promise.all([
           listarClientes({ tipo: "cliente" }),
           listarMateriais().catch(() => []),
-          listarServicos().catch(() => []),
-          buscarOrganizacao().catch(() => null),
         ]);
         if (!ativo) return;
         setClientes(Array.isArray(cliData) ? cliData : cliData?.data ?? []);
         setMateriais(Array.isArray(matData) ? matData : matData?.data ?? []);
-        setServicosCatalogo(Array.isArray(srvData) ? srvData : srvData?.data ?? []);
-        setValorHoraServicos(Number(orgData?.valor_hora_servicos) || 0);
         if (editandoId) {
           let clienteEdicao = null;
           try {
@@ -123,16 +113,6 @@ function NovoOrcamentoInner() {
                 };
                 return { ...item, total: totalQuantidadeItem(item) };
               }),
-              servicos: (Array.isArray(o.servicos) && o.servicos.length ? o.servicos : [blankServico]).map((sv) => ({
-                servico_id: sv.servico_id || "",
-                descricao: sv.descricao || "",
-                mob: Number(sv.mob) || 1,
-                prazoExecucao: Number(sv.prazoExecucao || sv.prazo_execucao) || 1,
-                prazoUnidade: sv.prazoUnidade || sv.prazo_unidade || "dias",
-                valorHora: Number(sv.valorHora || sv.valor_hora) || 0,
-                duracaoHoras: Number(sv.duracaoHoras || sv.duracao_horas) || 8,
-                total: Number(sv.total) || 0,
-              })),
               iva: String(o.iva ?? ""), descontoPercentual: String(o.descontoPercentual ?? ""), prazoExecucao: o.prazoExecucao || "",
               condicoesPagamento: o.condicoesPagamento || "", observacoes: o.observacoes || "",
             });
@@ -238,7 +218,7 @@ function NovoOrcamentoInner() {
     }
   };
 
-  const subtotalCalc = form.itens.reduce((s, it) => s + (Number(it.total) || 0), 0) + (form.servicos || []).reduce((s, sv) => s + (Number(sv.total) || 0), 0);
+  const subtotalCalc = form.itens.reduce((s, it) => s + (Number(it.total) || 0), 0);
   const descontoPct = Number(form.descontoPercentual) || 0;
   const descontoCalc = subtotalCalc * (descontoPct / 100);
   const ivaCalc = Number(form.iva) || 0;
@@ -306,19 +286,6 @@ function NovoOrcamentoInner() {
           materiais,
         };
       }),
-      servicos: (form.servicos || []).map((sv) => {
-        const calc = recalcularServico(sv);
-        return {
-          servico_id: sv.servico_id || null,
-          descricao: sv.descricao,
-          mob: Number(sv.mob) || 1,
-          prazoExecucao: Number(sv.prazoExecucao) || 1,
-          prazo_unidade: sv.prazoUnidade || "dias",
-          duracaoHoras: calc.duracaoHoras,
-          valor_hora: Number(sv.valorHora) || 0,
-          total: calc.total,
-        };
-      }).filter((sv) => sv.descricao),
       subtotal: subtotalCalc,
       desconto: descontoCalc,
       desconto_percentual: descontoPct,
@@ -405,11 +372,9 @@ function NovoOrcamentoInner() {
                   onSubmit={aoSubmeter}
                   onClienteSelect={handleClienteSelect}
                   clientes={clientes}
-materiais={materiais}
-                      servicosCatalogo={servicosCatalogo}
-                      valorHoraServicos={valorHoraServicos}
-                      limiteInfo={limiteInfo}
-                    />
+                  materiais={materiais}
+                  limiteInfo={limiteInfo}
+                />
               )}
             </div>
           </div>
@@ -433,9 +398,6 @@ materiais={materiais}
             <PreviewLinha label="Telefone" valor={form.telefone} />
             {itensPreview.map(({ it, index }) => (
               <PreviewLinha key={index} label={`Item ${index + 1}`} valor={`${it.descricao || "—"} · ${it.quantidade || 0}× ${formatKz(it.valorUnitario)} = ${formatKz(it.total || 0)}`} />
-            ))}
-            {(form.servicos || []).filter((sv) => sv.descricao).map((sv, i) => (
-              <PreviewLinha key={`sv-${i}`} label={`Serviço ${i + 1}`} valor={`${sv.descricao} · ${sv.mob || 1}×${sv.duracaoHoras || 8}h · ${formatKz(sv.total || 0)}`} />
             ))}
             <PreviewLinha label="Subtotal" valor={formatKz(subtotalCalc)} />
             {descontoCalc > 0 && <PreviewLinha label="Desconto" valor={`-${formatKz(descontoCalc)}`} />}

@@ -59,7 +59,6 @@ export default async function gerarOrcamentoPdf(orcamento, empresa = {}, opcoesE
   const ph = doc.internal.pageSize.getHeight();
   const cli = orcamento.cliente || {};
   const itens = orcamento.itens || [];
-  const servicos = orcamento.servicos || [];
   const specs = orcamento.especificacao || {};
 
   const { logo } = await desenharCabecalhoMarca(doc, {
@@ -152,50 +151,9 @@ export default async function gerarOrcamentoPdf(orcamento, empresa = {}, opcoesE
     }
   }
 
-  // ===== Serviços =====
-  if (servicos.length > 0) {
-    y = tituloSecaoMarca(doc, "Serviços", MARGEM, y) + 2;
-    const headServicos = ["Descrição"];
-    const colunasServicos = [];
-    if (opcoes.mostrarMob) { headServicos.push("Trabalhadores"); colunasServicos.push("mob"); }
-    if (opcoes.mostrarPrazo) { headServicos.push("Prazo"); colunasServicos.push("prazo"); }
-    if (opcoes.mostrarDuracao) { headServicos.push("Duração"); colunasServicos.push("duracao"); }
-    if (opcoes.mostrarValorHora) { headServicos.push("Val./Hora"); colunasServicos.push("valorHora"); }
-    if (opcoes.mostrarTotalServico) { headServicos.push("Total"); colunasServicos.push("total"); }
-    const bodyServicos = servicos.map((sv) => {
-      const unidade = sv.prazoUnidade || sv.prazo_unidade || "dias";
-      const prazoLabel = unidade === "horas" ? "hora" : unidade === "minutos" ? "minuto" : "dia";
-      const plural = Number(sv.prazoExecucao) !== 1;
-      return headServicos.map((_, ci) => {
-        const chave = colunasServicos[ci - 1] || "";
-        if (chave === "mob") return String(sv.mob || 1);
-        if (chave === "prazo") return `${sv.prazoExecucao || 1} ${prazoLabel}${plural ? "s" : ""}`;
-        if (chave === "duracao") return `${sv.duracaoHoras || 8}h`;
-        if (chave === "valorHora") return formatKz(sv.valorHora);
-        if (chave === "total") return formatKz(sv.total);
-        return sv.descricao || "";
-      });
-    });
-    doc.autoTable({
-      startY: y,
-      head: [headServicos],
-      body: bodyServicos,
-      ...TEMA_TABELA_MARCA,
-      headStyles: { ...TEMA_TABELA_MARCA.headStyles, fillColor: COR_MARCA_FUNDO, textColor: COR_MARCA_PRINCIPAL },
-      columnStyles: colunasServicos.reduce((acc, c, i) => {
-        if (c === "mob" || c === "prazo" || c === "duracao") acc[i + 1] = { halign: "center" };
-        else if (c === "valorHora") acc[i + 1] = { halign: "right" };
-        else if (c === "total") acc[i + 1] = { halign: "right", fontStyle: "bold", textColor: COR_MARCA_SECUNDARIO };
-        return acc;
-      }, {}),
-    });
-    y = doc.lastAutoTable.finalY + 6;
-  }
-
   // ===== Totais =====
   const subtotalItens = itens.reduce((s, it) => s + (Number(it.total) || 0), 0);
-  const subtotalServicos = servicos.reduce((s, sv) => s + (Number(sv.total) || 0), 0);
-  const subtotal = orcamento.subtotal || (subtotalItens + subtotalServicos);
+  const subtotal = orcamento.subtotal || subtotalItens;
   const desconto = Number(orcamento.desconto) || 0;
   const totalPosDesconto = subtotal - desconto;
   const ivaPct = Number(orcamento.iva) || 0;
@@ -204,7 +162,6 @@ export default async function gerarOrcamentoPdf(orcamento, empresa = {}, opcoesE
 
   const linhasTotais = [];
   if (itens.length > 0) linhasTotais.push({ label: "Subtotal Itens", value: formatKz(subtotalItens) });
-  if (servicos.length > 0) linhasTotais.push({ label: "Subtotal Serviços", value: formatKz(subtotalServicos) });
   linhasTotais.push({ label: "Subtotal", value: formatKz(subtotal), bold: true });
   if (desconto > 0) linhasTotais.push({ label: "Desconto", value: `-${formatKz(desconto)}` });
   if (ivaPct > 0) linhasTotais.push({ label: `IVA (${ivaPct}%)`, value: formatKz(valorIva), bold: true });
