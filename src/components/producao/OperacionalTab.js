@@ -27,6 +27,8 @@ import LibertarMaquinaModal from "@/components/producao/LibertarMaquinaModal";
 import MaquinasTab from "@/components/producao/MaquinasTab";
 import { getUsuario } from "@/services/auth";
 import { inputCls } from "@/lib/formClasses";
+import SeletorColaboradorSghr from "@/components/SeletorColaboradorSghr";
+import { colaboradorParaVinculo } from "@/services/colaboradoresSghr";
 
 const statusConfig = {
   aguardando: { label: "Aguardando", tom: "warning" },
@@ -51,6 +53,7 @@ function normalizar(op) {
     cliente: op.cliente?.nome || op.cliente || "—",
     operacional: impRow?.maquina || "",
     operador: impRow?.operador || "",
+    operadorSghrId: impRow?.operador_sghr_id || "",
     dataInicio: impRow?.data_inicio || "",
     dataFim: impRow?.data_fim || "",
     quantidadeProduzida: impRow?.quantidade_produzida ?? "",
@@ -60,7 +63,7 @@ function normalizar(op) {
 }
 
 const camposRegisto = [
-  { key: "operador", label: "Operador", tipo: "text" },
+  { key: "operador", label: "Operador", tipo: "colaborador" },
   { key: "dataInicio", label: "Início", tipo: "datetime-local" },
   { key: "dataFim", label: "Fim", tipo: "datetime-local" },
   { key: "quantidadeProduzida", label: "Produzido", tipo: "number" },
@@ -101,6 +104,7 @@ export default function OperacionalTab() {
         setOps(arr);
         setRegisto(Object.fromEntries(arr.map((o) => [o.id, {
           operador: o.operador || "",
+          operador_sghr_id: o.operadorSghrId || "",
           dataInicio: o.dataInicio || "",
           dataFim: o.dataFim || "",
           quantidadeProduzida: o.quantidadeProduzida ?? "",
@@ -159,6 +163,7 @@ export default function OperacionalTab() {
       await salvarImpressao(o.id, {
         maquina: o.operacional || "",
         operador: r.operador,
+        operador_sghr_id: r.operador_sghr_id || null,
         horaInicio: r.dataInicio,
         horaFim: r.dataFim,
         quantidadeProduzida: Number(r.quantidadeProduzida) || 0,
@@ -181,7 +186,8 @@ export default function OperacionalTab() {
       const n = normalizar(atualizada);
       setOps((prev) => prev.map((o) => (o.id === n.id ? n : o)));
       setRegisto((prev) => ({ ...prev, [n.id]: {
-        operador: n.operador, dataInicio: n.dataInicio, dataFim: n.dataFim,
+        operador: n.operador, operador_sghr_id: n.operadorSghrId || "",
+        dataInicio: n.dataInicio, dataFim: n.dataFim,
         quantidadeProduzida: n.quantidadeProduzida ?? "", quantidadeRejeitada: n.quantidadeRejeitada ?? "",
         observacoes: n.observacoes || "",
       } }));
@@ -362,12 +368,35 @@ export default function OperacionalTab() {
                     {camposRegisto.map((f) => (
                       <div key={f.key} className="flex flex-col gap-1.5">
                         <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{f.label}</label>
-                        <input
-                          type={f.tipo}
-                          value={r[f.key] ?? ""}
-                          onChange={(e) => atualizarCampo(opDetalhe.id, f.key, f.tipo === "number" ? Number(e.target.value) : e.target.value)}
-                          className={inputCls}
-                        />
+                        {f.tipo === "colaborador" ? (
+                          <SeletorColaboradorSghr
+                            selecionado={
+                              r.operador_sghr_id
+                                ? { id: r.operador_sghr_id, nome_completo: r.operador || "" }
+                                : null
+                            }
+                            nomeManual={r.operador || ""}
+                            onSelecionar={(c) => {
+                              const v = colaboradorParaVinculo(c);
+                              if (!v) return;
+                              atualizarCampo(opDetalhe.id, "operador_sghr_id", v.sghr_id);
+                              atualizarCampo(opDetalhe.id, "operador", v.nome_completo);
+                            }}
+                            onLimparSelecao={() => atualizarCampo(opDetalhe.id, "operador_sghr_id", "")}
+                            onNomeManual={(nome) => {
+                              atualizarCampo(opDetalhe.id, "operador_sghr_id", "");
+                              atualizarCampo(opDetalhe.id, "operador", nome);
+                            }}
+                            placeholder="Nome do operador"
+                          />
+                        ) : (
+                          <input
+                            type={f.tipo}
+                            value={r[f.key] ?? ""}
+                            onChange={(e) => atualizarCampo(opDetalhe.id, f.key, f.tipo === "number" ? Number(e.target.value) : e.target.value)}
+                            className={inputCls}
+                          />
+                        )}
                       </div>
                     ))}
                     <div className="flex flex-col gap-1.5 lg:col-span-5">

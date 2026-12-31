@@ -39,6 +39,8 @@ import {
 } from "@/services/termosGuarda";
 import { gerarTermoGuardaPDF } from "@/lib/termoGuardaPdf";
 import TermoGuardaModal from "@/components/patrimonio/TermoGuardaModal";
+import SeletorColaboradorSghr from "@/components/SeletorColaboradorSghr";
+import { colaboradorParaVinculo } from "@/services/colaboradoresSghr";
 import TermoDevolucaoModal from "@/components/patrimonio/TermoDevolucaoModal";
 import InventarioBensModal from "@/components/patrimonio/InventarioBensModal";
 import FichaGeralLevantamentoModal from "@/components/patrimonio/FichaGeralLevantamentoModal";
@@ -121,6 +123,7 @@ function bemParaForm(bem) {
     referencia_oc: bem?.referencia_oc || "",
     garantia_ate: bem?.garantia_ate || "",
     responsavel_guarda: bem?.responsavel_guarda || "",
+    responsavel_sghr_id: bem?.responsavel_sghr_id || "",
     valor_aquisicao: bem?.valor_aquisicao ?? "",
     data_aquisicao: bem?.data_aquisicao || "",
     estado: bem?.estado || "ativo",
@@ -136,6 +139,19 @@ function bemParaForm(bem) {
 function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onClose, onConfirm }) {
   const [form, setForm] = useState(() => bemParaForm(bem));
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+
+  const selecionarResponsavel = (c) => {
+    const v = colaboradorParaVinculo(c);
+    if (!v) return;
+    setForm((f) => ({
+      ...f,
+      responsavel_sghr_id: v.sghr_id,
+      responsavel_guarda: v.nome_completo,
+    }));
+  };
+  const definirResponsavelManual = (nome) => {
+    setForm((f) => ({ ...f, responsavel_sghr_id: "", responsavel_guarda: nome }));
+  };
 
   // A categoria é escolhida da lista fixa; se o bem vier de dados antigos
   // com outra categoria, essa categoria mantém-se como opção.
@@ -166,6 +182,7 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
       referencia_oc: form.referencia_oc.trim(),
       garantia_ate: form.garantia_ate || null,
       responsavel_guarda: form.responsavel_guarda.trim(),
+      responsavel_sghr_id: form.responsavel_sghr_id || null,
       localizacao: form.localizacao.trim(),
       unidade_setor: form.unidade_setor.trim(),
       propriedade: form.propriedade || "proprio",
@@ -299,10 +316,21 @@ function BemModal({ open, bem, categorias, familias, subfamilias, guardando, onC
             disabled={form.propriedade === "proprio"}
           />
         </label>
-        <label className="flex flex-col gap-1 sm:col-span-2">
+        <div className="flex flex-col gap-1 sm:col-span-2">
           <span className="text-xs font-medium text-muted-foreground">Responsável de guarda</span>
-          <input className={inputCls} value={form.responsavel_guarda} onChange={(e) => set("responsavel_guarda", e.target.value)} placeholder="Preenchido automaticamente pelo termo de guarda" />
-        </label>
+          <SeletorColaboradorSghr
+            selecionado={
+              form.responsavel_sghr_id
+                ? { id: form.responsavel_sghr_id, nome_completo: form.responsavel_guarda }
+                : null
+            }
+            nomeManual={form.responsavel_guarda}
+            onSelecionar={selecionarResponsavel}
+            onLimparSelecao={() => set("responsavel_sghr_id", "")}
+            onNomeManual={definirResponsavelManual}
+            placeholder="Pesquisar colaborador do RH (ou escrever manualmente)"
+          />
+        </div>
         <label className="flex flex-col gap-1 sm:col-span-2">
           <span className="text-xs font-medium text-muted-foreground">Descrição</span>
           <input className={inputCls} value={form.nome} onChange={(e) => set("nome", e.target.value)} placeholder="Descrição do bem" required />

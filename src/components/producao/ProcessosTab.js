@@ -24,6 +24,8 @@ import { listarOrdens, salvarPreImpressao, salvarImpressao, salvarAcabamento, sa
 import { listar as listarMaquinas } from "@/services/maquinas";
 import { descricaoErroApi } from "@/services/api";
 import { inputCls } from "@/lib/formClasses";
+import SeletorColaboradorSghr from "@/components/SeletorColaboradorSghr";
+import { colaboradorParaVinculo } from "@/services/colaboradoresSghr";
 
 const processos = [
   { id: "pre_impressao", label: "Pré-Impressão", icon: "rule" },
@@ -150,10 +152,12 @@ function normalizar(j) {
     revisaoOrtografica: !!preRow.revisao,
     aprovacaoCliente: !!preRow.aprovacao,
     responsavel: preRow.responsavel || "",
+    responsavel_sghr_id: preRow.responsavel_sghr_id || "",
   } : {};
   const imp = impRow ? {
     maquina: impRow.maquina || "",
     operador: impRow.operador || "",
+    operador_sghr_id: impRow.operador_sghr_id || "",
     horaInicio: impRow.data_inicio || "",
     horaFim: impRow.data_fim || "",
     tempoEstimado: impRow.tempo_estimado || "",
@@ -165,6 +169,7 @@ function normalizar(j) {
   imp.registos = impRows.map((r) => ({
     maquina: r.maquina || "",
     operador: r.operador || "",
+    operador_sghr_id: r.operador_sghr_id || "",
     horaInicio: r.data_inicio || "",
     horaFim: r.data_fim || "",
     tempoEstimado: r.tempo_estimado || "",
@@ -190,6 +195,7 @@ function normalizar(j) {
     .map((r) => ({
       maquina: r.maquina || "",
       operador: r.operador || "",
+      operador_sghr_id: r.operador_sghr_id || "",
       tempoEstimado: r.tempo_estimado || "",
       erros: r.erros ?? "",
       perdas: r.perdas ?? "",
@@ -199,6 +205,7 @@ function normalizar(j) {
     ac.maquinas = [{
       maquina: acRow.maquina || "",
       operador: acRow.operador || "",
+      operador_sghr_id: acRow.operador_sghr_id || "",
       tempoEstimado: acRow.tempo_estimado || "",
       erros: acRow.erros ?? "",
       perdas: acRow.perdas ?? "",
@@ -293,13 +300,26 @@ export default function ProcessosTab() {
     setJobs(jobs.map(j => j.id === jobId ? { ...j, impressao: { ...j.impressao, [key]: value } } : j));
   };
 
-  const registoVazio = { maquina: "", operador: "", horaInicio: "", horaFim: "", tempoEstimado: "", quantidadeProduzida: "", quantidadeRejeitada: "" };
+  const updateJobCampos = (jobId, section, campos) => {
+    setJobs(jobs.map(j => j.id === jobId ? { ...j, [section]: { ...j[section], ...campos } } : j));
+  };
+
+  const registoVazio = { maquina: "", operador: "", operador_sghr_id: "", horaInicio: "", horaFim: "", tempoEstimado: "", quantidadeProduzida: "", quantidadeRejeitada: "" };
 
   const updateRegisto = (jobId, idx, key, value) => {
     setJobs(jobs.map(j => {
       if (j.id !== jobId) return j;
       const registos = [...(j.impressao?.registos || [])];
       registos[idx] = { ...(registos[idx] || registoVazio), [key]: value };
+      return { ...j, impressao: { ...j.impressao, registos } };
+    }));
+  };
+
+  const updateRegistoCampos = (jobId, idx, campos) => {
+    setJobs(jobs.map(j => {
+      if (j.id !== jobId) return j;
+      const registos = [...(j.impressao?.registos || [])];
+      registos[idx] = { ...(registos[idx] || registoVazio), ...campos };
       return { ...j, impressao: { ...j.impressao, registos } };
     }));
   };
@@ -319,13 +339,22 @@ export default function ProcessosTab() {
     }));
   };
 
-  const maquinaAcabamentoVazia = { maquina: "", operador: "", tempoEstimado: "", erros: "", perdas: "" };
+  const maquinaAcabamentoVazia = { maquina: "", operador: "", operador_sghr_id: "", tempoEstimado: "", erros: "", perdas: "" };
 
   const updateMaquinaAcabamento = (jobId, idx, key, value) => {
     setJobs(jobs.map(j => {
       if (j.id !== jobId) return j;
       const maquinas = [...(j.acabamento?.maquinas || [])];
       maquinas[idx] = { ...(maquinas[idx] || maquinaAcabamentoVazia), [key]: value };
+      return { ...j, acabamento: { ...j.acabamento, maquinas } };
+    }));
+  };
+
+  const updateMaquinaAcabamentoCampos = (jobId, idx, campos) => {
+    setJobs(jobs.map(j => {
+      if (j.id !== jobId) return j;
+      const maquinas = [...(j.acabamento?.maquinas || [])];
+      maquinas[idx] = { ...(maquinas[idx] || maquinaAcabamentoVazia), ...campos };
       return { ...j, acabamento: { ...j.acabamento, maquinas } };
     }));
   };
@@ -387,6 +416,7 @@ export default function ProcessosTab() {
           .map((m) => ({
             maquina: m.maquina,
             operador: m.operador,
+            operador_sghr_id: m.operador_sghr_id || null,
             tempoEstimado: m.tempoEstimado,
             erros: m.erros === "" || m.erros == null ? null : Number(m.erros) || 0,
             perdas: m.perdas === "" || m.perdas == null ? null : Number(m.perdas) || 0,
@@ -569,9 +599,38 @@ export default function ProcessosTab() {
                       </label>
                     ))}
                   </div>
-                  <div className="flex items-center gap-3 rounded-[14px] border border-border bg-muted/40 p-3 shadow-sm">
-                    <Icon name="person" className="text-[18px] text-muted-foreground" />
-                    <input className="text-sm bg-transparent outline-none border-b border-transparent focus:border-primary text-foreground flex-1" value={job.preImpressao.responsavel} onChange={(e) => updateJob(job.id, "preImpressao", "responsavel", e.target.value)} placeholder="Responsável" />
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-semibold text-muted-foreground">Responsável</label>
+                    <SeletorColaboradorSghr
+                      selecionado={
+                        job.preImpressao.responsavel_sghr_id
+                          ? {
+                              id: job.preImpressao.responsavel_sghr_id,
+                              nome_completo: job.preImpressao.responsavel || "",
+                            }
+                          : null
+                      }
+                      nomeManual={job.preImpressao.responsavel || ""}
+                      onSelecionar={(c) => {
+                        const v = colaboradorParaVinculo(c);
+                        if (v) {
+                          updateJobCampos(job.id, "preImpressao", {
+                            responsavel_sghr_id: v.sghr_id,
+                            responsavel: v.nome_completo,
+                          });
+                        }
+                      }}
+                      onLimparSelecao={() =>
+                        updateJobCampos(job.id, "preImpressao", { responsavel_sghr_id: "" })
+                      }
+                      onNomeManual={(nome) =>
+                        updateJobCampos(job.id, "preImpressao", {
+                          responsavel_sghr_id: "",
+                          responsavel: nome,
+                        })
+                      }
+                      placeholder="Pesquisar responsável no RH (ou escrever)"
+                    />
                   </div>
                   <div className="flex justify-end"><Button size="sm" onClick={() => handleSave(job.id)}>Guardar</Button></div>
                 </div>
@@ -595,7 +654,33 @@ export default function ProcessosTab() {
                       </div>
                       <div className="flex flex-col gap-1">
                         <label className="text-xs font-semibold text-muted-foreground">Colaborador</label>
-                        <input type="text" value={r.operador || ""} onChange={(e) => updateRegisto(job.id, idx, "operador", e.target.value)} className={inputCls} placeholder="Nome do colaborador" />
+                        <SeletorColaboradorSghr
+                          selecionado={
+                            r.operador_sghr_id
+                              ? { id: r.operador_sghr_id, nome_completo: r.operador || "" }
+                              : null
+                          }
+                          nomeManual={r.operador || ""}
+                          onSelecionar={(c) => {
+                            const v = colaboradorParaVinculo(c);
+                            if (v) {
+                              updateRegistoCampos(job.id, idx, {
+                                operador_sghr_id: v.sghr_id,
+                                operador: v.nome_completo,
+                              });
+                            }
+                          }}
+                          onLimparSelecao={() =>
+                            updateRegisto(job.id, idx, "operador_sghr_id", "")
+                          }
+                          onNomeManual={(nome) =>
+                            updateRegistoCampos(job.id, idx, {
+                              operador_sghr_id: "",
+                              operador: nome,
+                            })
+                          }
+                          placeholder="Nome do colaborador"
+                        />
                       </div>
                       <div className="flex flex-col gap-1">
                         <label className="text-xs font-semibold text-muted-foreground">Início</label>
@@ -666,7 +751,33 @@ export default function ProcessosTab() {
                       </div>
                       <div className="flex flex-col gap-1">
                         <label className="text-xs font-semibold text-muted-foreground">Colaborador</label>
-                        <input type="text" value={m.operador || ""} onChange={(e) => updateMaquinaAcabamento(job.id, idx, "operador", e.target.value)} className={inputCls} placeholder="Nome do colaborador" />
+                        <SeletorColaboradorSghr
+                          selecionado={
+                            m.operador_sghr_id
+                              ? { id: m.operador_sghr_id, nome_completo: m.operador || "" }
+                              : null
+                          }
+                          nomeManual={m.operador || ""}
+                          onSelecionar={(c) => {
+                            const v = colaboradorParaVinculo(c);
+                            if (v) {
+                              updateMaquinaAcabamentoCampos(job.id, idx, {
+                                operador_sghr_id: v.sghr_id,
+                                operador: v.nome_completo,
+                              });
+                            }
+                          }}
+                          onLimparSelecao={() =>
+                            updateMaquinaAcabamento(job.id, idx, "operador_sghr_id", "")
+                          }
+                          onNomeManual={(nome) =>
+                            updateMaquinaAcabamentoCampos(job.id, idx, {
+                              operador_sghr_id: "",
+                              operador: nome,
+                            })
+                          }
+                          placeholder="Nome do colaborador"
+                        />
                       </div>
                       <div className="flex flex-col gap-1">
                         <label className="text-xs font-semibold text-muted-foreground">Tempo</label>

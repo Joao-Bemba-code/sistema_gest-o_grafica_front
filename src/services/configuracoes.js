@@ -40,6 +40,16 @@ export async function guardarAgt(dados) {
   return data;
 }
 
+export async function buscarSghr() {
+  const { data } = await api.get("/configuracoes/sghr");
+  return data;
+}
+
+export async function guardarSghr(dados) {
+  const { data } = await api.put("/configuracoes/sghr", dados);
+  return data;
+}
+
 export async function uploadLogo(file) {
   const form = new FormData();
   form.append("logo", file);

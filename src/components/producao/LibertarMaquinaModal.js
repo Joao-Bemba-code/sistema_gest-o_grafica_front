@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import Icon from "@/components/Icon";
 import { inputCls } from "@/lib/estoque";
 import { FormField } from "@/components/ui/FormField";
+import SeletorColaboradorSghr from "@/components/SeletorColaboradorSghr";
 
 function agoraLocal(offsetMin = 0) {
   const d = new Date(Date.now() + offsetMin * 60000);
@@ -17,6 +18,7 @@ function agoraLocal(offsetMin = 0) {
 export default function LibertarMaquinaModal({ open, op, maquinas, onClose, onConfirm, nomeUsuario }) {
   const [maquinaNome, setMaquinaNome] = useState("");
   const [operador, setOperador] = useState(nomeUsuario || "");
+  const [operadorSghr, setOperadorSghr] = useState(null);
   const [inicio, setInicio] = useState(() => agoraLocal());
   const [erro, setErro] = useState("");
   const [submetendo, setSubmetendo] = useState(false);
@@ -33,6 +35,7 @@ export default function LibertarMaquinaModal({ open, op, maquinas, onClose, onCo
     const ok = await onConfirm({
       maquina: maquinaNome,
       operador: operador.trim() || null,
+      operador_sghr_id: operadorSghr?.id || null,
       data_inicio: inicio || new Date().toISOString(),
     });
     setSubmetendo(false);
@@ -40,6 +43,7 @@ export default function LibertarMaquinaModal({ open, op, maquinas, onClose, onCo
       onClose();
       setMaquinaNome("");
       setOperador(nomeUsuario || "");
+      setOperadorSghr(null);
       setInicio(agoraLocal());
     }
   };
@@ -87,7 +91,20 @@ export default function LibertarMaquinaModal({ open, op, maquinas, onClose, onCo
         </FormField>
 
         <FormField label="Operador">
-          <input value={operador} onChange={(e) => setOperador(e.target.value)} className={inputCls} placeholder="Nome do operador" />
+          <SeletorColaboradorSghr
+            selecionado={operadorSghr}
+            nomeManual={operador}
+            onSelecionar={(c) => {
+              setOperadorSghr(c);
+              setOperador(c.nome_completo || "");
+            }}
+            onLimparSelecao={() => setOperadorSghr(null)}
+            onNomeManual={(nome) => {
+              setOperadorSghr(null);
+              setOperador(nome);
+            }}
+            placeholder="Pesquisar operador do RH (ou escrever)"
+          />
         </FormField>
 
         <FormField label="Início previsto">

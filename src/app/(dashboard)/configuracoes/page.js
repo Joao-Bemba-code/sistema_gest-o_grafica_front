@@ -17,7 +17,9 @@ import {
   uploadLogo, buscarUtilizadorAtual,
   alterarEmail, alterarSenha,
   buscarAgt, guardarAgt,
+  buscarSghr, guardarSghr,
 } from "@/services/configuracoes";
+import { sincronizarSghr } from "@/services/colaboradoresSghr";
 
 
 const CONTRATO_TEMPLATE = ``;
@@ -45,6 +47,17 @@ const SEG_PADRAO = { tfa_ativo: true, forcar_senha: true, bloqueio_bruta: true, 
 
 const AGT_PADRAO = { ativo: false, ambiente: "homologacao", username: "", senha: "", nif: "", establishment: "SEDE", eac_code: "", iva: 14, taxpayer_key: "" };
 
+const SGHR_PADRAO = { api_key: "", base_url: "https://apikamgest.store" };
+const SGHR_INFO_PADRAO = {
+  configurada: false,
+  origem: "nenhuma",
+  api_key_definida: false,
+  api_key_final: null,
+  chave_propria_definida: false,
+  base_url: "https://apikamgest.store",
+  integracao: {},
+};
+
 const SECCOES = [
   { id: "organizacao", label: "Organização", titulo: "Organização", sub: "Dados da organização e identidade", desc: "Dados da empresa e identidade", icon: "business" },
   { id: "sistema", label: "Sistema", titulo: "Sistema", sub: "Parâmetros gerais do sistema", desc: "Idioma, moeda e aparência", icon: "settings" },
@@ -52,6 +65,7 @@ const SECCOES = [
   { id: "seguranca", label: "Segurança", titulo: "Segurança", sub: "Acesso e privacidade", desc: "Acesso e privacidade", icon: "shield" },
   { id: "agt", label: "Faturação AGT", titulo: "Faturação AGT", sub: "Credenciais da AGT desta empresa", desc: "Comunicação com a AGT", icon: "receipt_long" },
   { id: "redes", label: "Redes Sociais", titulo: "Redes Sociais", sub: "Chaves da Meta e do TikTok desta organização", desc: "Chaves das suas publicações", icon: "share" },
+  { id: "sghr", label: "Recursos Humanos", titulo: "Integração SGHR (RH)", sub: "Chave da API do SGHR desta organização", desc: "Colaboradores do RH", icon: "groups" },
   { id: "conta", label: "Conta", titulo: "Conta de Utilizador", sub: "Email, senha e dados pessoais", desc: "Email, senha e perfil", icon: "person" },
 ];
 
@@ -132,6 +146,9 @@ export default function ConfiguracoesPage() {
   const [seg, setSeg] = useState(SEG_PADRAO);
   const [agt, setAgt] = useState(AGT_PADRAO);
   const [agtInfo, setAgtInfo] = useState({ definida: false, pronto: false, segredos: { senhaDefinida: false, taxpayerKeyDefinida: false }, software: {}, baseUrl: "" });
+  const [sghr, setSghr] = useState(SGHR_PADRAO);
+  const [sghrInfo, setSghrInfo] = useState(SGHR_INFO_PADRAO);
+  const [sincronizandoSghr, setSincronizandoSghr] = useState(false);
   const [userAtual, setUserAtual] = useState({});
   const [mostrarAlterarEmail, setMostrarAlterarEmail] = useState(false);
   const [mostrarAlterarSenha, setMostrarAlterarSenha] = useState(false);
@@ -145,11 +162,16 @@ export default function ConfiguracoesPage() {
       buscarSeguranca().catch(() => null),
       buscarUtilizadorAtual().catch(() => null),
       buscarAgt().catch(() => null),
-    ]).then(([o, s, sg, u, a]) => {
+      buscarSghr().catch(() => null),
+    ]).then(([o, s, sg, u, a, rh]) => {
       if (o) setOrg((prev) => ({ ...prev, ...o, template_contrato: o.template_contrato || CONTRATO_TEMPLATE }));
       if (s) setSis(s);
       if (sg) setSeg(sg);
       if (u) setUserAtual(u);
+      if (rh) {
+        setSghrInfo({ ...SGHR_INFO_PADRAO, ...rh, integracao: rh.integracao || {} });
+        setSghr((prev) => ({ ...prev, base_url: rh.base_url || SGHR_PADRAO.base_url }));
+      }
       if (a) {
         setAgtInfo(a);
         setAgt((prev) => ({
@@ -185,6 +207,48 @@ export default function ConfiguracoesPage() {
     }, "Configuração AGT guardada");
   };
 
+  const handleGuardarSghr = async () => {
+    try {
+      const dados = { base_url: sghr.base_url };
+      const novaChave = sghr.api_key.trim();
+      if (novaChave) dados.api_key = novaChave;
+      const resp = await guardarSghr(dados);
+      setSghrInfo({ ...SGHR_INFO_PADRAO, ...resp, integracao: resp.integracao || {} });
+      setSghr((p) => ({ ...p, api_key: "", base_url: resp.base_url || p.base_url }));
+      // Ao definir uma chave nova (o cache foi limpo) ou se ainda não há
+      // colaboradores em cache, sincroniza logo sem obrigar a clicar outra vez.
+      const precisaSincronizar =
+        resp.configurada && (!!novaChave || (resp.integracao?.total ?? 0) === 0);
+      if (precisaSincronizar) {
+        notificar("Configuração do SGHR guardada — a sincronizar colaboradores...", "info");
+        await handleSincronizarSghr();
+      } else {
+        notificar("Configuração do SGHR guardada");
+      }
+    } catch (e) {
+      notificar(e?.response?.data?.erro || "Erro ao guardar configuração do SGHR", "error");
+    }
+  };
+
+  const handleSincronizarSghr = async () => {
+    setSincronizandoSghr(true);
+    try {
+      const resp = await sincronizarSghr(false);
+      setSghrInfo((p) => ({ ...p, integracao: resp.integracao || p.integracao }));
+      const n = resp.processados ?? 0;
+      const total = resp.integracao?.total ?? 0;
+      if (n > 0) {
+        notificar(`${n} alteração(ões) sincronizada(s) com o SGHR · ${total} em cache`);
+      } else {
+        notificar(`Sem alterações no RH · ${total} colaborador(es) em cache`, "info");
+      }
+    } catch (e) {
+      notificar(e?.response?.data?.erro || "Falha ao sincronizar com o SGHR", "error");
+    } finally {
+      setSincronizandoSghr(false);
+    }
+  };
+
   const guardarAtual = () => {
     if (aba === "organizacao") return handleGuardar(() => guardarOrganizacao(org), "Dados da organização guardados");
     if (aba === "sistema") return handleGuardar(() => guardarSistema(sis), "Parâmetros do sistema guardados");
@@ -192,6 +256,7 @@ export default function ConfiguracoesPage() {
     if (aba === "seguranca") return handleGuardar(() => guardarSeguranca(seg), "Configurações de segurança guardadas");
     if (aba === "agt") return handleGuardarAgt();
     if (aba === "redes") return setChavesOpen(true);
+    if (aba === "sghr") return handleGuardarSghr();
     notificar("Não há alterações a guardar nesta secção", "info");
   };
 
@@ -271,6 +336,15 @@ export default function ConfiguracoesPage() {
       tom: agtInfo.pronto ? "success" : agtInfo.definida ? "warning" : "neutral",
     },
     redes: { valor: "Chaves privadas", badge: "Só desta organização", tom: "info" },
+    sghr: {
+      valor: sghrInfo.configurada ? "Ligado" : "Por configurar",
+      badge: sghrInfo.configurada
+        ? sghrInfo.origem === "servidor"
+          ? "Chave do servidor"
+          : "Chave da organização"
+        : "Sem chave",
+      tom: sghrInfo.configurada ? "success" : "neutral",
+    },
     conta: { valor: userAtual.nome || "—", badge: userAtual.funcao || "—", tom: "info" },
   }[aba];
 
@@ -313,6 +387,10 @@ export default function ConfiguracoesPage() {
     ],
     redes: [
       { label: "Chaves de acesso", icon: "key", estilo: "primary", onClick: () => setChavesOpen(true) },
+    ],
+    sghr: [
+      { label: "Guardar Configuração", icon: "save", estilo: "primary", onClick: handleGuardarSghr },
+      { label: "Sincronizar", icon: "sync", estilo: "neutro", onClick: handleSincronizarSghr },
     ],
     conta: [
       { label: "Alterar Email", icon: "email", estilo: "neutro", onClick: () => { setAba("conta"); setMostrarAlterarEmail(true); } },
@@ -694,6 +772,78 @@ export default function ConfiguracoesPage() {
                   <p>A senha e a chave privada ficam encriptadas na base de dados e nunca são devolvidas ao navegador.</p>
                   <p>A certificação do software (Kamgest) é única para todas as empresas; cada empresa indica aqui as suas próprias credenciais de contribuinte da AGT.</p>
                 </div>
+              </>
+            )}
+
+            {aba === "sghr" && (
+              <>
+                <div className="flex items-center justify-between gap-4 rounded-[14px] border border-border bg-muted/40 p-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Icon name="groups" />
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-sm font-normal text-foreground">Integração com o SGHR (Recursos Humanos)</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {sghrInfo.origem === "servidor"
+                          ? "A usar a chave global do servidor (SGHR_API_KEY)"
+                          : sghrInfo.base_url || SGHR_PADRAO.base_url}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {sghrInfo.integracao?.total ?? 0} colaborador(es) em cache
+                        {sghrInfo.integracao?.ativos != null ? ` · ${sghrInfo.integracao.ativos} activo(s)` : ""}
+                        {sghrInfo.integracao?.ultima_sincronizacao
+                          ? ` · última sincronização: ${new Date(sghrInfo.integracao.ultima_sincronizacao).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`
+                          : ""}
+                      </p>
+                    </div>
+                  </div>
+                  <StatusBadge tom={sghrInfo.configurada ? "success" : "neutral"}>
+                    {sghrInfo.configurada ? "Configurada" : "Por configurar"}
+                  </StatusBadge>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4">
+                  <FormField label="URL da API do SGHR" hint="Produção: https://apikamgest.store · Local: http://localhost:8080">
+                    <Input
+                      value={sghr.base_url}
+                      onChange={(e) => setSghr((p) => ({ ...p, base_url: e.target.value }))}
+                      placeholder="https://apikamgest.store"
+                    />
+                  </FormField>
+                  <FormField
+                    label="Chave da API do SGHR (X-API-Key)"
+                    hint={
+                      sghrInfo.api_key_definida
+                        ? `Guardada: ${sghrInfo.api_key_final} — deixe vazio para manter. A chave precisa do scope colaboradores:ler.`
+                        : "Ainda não definida. A chave precisa do scope colaboradores:ler."
+                    }
+                  >
+                    <Input
+                      type="password"
+                      value={sghr.api_key}
+                      onChange={(e) => setSghr((p) => ({ ...p, api_key: e.target.value }))}
+                      placeholder={sghrInfo.api_key_definida ? "••••••••" : "sghr_..."}
+                      autoComplete="off"
+                    />
+                  </FormField>
+                </div>
+
+                <div className="space-y-1 rounded-[14px] border border-border bg-muted/40 p-4 text-xs text-muted-foreground">
+                  <p>Cada organização indica aqui a sua própria chave da API do SGHR. A chave fica encriptada na base de dados e nunca é devolvida ao navegador.</p>
+                  <p>O SGHR é a fonte oficial dos colaboradores: não são criados colaboradores locais. O SIGRAF guarda o ID do RH e uma cópia dos dados não sensíveis para pesquisa.</p>
+                  <p>Depois de guardar, use o botão abaixo para sincronizar os colaboradores (também sincroniza automaticamente na primeira pesquisa).</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleSincronizarSghr}
+                  disabled={sincronizandoSghr || !sghrInfo.configurada}
+                  className={`${estiloBotao.neutro} disabled:cursor-not-allowed disabled:opacity-50 sm:max-w-[18rem]`}
+                >
+                  <Icon name="sync" className={`text-sm ${sincronizandoSghr ? "animate-spin" : ""}`} />
+                  {sincronizandoSghr ? "A sincronizar..." : "Sincronizar colaboradores agora"}
+                </button>
               </>
             )}
 
